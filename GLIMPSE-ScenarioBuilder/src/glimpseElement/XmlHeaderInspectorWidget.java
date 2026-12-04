@@ -55,6 +55,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.prefs.Preferences;
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -72,6 +74,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SelectionMode;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TablePosition;
@@ -79,6 +82,8 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.Tooltip;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -111,6 +116,13 @@ public class XmlHeaderInspectorWidget {
     private static final double MIN_DIALOG_WIDTH = 570;
     private static final double MIN_DIALOG_HEIGHT = 480;
     private static final String WINDOW_PREF_KEY_PREFIX = "xml.header.inspector.window";
+    private static final String BASE_WINDOW_TITLE = "XML Header Inspector";
+    private static final double HEADER_TEXTAREA_DEFAULT_HEIGHT = 180;
+    private static final double TOP_BOTTOM_DIVIDER_POSITION = 0.50;
+    private static final String DEFAULT_NEW_HEADER_EXPRESSION = "scenario, scenario/world";
+
+    private static final Preferences HEADER_INSPECTOR_PREFS =
+            Preferences.userRoot().node(XmlHeaderInspectorLauncher.PREFS_NODE);
 
     private final GLIMPSEVariables vars = GLIMPSEVariables.getInstance();
     private final GLIMPSEFiles files = GLIMPSEFiles.getInstance();
@@ -130,16 +142,27 @@ public class XmlHeaderInspectorWidget {
     private final TextArea previewArea = new TextArea();
 
     private final List<String> fileLines = new ArrayList<String>();
+    private final Set<Integer> removedHeaderLineIndices = new HashSet<Integer>();
 
     private Stage stage;
     private File currentFile;
     private boolean updatingUi;
     private int dragAnchorRow = -1;
     private int dragAnchorCol = -1;
+    private String lastStatusMessage = "--";
+    private boolean lastStatusError;
 
     public void createAndShow() {
+        createAndShow(null);
+    }
+
+    public void createAndShow(File initialFile) {
+        createAndShow(initialFile, false);
+    }
+
+    public void createAndShow(File initialFile, boolean promptForFileIfMissing) {
         stage = new Stage();
-        stage.setTitle("XML Header Inspector");
+        stage.setTitle(BASE_WINDOW_TITLE);
         try {
             Window owner = UtilsDialogs.getPrimaryOwnerWindow();
             if (owner != null) {
@@ -173,15 +196,45 @@ public class XmlHeaderInspectorWidget {
         stage.setOnHidden(e -> Client.persistDialogBounds(stage, WINDOW_PREF_KEY_PREFIX,
                 MIN_DIALOG_WIDTH, MIN_DIALOG_HEIGHT));
 
-        File defaultFile = resolveDefaultHeaderFile();
-        if (defaultFile != null) {
-            loadFromFile(defaultFile);
+        File startupFile = (initialFile != null && initialFile.isFile()) ? initialFile : resolveDefaultHeaderFile();
+        boolean shouldPromptForFile = false;
+        if (startupFile != null) {
+            loadFromFile(startupFile);
         } else {
             setStatus("No default XML header file found. Use Open to load one.", false);
             updateHeaderLabels();
+            shouldPromptForFile = promptForFileIfMissing;
         }
 
         stage.show();
+
+        if (shouldPromptForFile) {
+            Platform.runLater(() -> promptForHeaderFileIfStillMissing());
+        }
+    }
+
+    private void promptForHeaderFileIfStillMissing() {
+        if (currentFile != null || stage == null || !stage.isShowing()) {
+            return;
+        }
+
+        Alert ask = new Alert(AlertType.CONFIRMATION,
+                "No XML header file is currently loaded. Would you like to choose one now?",
+                ButtonType.YES,
+                ButtonType.NO);
+        UtilsDialogs.initDialogOwner(ask);
+        UtilsDialogs.applyDialogTheme(ask);
+        applyAppFontStyle(ask.getDialogPane());
+        ask.setTitle("XML Header Inspector");
+        ask.setHeaderText("No header file loaded");
+
+        Optional<ButtonType> result = ask.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.YES) {
+            openHeaderFile();
+            if (currentFile == null) {
+                setStatus("No file selected. Use Open to load a header file.", false);
+            }
+        }
     }
 
     private BorderPane buildRoot() {
@@ -235,11 +288,32 @@ public class XmlHeaderInspectorWidget {
         headerFilterField.setPromptText("Filter headers");
         headerFilterField.textProperty().addListener((obs, oldVal, newVal) -> applyHeaderFilter());
 
+        Button addHeaderButton = new Button("Add");
+        Button duplicateHeaderButton = new Button("Duplicate");
+        Button renameHeaderButton = new Button("Rename");
+        Button deleteHeaderButton = new Button("Delete");
+        addHeaderButton.setOnAction(e -> addHeader());
+        duplicateHeaderButton.setOnAction(e -> duplicateSelectedHeader());
+        renameHeaderButton.setOnAction(e -> renameSelectedHeader());
+        deleteHeaderButton.setOnAction(e -> deleteSelectedHeader());
+        addHeaderButton.setTooltip(new Tooltip("Add a new header named NewHeader (or NewHeader2, etc.)."));
+        duplicateHeaderButton.setTooltip(new Tooltip("Duplicate the selected header as <name>-Copy."));
+        renameHeaderButton.setTooltip(new Tooltip("Rename the selected header."));
+        deleteHeaderButton.setTooltip(new Tooltip("Delete the selected header from the header file."));
+
         headerListView.setCellFactory(list -> new ListCell<HeaderEntry>() {
             @Override
             protected void updateItem(HeaderEntry item, boolean empty) {
                 super.updateItem(item, empty);
                 setText(empty || item == null ? null : item.tableId);
+            }
+        });
+        headerListView.setTooltip(new Tooltip("Double-click a header to rename it."));
+
+        headerListView.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2
+                    && headerListView.getSelectionModel().getSelectedItem() != null) {
+                renameSelectedHeader();
             }
         });
 
@@ -248,7 +322,10 @@ public class XmlHeaderInspectorWidget {
             showSelectedHeader(newSel);
         });
 
-        VBox pane = new VBox(6, new Label("Headers"), headerFilterField, headerListView);
+        HBox listActions = new HBox(8, addHeaderButton, duplicateHeaderButton, renameHeaderButton, deleteHeaderButton);
+        listActions.setAlignment(Pos.CENTER_LEFT);
+
+        VBox pane = new VBox(6, new Label("Headers"), headerFilterField, headerListView, listActions);
         pane.setPadding(new Insets(0, 10, 0, 0));
         pane.setPrefWidth(320);
         VBox.setVgrow(headerListView, Priority.ALWAYS);
@@ -285,6 +362,7 @@ public class XmlHeaderInspectorWidget {
 
     private TabPane buildRightPane() {
         headerTextArea.setWrapText(true);
+        headerTextArea.setPrefHeight(HEADER_TEXTAREA_DEFAULT_HEIGHT);
         headerTextArea.textProperty().addListener((obs, oldVal, newVal) -> {
             if (!updatingUi) {
                 markHeaderExpressionChanged("Header expression updated. Click 'Update Table' to rebuild expected columns.");
@@ -327,9 +405,12 @@ public class XmlHeaderInspectorWidget {
         previewArea.setWrapText(false);
         previewHeaderTextArea.setEditable(false);
         previewHeaderTextArea.setWrapText(true);
+        previewHeaderTextArea.setPrefHeight(HEADER_TEXTAREA_DEFAULT_HEIGHT);
 
         Button updateTableButton = new Button("Update Table");
         updateTableButton.setOnAction(e -> applyHeaderTextAndRebuildTable());
+        Button saveHeadersButton = new Button("Save Header File");
+        saveHeadersButton.setOnAction(e -> saveCurrentFile());
 
         Button addRowButton = new Button("Add Row");
         addRowButton.setOnAction(e -> {
@@ -346,7 +427,8 @@ public class XmlHeaderInspectorWidget {
         Button clearTableButton = new Button("Clear");
         clearTableButton.setOnAction(e -> clearTable());
 
-        HBox tableActionRow = new HBox(8, updateTableButton, addRowButton, saveTableButton, deleteRowsButton, clearTableButton);
+        HBox tableActionRow = new HBox(8, updateTableButton, saveHeadersButton,
+                addRowButton, saveTableButton, deleteRowsButton, clearTableButton);
         tableActionRow.setAlignment(Pos.CENTER_LEFT);
         tableActionRow.getChildren().remove(saveTableButton);
         tableActionRow.getChildren().add(saveTableButton);
@@ -357,8 +439,13 @@ public class XmlHeaderInspectorWidget {
         VBox bottomPanel = new VBox(6, new Label("Sample table (editable)"), tableView);
         VBox.setVgrow(tableView, Priority.ALWAYS);
 
-        VBox inspectTabContent = new VBox(10, topPanel, bottomPanel);
+        SplitPane inspectSplitPane = new SplitPane(topPanel, bottomPanel);
+        inspectSplitPane.setOrientation(javafx.geometry.Orientation.VERTICAL);
+        inspectSplitPane.setDividerPositions(TOP_BOTTOM_DIVIDER_POSITION);
+
+        VBox inspectTabContent = new VBox(inspectSplitPane);
         inspectTabContent.setPadding(new Insets(10));
+        VBox.setVgrow(inspectSplitPane, Priority.ALWAYS);
         VBox.setVgrow(topPanel, Priority.ALWAYS);
         VBox.setVgrow(bottomPanel, Priority.ALWAYS);
 
@@ -369,13 +456,22 @@ public class XmlHeaderInspectorWidget {
 
         HBox xmlActions = new HBox(8, updateXmlButton, saveXmlButton);
         xmlActions.setAlignment(Pos.CENTER_LEFT);
+
         VBox previewHeaderPanel = new VBox(6, new Label("Selected header expression"), previewHeaderTextArea);
-        VBox previewTabContent = new VBox(8, previewHeaderPanel, xmlActions, previewArea);
-        previewTabContent.setPadding(new Insets(10));
-        // Match the Header + Table tab behavior: top expression pane grows with the tab.
-        VBox.setVgrow(previewHeaderPanel, Priority.ALWAYS);
         VBox.setVgrow(previewHeaderTextArea, Priority.ALWAYS);
+
+        VBox previewXmlPanel = new VBox(6, new Label("Generated XML"), previewArea);
         VBox.setVgrow(previewArea, Priority.ALWAYS);
+
+        SplitPane previewSplitPane = new SplitPane(previewHeaderPanel, previewXmlPanel);
+        previewSplitPane.setOrientation(javafx.geometry.Orientation.VERTICAL);
+        previewSplitPane.setDividerPositions(TOP_BOTTOM_DIVIDER_POSITION);
+
+        VBox previewTabContent = new VBox(8, xmlActions, previewSplitPane);
+        previewTabContent.setPadding(new Insets(10));
+        VBox.setVgrow(previewSplitPane, Priority.ALWAYS);
+        VBox.setVgrow(previewHeaderPanel, Priority.ALWAYS);
+        VBox.setVgrow(previewXmlPanel, Priority.ALWAYS);
 
         Tab inspectTab = new Tab("Header + Table", inspectTabContent);
         inspectTab.setClosable(false);
@@ -455,6 +551,7 @@ public class XmlHeaderInspectorWidget {
             fileLines.addAll(lines);
             allHeaderEntries.clear();
             filteredHeaderEntries.clear();
+            removedHeaderLineIndices.clear();
 
             for (int i = 0; i < fileLines.size(); i++) {
                 String rawLine = fileLines.get(i);
@@ -482,6 +579,7 @@ public class XmlHeaderInspectorWidget {
             applyHeaderFilter();
 
             currentFile = file;
+            rememberLastHeaderFile(currentFile);
             updateHeaderLabels();
 
             if (!allHeaderEntries.isEmpty()) {
@@ -534,15 +632,52 @@ public class XmlHeaderInspectorWidget {
             }
         }
 
+        if (!removedHeaderLineIndices.isEmpty()) {
+            List<Integer> removedDescending = new ArrayList<Integer>(removedHeaderLineIndices);
+            Collections.sort(removedDescending);
+            Collections.reverse(removedDescending);
+            for (Integer idx : removedDescending) {
+                if (idx != null && idx >= 0 && idx < outputLines.size()) {
+                    outputLines.remove((int) idx);
+                }
+            }
+        }
+
+        List<HeaderEntry> newEntries = new ArrayList<HeaderEntry>();
+        for (HeaderEntry entry : allHeaderEntries) {
+            if (entry.lineIndex < 0) {
+                newEntries.add(entry);
+            }
+        }
+        if (!newEntries.isEmpty()) {
+            List<String> withPrependedNewEntries = new ArrayList<String>(newEntries.size() + outputLines.size());
+            for (HeaderEntry entry : newEntries) {
+                withPrependedNewEntries.add(entry.tableId + ", " + safe(entry.headerExpression).trim());
+            }
+            withPrependedNewEntries.addAll(outputLines);
+            outputLines = withPrependedNewEntries;
+        }
+
         try {
             Files.write(outFile.toPath(), outputLines, StandardCharsets.UTF_8);
             currentFile = outFile;
+            rememberLastHeaderFile(currentFile);
             fileLines.clear();
             fileLines.addAll(outputLines);
+            int addedAtTop = newEntries.size();
+            int nextNewLineIndex = 0;
             for (HeaderEntry entry : allHeaderEntries) {
+                if (entry.lineIndex < 0) {
+                    entry.lineIndex = nextNewLineIndex++;
+                } else {
+                    entry.lineIndex = shiftedIndexAfterRemovedLines(entry.lineIndex) + addedAtTop;
+                }
+                entry.originalTableId = entry.tableId;
                 entry.originalHeaderExpression = normalizeHeaderForReadColumns(entry.headerExpression);
                 entry.headerExpression = entry.originalHeaderExpression;
+                entry.isNew = false;
             }
+            removedHeaderLineIndices.clear();
             updateHeaderLabels();
             setStatus("Saved: " + outFile.getAbsolutePath(), false);
         } catch (Exception ex) {
@@ -1376,6 +1511,168 @@ public class XmlHeaderInspectorWidget {
         loadedFileLabel.setText("Loaded file: " + (currentFile == null ? "--" : currentFile.getAbsolutePath()));
     }
 
+    private void addHeader() {
+        String headerName = nextNewHeaderName();
+        HeaderEntry entry = new HeaderEntry(-1, headerName, DEFAULT_NEW_HEADER_EXPRESSION, true);
+        allHeaderEntries.add(0, entry);
+        applyHeaderFilter();
+        headerListView.getSelectionModel().select(entry);
+        markDirty("Added new header '" + headerName + "'. Edit its expression and save when ready.");
+    }
+
+    private String nextNewHeaderName() {
+        String base = "NewHeader";
+        if (isHeaderNameUnique(base, null)) {
+            return base;
+        }
+        int suffix = 2;
+        while (!isHeaderNameUnique(base + suffix, null)) {
+            suffix++;
+        }
+        return base + suffix;
+    }
+
+    private void duplicateSelectedHeader() {
+        HeaderEntry selected = headerListView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            showError("No header selected", "Select a header to duplicate.");
+            return;
+        }
+
+        persistCurrentSelectionState(selected);
+
+        String baseName = safe(selected.tableId).trim();
+        if (baseName.isEmpty()) {
+            baseName = "NewHeader";
+        }
+        String copyName = nextCopyHeaderName(baseName);
+
+        HeaderEntry copy = new HeaderEntry(-1, copyName,
+                normalizeHeaderForReadColumns(selected.headerExpression), true);
+        copy.rows = new ArrayList<List<String>>();
+        for (List<String> row : selected.rows) {
+            copy.rows.add(new ArrayList<String>(row));
+        }
+
+        allHeaderEntries.add(0, copy);
+        applyHeaderFilter();
+        headerListView.getSelectionModel().select(copy);
+        markDirty("Duplicated header '" + baseName + "' to '" + copyName + "'.");
+    }
+
+    private String nextCopyHeaderName(String sourceName) {
+        String base = safe(sourceName).trim();
+        if (base.isEmpty()) {
+            base = "NewHeader";
+        }
+        String candidate = base + "-Copy";
+        if (isHeaderNameUnique(candidate, null)) {
+            return candidate;
+        }
+        int suffix = 2;
+        while (!isHeaderNameUnique(candidate + suffix, null)) {
+            suffix++;
+        }
+        return candidate + suffix;
+    }
+
+    private void renameSelectedHeader() {
+        HeaderEntry selected = headerListView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            showError("No header selected", "Select a header to rename.");
+            return;
+        }
+
+        TextInputDialog dialog = new TextInputDialog(safe(selected.tableId));
+        UtilsDialogs.initDialogOwner(dialog);
+        UtilsDialogs.applyDialogTheme(dialog);
+        applyAppFontStyle(dialog.getDialogPane());
+        dialog.setTitle("Rename Header");
+        dialog.setHeaderText("Rename selected header");
+        dialog.setContentText("Header name:");
+
+        Optional<String> entered = dialog.showAndWait();
+        if (!entered.isPresent()) {
+            return;
+        }
+
+        String renamed = safe(entered.get()).trim();
+        if (renamed.isEmpty()) {
+            showError("Header name required", "Enter a non-empty header name.");
+            return;
+        }
+        if (!isHeaderNameUnique(renamed, selected)) {
+            showError("Duplicate header name", "A header with this name already exists: " + renamed);
+            return;
+        }
+
+        if (renamed.equals(selected.tableId)) {
+            return;
+        }
+
+        String oldName = selected.tableId;
+        selected.tableId = renamed;
+        applyHeaderFilter();
+        headerListView.getSelectionModel().select(selected);
+        markDirty("Renamed header '" + oldName + "' to '" + renamed + "'.");
+    }
+
+    private void deleteSelectedHeader() {
+        HeaderEntry selected = headerListView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            showError("No header selected", "Select a header to delete.");
+            return;
+        }
+
+        Alert confirm = new Alert(AlertType.CONFIRMATION,
+                "Delete header '" + safe(selected.tableId) + "'?",
+                ButtonType.YES,
+                ButtonType.CANCEL);
+        UtilsDialogs.initDialogOwner(confirm);
+        UtilsDialogs.applyDialogTheme(confirm);
+        applyAppFontStyle(confirm.getDialogPane());
+        confirm.setTitle("Delete Header");
+        confirm.setHeaderText("Confirm delete");
+
+        Optional<ButtonType> answer = confirm.showAndWait();
+        if (!answer.isPresent() || answer.get() != ButtonType.YES) {
+            return;
+        }
+
+        if (selected.lineIndex >= 0) {
+            removedHeaderLineIndices.add(Integer.valueOf(selected.lineIndex));
+        }
+        allHeaderEntries.remove(selected);
+        applyHeaderFilter();
+        markDirty("Deleted header '" + safe(selected.tableId) + "'.");
+    }
+
+    private boolean isHeaderNameUnique(String candidate, HeaderEntry exempt) {
+        String normalized = safe(candidate).trim();
+        if (normalized.isEmpty()) {
+            return false;
+        }
+        for (HeaderEntry entry : allHeaderEntries) {
+            if (entry == exempt) {
+                continue;
+            }
+            if (entry != null && normalized.equalsIgnoreCase(safe(entry.tableId).trim())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private int shiftedIndexAfterRemovedLines(int originalIndex) {
+        int shifted = originalIndex;
+        for (Integer removed : removedHeaderLineIndices) {
+            if (removed != null && removed.intValue() < originalIndex) {
+                shifted--;
+            }
+        }
+        return Math.max(0, shifted);
+    }
+
     private void markDirty(String message) {
         setStatus(message, false);
     }
@@ -1390,9 +1687,18 @@ public class XmlHeaderInspectorWidget {
 
     private boolean hasUnsavedHeaderExpressionChanges() {
         persistCurrentSelectionState(headerListView.getSelectionModel().getSelectedItem());
+        if (!removedHeaderLineIndices.isEmpty()) {
+            return true;
+        }
         for (HeaderEntry entry : allHeaderEntries) {
             if (entry == null) {
                 continue;
+            }
+            if (entry.isNew) {
+                return true;
+            }
+            if (!safe(entry.tableId).trim().equals(safe(entry.originalTableId).trim())) {
+                return true;
             }
             String current = canonicalHeaderExpression(entry.headerExpression);
             String original = canonicalHeaderExpression(entry.originalHeaderExpression);
@@ -1404,8 +1710,26 @@ public class XmlHeaderInspectorWidget {
     }
 
     private void setStatus(String message, boolean isError) {
-        statusLabel.setText("Status: " + safe(message));
-        statusLabel.setStyle(isError ? "-fx-text-fill: #b00020;" : "-fx-text-fill: black;");
+        lastStatusMessage = safe(message);
+        lastStatusError = isError;
+        refreshStatusAndTitleIndicators();
+    }
+
+    private void refreshStatusAndTitleIndicators() {
+        boolean dirty = hasUnsavedHeaderExpressionChanges();
+        String prefix = dirty ? "Status*: " : "Status: ";
+        statusLabel.setText(prefix + safe(lastStatusMessage));
+        if (lastStatusError) {
+            statusLabel.setStyle("-fx-text-fill: #b00020;");
+        } else if (dirty) {
+            statusLabel.setStyle("-fx-text-fill: #b8860b;");
+        } else {
+            statusLabel.setStyle("-fx-text-fill: black;");
+        }
+
+        if (stage != null) {
+            stage.setTitle(dirty ? BASE_WINDOW_TITLE + " *" : BASE_WINDOW_TITLE);
+        }
     }
 
     private void showError(String header, String message) {
@@ -1459,23 +1783,44 @@ public class XmlHeaderInspectorWidget {
         return new File(System.getProperty("user.home", "."));
     }
 
+    private void rememberLastHeaderFile(File file) {
+        if (file == null || !file.isFile()) {
+            return;
+        }
+        try {
+            HEADER_INSPECTOR_PREFS.put(XmlHeaderInspectorLauncher.PREF_KEY_LAST_HEADER_FILE,
+                    file.getAbsolutePath());
+        } catch (Exception ignored) {
+            // Preference persistence is best-effort only.
+        }
+    }
+
     private String safe(String value) {
         return value == null ? "" : value;
     }
 
     private static final class HeaderEntry {
-        private final int lineIndex;
-        private final String tableId;
+        private int lineIndex;
+        private String tableId;
+        private String originalTableId;
         private String headerExpression;
         private String originalHeaderExpression;
         private List<List<String>> rows;
+        private boolean isNew;
 
         private HeaderEntry(int lineIndex, String tableId, String headerExpression) {
+            this(lineIndex, tableId, headerExpression, false);
+        }
+
+        private HeaderEntry(int lineIndex, String tableId, String headerExpression, boolean isNew) {
             this.lineIndex = lineIndex;
             this.tableId = tableId;
+            this.originalTableId = tableId;
             this.headerExpression = headerExpression;
             this.originalHeaderExpression = headerExpression;
             this.rows = new ArrayList<List<String>>();
+            this.isNew = isNew;
         }
     }
+
 }
