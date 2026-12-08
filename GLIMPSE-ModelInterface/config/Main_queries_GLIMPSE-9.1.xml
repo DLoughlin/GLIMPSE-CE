@@ -17854,5 +17854,153 @@ local:run((:scenarios:), (:regions:), (:collection:))
 				<comments>Non-USA+states liquids net trade with region preserved in row label (2-axis compatible).</comments>
 			</supplyDemandQuery>
 		</queryGroup>
+		<queryGroup name="Other">
+					  <supplyDemandQuery title="Net Electricity Production (net only)">
+						<axis1 name="input">input[@name]</axis1>
+						<axis2 name="Year">demand-physical[@vintage]</axis2>
+						<xPath buildList="true" dataName="input" group="false" sumAll="false"><![CDATA[
+				declare function local:append-heirarchy($parent as node(), $append as node()) as node() {
+				  let $scn := $parent/ancestor::scenario,
+					  $rgn := $parent/ancestor::region
+				  return document { element scenario { $scn/@*, element region { $rgn/@*, $append } } }
+				};
+
+				declare function local:run($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
+				  let $regionsG := if(not($regions[1] = 'Global'))
+								   then $regions
+								   else distinct-values(collection($collection)/scenario/world/*[@type='region']/@name)
+				  return
+				  for $scenario in $scenarios
+				  let $ss := tokenize($scenario, ' '),
+					  $sn := string-join($ss[position() < last()], ' '),
+					  $sd := $ss[last()],
+					  $anchorRegion := $regionsG[1],
+					  $anchorTree := collection($collection)/scenario[@name=$sn and @date=$sd]/world/*[@type='region' and @name=$anchorRegion][1],
+
+					  $prodNodes :=
+						for $region in $regionsG
+						let $currTree := collection($collection)/scenario[@name=$sn and @date=$sd]/world/*[@type='region' and @name=$region]
+						return $currTree/*[@type='sector' (:collapse:)]//
+						  *[@type='technology' (:collapse:) and not(@name='elect_td_bld')]/
+						  *[@type='output' (:collapse:) and (@name='electricity' or @name='base load generation' or @name='intermediate generation' or @name='subpeak generation' or @name='peak generation' or @name='elect_td_bld')]/
+						  physical-output,
+
+					  $useNodes :=
+						for $region in $regionsG
+						let $currTree := collection($collection)/scenario[@name=$sn and @date=$sd]/world/*[@type='region' and @name=$region]
+						return $currTree/*[@type='sector' (:collapse:)]//*[@type='input' (:collapse:) and (@name='elect_td_bld' or @name='elect_td_ind' or @name='elect_td_trn')]/
+						  demand-physical[@unit='EJ'],
+
+					  $years := distinct-values(($prodNodes/@vintage, $useNodes/@vintage))
+
+				  where exists($anchorTree)
+				  for $year in $years
+				  let $prod := sum($prodNodes[@vintage=$year]),
+					  $use := sum($useNodes[@vintage=$year]),
+					  $net := $prod - $use
+				  where ($prod != 0 or $use != 0)
+				  return local:append-heirarchy($anchorTree,
+					element input {
+					  attribute type {'input'},
+					  attribute name {'Net Electricity Production'},
+					  element demand-physical {
+						attribute vintage {$year},
+						attribute unit {'EJ'},
+						text { round($net * 1000000) div 1000000 }
+					  }
+					}
+				  )//text()
+				};
+
+				local:run((:scenarios:), (:regions:), (:collection:))
+				]]></xPath>
+															<comments>Net electricity production = sum(8.5 Elec production (incl CHP)) - sum(8.6 Electricity use), aggregated over selected regions.</comments>
+															</supplyDemandQuery>
+																																													<supplyDemandQuery title="Net Electricity Production (components + net)">
+														<axis1 name="input">input[@name]</axis1>
+														<axis2 name="Year">demand-physical[@vintage]</axis2>
+														<xPath buildList="true" dataName="input" group="false" sumAll="false"><![CDATA[
+												declare function local:append-heirarchy($parent as node(), $append as node()) as node() {
+												  let $scn := $parent/ancestor::scenario,
+													  $rgn := $parent/ancestor::region
+												  return document { element scenario { $scn/@*, element region { $rgn/@*, $append } } }
+												};
+
+												declare function local:run($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
+												  let $regionsG := if(not($regions[1] = 'Global'))
+																   then $regions
+																   else distinct-values(collection($collection)/scenario/world/*[@type='region']/@name)
+												  return
+												  for $scenario in $scenarios
+												  let $ss := tokenize($scenario, ' '),
+													  $sn := string-join($ss[position() < last()], ' '),
+													  $sd := $ss[last()],
+													  $anchorRegion := $regionsG[1],
+													  $anchorTree := collection($collection)/scenario[@name=$sn and @date=$sd]/world/*[@type='region' and @name=$anchorRegion][1],
+
+													  $prodNodes :=
+														for $region in $regionsG
+														let $currTree := collection($collection)/scenario[@name=$sn and @date=$sd]/world/*[@type='region' and @name=$region]
+														return $currTree/*[@type='sector' (:collapse:)]//
+														  *[@type='technology' (:collapse:) and not(@name='elect_td_bld')]/
+														  *[@type='output' (:collapse:) and (@name='electricity' or @name='base load generation' or @name='intermediate generation' or @name='subpeak generation' or @name='peak generation' or @name='elect_td_bld')]/
+														  physical-output,
+
+													  $useNodes :=
+														for $region in $regionsG
+														let $currTree := collection($collection)/scenario[@name=$sn and @date=$sd]/world/*[@type='region' and @name=$region]
+														return $currTree/*[@type='sector' (:collapse:)]//*[@type='input' (:collapse:) and (@name='elect_td_bld' or @name='elect_td_ind' or @name='elect_td_trn')]/
+														  demand-physical[@unit='EJ'],
+
+													  $years := distinct-values(($prodNodes/@vintage, $useNodes/@vintage))
+
+												  where exists($anchorTree)
+												  for $year in $years
+												  let $prod := sum($prodNodes[@vintage=$year]),
+													  $use := sum($useNodes[@vintage=$year]),
+													  $net := $prod - $use
+												  where ($prod != 0 or $use != 0)
+												  return (
+													local:append-heirarchy($anchorTree,
+													  element input {
+														attribute type {'input'},
+														attribute name {'Electricity production total'},
+														element demand-physical {
+														  attribute vintage {$year},
+														  attribute unit {'EJ'},
+														  text { round($prod * 1000000) div 1000000 }
+														}
+													  }
+													)//text(),
+													local:append-heirarchy($anchorTree,
+													  element input {
+														attribute type {'input'},
+														attribute name {'Electricity use total'},
+														element demand-physical {
+														  attribute vintage {$year},
+														  attribute unit {'EJ'},
+														  text { round($use * 1000000) div 1000000 }
+														}
+													  }
+													)//text(),
+													local:append-heirarchy($anchorTree,
+													  element input {
+														attribute type {'input'},
+														attribute name {'Net Electricity Production'},
+														element demand-physical {
+														  attribute vintage {$year},
+														  attribute unit {'EJ'},
+														  text { round($net * 1000000) div 1000000 }
+														}
+													  }
+													)//text()
+												  )
+												};
+
+												local:run((:scenarios:), (:regions:), (:collection:))
+												]]></xPath>
+														<comments>QA companion for Net Electricity Production showing total production and use components, plus net, across selected regions.</comments>
+													  </supplyDemandQuery>
+		</queryGroup>
 	</queryGroup>
 </queries>
