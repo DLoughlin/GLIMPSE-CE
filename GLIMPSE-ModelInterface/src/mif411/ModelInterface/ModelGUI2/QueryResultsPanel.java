@@ -93,6 +93,7 @@ import filter.FilteredTable;
 public class QueryResultsPanel extends JPanel {
 
 	protected static final int MAX_AUTO_CHARTS = 125; // Max number of charts to auto-generate before skipping auto-graphics
+	private static final String QUERY_TOTAL_SENTINEL = "__MI_ENABLE_TOTAL_ROWS__";
 	
 	/**
 	 * Referring to the thread that is running. Used to track which thread is being
@@ -480,7 +481,8 @@ public class QueryResultsPanel extends JPanel {
 		JSplitPane sp = new JSplitPane();
 		// BaseTableModel
 		ComboTableModel bt;
-		bt = new ComboTableModel(qg, scenarioListValues, regionListValues, singleBinding, context);
+		Object[] queryRegionValues = buildQueryRegionValues(regionListValues, generateTotals);
+		bt = new ComboTableModel(qg, scenarioListValues, queryRegionValues, singleBinding, context);
 
 		JTable jTable = null;
 
@@ -536,6 +538,20 @@ public class QueryResultsPanel extends JPanel {
 
 		main.fireProperty("Query", null, bt); // @1
 		return sp;
+	}
+
+	private Object[] buildQueryRegionValues(final Object[] regionListValues, final boolean generateTotals) {
+		if (!generateTotals || regionListValues == null || regionListValues.length <= 1) {
+			return regionListValues;
+		}
+		for (Object regionValue : regionListValues) {
+			if ("Global".equals(String.valueOf(regionValue))) {
+				return regionListValues;
+			}
+		}
+		Object[] queryRegionValues = Arrays.copyOf(regionListValues, regionListValues.length + 1);
+		queryRegionValues[regionListValues.length] = QUERY_TOTAL_SENTINEL;
+		return queryRegionValues;
 	}
 
 	private void applyConfiguredTableFont(final JTable table) {
@@ -913,10 +929,14 @@ public class QueryResultsPanel extends JPanel {
 		// gets key columns
 		ArrayList<Integer> keys = getKeys(headers);
 		ArrayList<Integer> years = getYears(headers);
+		HashSet<String> explicitTotalKeys = getExplicitTotalKeys(table_model, keys, reg_col);
 
 		ArrayList<String> tableKeys = getTableKeysTotal(keys, table_model, reg_col);
 
 		for (int i = 0; i < table_model.getRowCount(); i++) {
+			if (hasExplicitTotalForKey(table_model, i, keys, reg_col, explicitTotalKeys)) {
+				continue;
+			}
 			boolean match = false;
 			String key = tableKeys.get(i);
 			ArrayList<String> sumTableKeys = getTableKeysTotal(keys, sum_table_model, reg_col);
@@ -936,6 +956,49 @@ public class QueryResultsPanel extends JPanel {
 		}
 		return sum_table_model;
 
+	}
+
+	private HashSet<String> getExplicitTotalKeys(TableModel tm, ArrayList<Integer> keys, int reg_col) {
+		HashSet<String> explicitTotal = new HashSet<String>();
+		if (reg_col < 0) {
+			return explicitTotal;
+		}
+		for (int row = 0; row < tm.getRowCount(); row++) {
+			Object regionValue = tm.getValueAt(row, reg_col);
+			if (regionValue != null && "Total".equalsIgnoreCase(regionValue.toString())) {
+				explicitTotal.add(buildTotalKeyForRow(tm, row, keys, reg_col));
+			}
+		}
+		return explicitTotal;
+	}
+
+	private boolean hasExplicitTotalForKey(TableModel tm, int row, ArrayList<Integer> keys, int reg_col,
+			HashSet<String> explicitTotalKeys) {
+		if (reg_col < 0 || explicitTotalKeys.isEmpty()) {
+			return false;
+		}
+		Object regionValue = tm.getValueAt(row, reg_col);
+		if (regionValue != null && "Total".equalsIgnoreCase(regionValue.toString())) {
+			return false;
+		}
+		return explicitTotalKeys.contains(buildTotalKeyForRow(tm, row, keys, reg_col));
+	}
+
+	private String buildTotalKeyForRow(TableModel tm, int row, ArrayList<Integer> keys, int reg_col) {
+		StringBuilder keyBuilder = new StringBuilder();
+		for (int i = 0; i < keys.size(); i++) {
+			int col = keys.get(i).intValue();
+			if (i > 0) {
+				keyBuilder.append(',');
+			}
+			if (col == reg_col) {
+				keyBuilder.append("Total");
+			} else {
+				Object value = tm.getValueAt(row, col);
+				keyBuilder.append(value == null ? "" : value.toString());
+			}
+		}
+		return keyBuilder.toString();
 	}
 
 	private DefaultTableModel constructNewDefaultTableModel(ArrayList<String> headers) {
