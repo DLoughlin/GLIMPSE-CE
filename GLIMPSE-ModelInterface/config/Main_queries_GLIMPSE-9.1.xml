@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <queries>
 	<queryGroup name="GLIMPSE queries (GCAM 9.1)">
 		<queryGroup name="1. Primary and final energy">
@@ -5799,22 +5799,35 @@ local:run-stock-share-by-sector((:scenarios:), (:regions:), (:collection:))
 				<xPath buildList="true" dataName="input" group="false" sumAll="false">*[@type='sector']/*[@type='subsector']//*[@type='technology']/*[@type='input']/demand-physical/node()</xPath>
 				<comments>Inputs into each technology. Useful for tracking fuel and material flows.</comments>
 			</supplyDemandQuery>
-			<supplyDemandQuery title="8.2 Outputs by tech">
-				<axis1 name="output">output</axis1>
-				<axis2 name="Year">physical-output[@vintage]</axis2>
-				<xPath buildList="true" dataName="output" group="false" sumAll="false">*[@type='sector']/*[@type='subsector']//*[@type='technology']/*[@type='output' and @name!='oil-credits']/physical-output/node()</xPath>
-				<comments>Outputs from each technology. Useful for tracking fuel and material flows.</comments>
-			</supplyDemandQuery>
 			<supplyDemandQuery title="8.1b Inputs by resource tech">
 				<axis1 name="input">input</axis1>
 				<axis2 name="Year">demand-physical[@vintage]</axis2>
 				<xPath buildList="true" dataName="input" group="false" sumAll="false">*[@type='resource']/*[@type='subresource']//*[@type='technology']/*[@type='input']/demand-physical/node()</xPath>
 				<comments>Inputs into each technology. Useful for tracking fuel and material flows.</comments>
 			</supplyDemandQuery>
+			<supplyDemandQuery title="8.1c Energy inputs by tech">
+				<axis1 name="input">input</axis1>
+				<axis2 name="Year">demand-physical[@vintage]</axis2>
+				<xPath buildList="true" dataName="input" group="false" sumAll="false">*[@type='sector']/*[@type='subsector']//*[@type='technology']/*[@type='input']/demand-physical[@unit='EJ']/node()</xPath>
+				<comments>Inputs into each technology. Useful for tracking fuel and material flows.</comments>
+			</supplyDemandQuery>
+
+			<supplyDemandQuery title="8.2 Outputs by tech">
+				<axis1 name="output">output</axis1>
+				<axis2 name="Year">physical-output[@vintage]</axis2>
+				<xPath buildList="true" dataName="output" group="false" sumAll="false">*[@type='sector']/*[@type='subsector']//*[@type='technology']/*[@type='output' and @name!='oil-credits']/physical-output/node()</xPath>
+				<comments>Outputs from each technology. Useful for tracking fuel and material flows.</comments>
+			</supplyDemandQuery>
 			<supplyDemandQuery title="8.2b Outputs by resource tech">
 				<axis1 name="output">output</axis1>
 				<axis2 name="Year">physical-output[@vintage]</axis2>
 				<xPath buildList="true" dataName="output" group="false" sumAll="false">*[@type='resource']/*[@type='subresource']//*[@type='technology']/*[@type='output' and @name!='oil-credits']/physical-output/node()</xPath>
+				<comments>Outputs from each technology. Useful for tracking fuel and material flows.</comments>
+			</supplyDemandQuery>
+			<supplyDemandQuery title="8.2c Primary outputs by tech">
+				<axis1 name="output">output</axis1>
+				<axis2 name="Year">physical-output[@vintage]</axis2>
+				<xPath buildList="true" dataName="output" group="false" sumAll="false">*[@type='sector']/*[@type='subsector']//*[@type='technology']//output-primary/physical-output/node()</xPath>
 				<comments>Outputs from each technology. Useful for tracking fuel and material flows.</comments>
 			</supplyDemandQuery>
 			<supplyDemandQuery title="8.3 Outputs by sector">
@@ -14469,7 +14482,7 @@ A user can adjust the query to search for any of:
 			</queryGroup>
 		</queryGroup>
 	</queryGroup>
-	<queryGroup name="experimental (region-specific)">
+	<queryGroup name="experimental (under development)">
 		<queryGroup name="calculated intensities">
 			<queryGroup name="emission factors">
 				<supplyDemandQuery title="calculated output-based emission factors by sector">
@@ -14488,6 +14501,17 @@ A user can adjust the query to search for any of:
                     }
                 }}
         };
+
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
         
         declare function local:run-emiss-factors($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
@@ -14500,27 +14524,34 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date  := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
                 
                 (: Identify all unique GHGs and species emitted within this sector :)
-				for $ghg_name in distinct-values($sector_nodes//*[@type='GHG']/@name)
+				for $ghg_name in distinct-values(
+                    for $g in $sector_nodes//*[@type='GHG']/@name
+                    return if ($g = 'SO2_1') then 'SO2' else string($g)
+                )
+                let $all_ghg := if ($ghg_name = 'SO2')
+                    then $sector_nodes//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+                    else $sector_nodes//*[@type='GHG' and @name=$ghg_name]
                 
                 (: Evaluate over distinct emission years for this GHG :)
-				for $year in distinct-values($sector_nodes//*[@type='GHG' and @name=$ghg_name]/emissions/@year)
+				for $year in distinct-values($all_ghg/emissions/@year)
                 
                 (: Sum total emissions and output across all subsectors/technologies for the target year :)
-				let $total_emiss  := sum($sector_nodes//*[@type='GHG' and @name=$ghg_name]/emissions[@year=$year]),
-					$total_output := sum($sector_nodes//*[@type='technology']/*[@type='output']/physical-output[@year=$year or @vintage=$year]),
+				let $total_emiss  := sum($all_ghg/emissions[@year=$year]),
+					$total_output := sum($sector_nodes//*[@type='technology']/output-primary[@type='output']/physical-output[@year=$year or @vintage=$year]),
                     
-					$emiss_unit   := string(($sector_nodes//*[@type='GHG' and @name=$ghg_name]/emissions[@year=$year]/@unit)[1]),
-					$output_unit  := string(($sector_nodes//*[@type='technology']/*[@type='output']/physical-output[@year=$year or @vintage=$year]/@unit)[1])
+					$emiss_unit   := string(($all_ghg/emissions[@year=$year]/@unit)[1]),
+					$output_unit  := string(($sector_nodes//*[@type='technology']/output-primary[@type='output']/physical-output[@year=$year or @vintage=$year]/@unit)[1])
                     
                 where $total_output > 0 and $total_emiss != 0
                 
@@ -14536,7 +14567,40 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    for $ghg_name in distinct-values(
+                        for $g in $sector_nodes//*[@type='GHG']/@name
+                        return if ($g = 'SO2_1') then 'SO2' else string($g)
+                    )
+                    let $all_ghg := if ($ghg_name = 'SO2')
+                        then $sector_nodes//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+                        else $sector_nodes//*[@type='GHG' and @name=$ghg_name]
+                    for $year in distinct-values($all_ghg/emissions/@year)
+                    let $total_emiss  := sum($all_ghg/emissions[@year=$year]),
+                        $total_output := sum($sector_nodes//*[@type='technology']/output-primary[@type='output']/physical-output[@year=$year or @vintage=$year]),
+                        $emiss_unit   := string(($all_ghg/emissions[@year=$year]/@unit)[1]),
+                        $output_unit  := string(($sector_nodes//*[@type='technology']/output-primary[@type='output']/physical-output[@year=$year or @vintage=$year]/@unit)[1])
+                    where $total_output > 0 and $total_emiss != 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } { $sector_template/@*,
+                            element GHG {
+                                attribute name { $ghg_name },
+                                attribute type { 'GHG' },
+                                element emissions {
+                                    attribute year { $year },
+                                    attribute unit { concat($emiss_unit, '/', $output_unit) },
+                                    text { $total_emiss div $total_output }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
         local:run-emiss-factors((:scenarios:), (:regions:), (:collection:))
@@ -14559,6 +14623,16 @@ A user can adjust the query to search for any of:
                     }
                 }}
         };
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
         declare function local:run-emiss-factors($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
                 let $regionsG := if(not($regions[1] = 'Global'))
@@ -14569,20 +14643,27 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date  := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
                 for $subsector in $sector/*[@type='subsector']
 				let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
 				where exists($subsector_nodes)
 				let $techs := $subsector_nodes//*[@type='technology']
-                for $ghg_name in distinct-values($techs/*[@type='GHG']/@name)
-                where $ghg_name = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
-                let $all_ghg := $techs/*[@type='GHG' and @name=$ghg_name]
+                for $ghg_name in distinct-values(
+                    for $g in $techs//*[@type='GHG']/@name
+                    let $norm := if ($g = 'SO2_1') then 'SO2' else string($g)
+                    where $norm = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+                    return $norm
+                )
+                let $all_ghg := if ($ghg_name = 'SO2')
+                    then $techs//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+                    else $techs//*[@type='GHG' and @name=$ghg_name]
                 let $all_outputs := $techs/output-primary[@type='output']/physical-output
                 for $year in distinct-values($all_ghg/emissions/@year)
                 let $total_emiss  := sum($all_ghg/emissions[@year=$year])
@@ -14604,7 +14685,50 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                    let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                        $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                    where exists($subsector_template) and exists($subsector_nodes)
+                    let $techs := $subsector_nodes//*[@type='technology']
+                    for $ghg_name in distinct-values(
+                        for $g in $techs//*[@type='GHG']/@name
+                        let $norm := if ($g = 'SO2_1') then 'SO2' else string($g)
+                        where $norm = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+                        return $norm
+                    )
+                    let $all_ghg := if ($ghg_name = 'SO2')
+                        then $techs//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+                        else $techs//*[@type='GHG' and @name=$ghg_name]
+                    let $all_outputs := $techs/output-primary[@type='output']/physical-output
+                    for $year in distinct-values($all_ghg/emissions/@year)
+                    let $total_emiss  := sum($all_ghg/emissions[@year=$year])
+                    let $total_output := sum($all_outputs[@vintage=$year])
+                    let $emiss_unit   := string(($all_ghg/emissions[@year=$year]/@unit)[1])
+                    let $output_unit  := string(($all_outputs[@vintage=$year]/@unit)[1])
+                    where $total_output > 0 and $total_emiss != 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } { $sector_template/@*,
+                            element { local-name($subsector_template) } { $subsector_template/@*,
+                                element GHG {
+                                    attribute name { $ghg_name },
+                                    attribute type { 'GHG' },
+                                    element emissions {
+                                        attribute year { $year },
+                                        attribute unit { concat($emiss_unit, '/', $output_unit) },
+                                        text { $total_emiss div $total_output }
+                                    }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
         local:run-emiss-factors((:scenarios:), (:regions:), (:collection:))
@@ -14627,6 +14751,16 @@ A user can adjust the query to search for any of:
                             }
                         }}
                 };
+                declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+                    document { element scenario {
+                        $scenario/@*,
+                        element region {
+                            attribute name { 'Total' },
+                            attribute type { 'region' },
+                            $append
+                        }
+                    }}
+                };
                 declare function local:run-emiss-factors($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
                     unordered {
                     let $regionsG := if(not($regions[1] = 'Global'))
@@ -14637,12 +14771,13 @@ A user can adjust the query to search for any of:
                     let $scenario_split := tokenize($scenario, ' '),
                         $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                         $scenario_date  := $scenario_split[last()],
-						$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-						$currTree := ($region_nodes[*[@type='sector']])[1]
-					where exists($currTree)
+                        $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+						$scenario_world := $scenario_node/world,
+						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                    return (
+					for $currTree in $region_nodes[*[@type='sector']]
                     for $sector in $currTree/*[@type='sector']
-					let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+					let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 					where exists($sector_nodes)
                     for $subsector in $sector/*[@type='subsector']
 					let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -14650,10 +14785,16 @@ A user can adjust the query to search for any of:
                     (: group by technology name, aggregating across all vintage years :)
 					for $tech_name in distinct-values($subsector_nodes//*[@type='technology']/@name)
 					let $tech_vintages := $subsector_nodes//*[@type='technology' and @name=$tech_name]
-                    for $ghg_name in distinct-values($tech_vintages/*[@type='GHG']/@name)
-                    where $ghg_name = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+                    for $ghg_name in distinct-values(
+                        for $g in $tech_vintages//*[@type='GHG']/@name
+                        let $norm := if ($g = 'SO2_1') then 'SO2' else string($g)
+                        where $norm = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+                        return $norm
+                    )
                     (: collect all GHG nodes across every vintage for this tech and pollutant :)
-                    let $all_ghg := $tech_vintages/*[@type='GHG' and @name=$ghg_name]
+                    let $all_ghg := if ($ghg_name = 'SO2')
+                        then $tech_vintages//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+                        else $tech_vintages//*[@type='GHG' and @name=$ghg_name]
                     for $year in distinct-values($all_ghg/emissions/@year)
                     (: sum emissions and output across all vintages operating in $year :)
                     let $total_emiss  := sum($all_ghg/emissions[@year=$year])
@@ -14679,7 +14820,54 @@ A user can adjust the query to search for any of:
                                 }
                             }
                         }
-                    )//text()
+                    )//text(),
+                    if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                        for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                        let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                            $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                        where exists($sector_template) and exists($sector_nodes)
+                        for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                        let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                            $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                        where exists($subsector_template) and exists($subsector_nodes)
+                        for $tech_name in distinct-values($subsector_nodes//*[@type='technology']/@name)
+                        let $tech_vintages := $subsector_nodes//*[@type='technology' and @name=$tech_name]
+                        for $ghg_name in distinct-values(
+                            for $g in $tech_vintages//*[@type='GHG']/@name
+                            let $norm := if ($g = 'SO2_1') then 'SO2' else string($g)
+                            where $norm = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+                            return $norm
+                        )
+                        let $all_ghg := if ($ghg_name = 'SO2')
+                            then $tech_vintages//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+                            else $tech_vintages//*[@type='GHG' and @name=$ghg_name]
+                        for $year in distinct-values($all_ghg/emissions/@year)
+                        let $total_emiss  := sum($all_ghg/emissions[@year=$year])
+                        let $total_output := sum($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year])
+                        let $emiss_unit   := string(($all_ghg/emissions[@year=$year]/@unit)[1])
+                        let $output_unit  := string(($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
+                        where $total_output > 0 and $total_emiss != 0
+                        return local:append-total-hierarchy($scenario_node,
+                            element { local-name($sector_template) } { $sector_template/@*,
+                                element { local-name($subsector_template) } { $subsector_template/@*,
+                                    element technology {
+                                        attribute name { $tech_name },
+                                        attribute type { 'technology' },
+                                        element GHG {
+                                            attribute name { $ghg_name },
+                                            attribute type { 'GHG' },
+                                            element emissions {
+                                                attribute year { $year },
+                                                attribute unit { concat($emiss_unit, '/', $output_unit) },
+                                                text { $total_emiss div $total_output }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        )//text()
+                    else ()
+                    )
                     }
                 };
                 local:run-emiss-factors((:scenarios:), (:regions:), (:collection:))
@@ -14687,6 +14875,155 @@ A user can adjust the query to search for any of:
 					<comments>Output-based emission factors (emissions / primary physical output), aggregated across all
                 vintage years for CO2, NOx, SO2, PM2.5, PM10, CO, NH3. Units are emiss_unit/output_unit (e.g. MTC/EJ).</comments>
 				</supplyDemandQuery>
+				<supplyDemandQuery title="calculated output-based emission factors by vintaged tech">
+					<axis1 name="GHG">GHG[@name]</axis1>
+					<axis2 name="Year">emissions[@year]</axis2>
+					<xPath buildList="true" dataName="emissions" group="false" sumAll="false"><![CDATA[
+                declare function local:append-hierarchy($parent as node(), $append as node()*) as node() {
+                    let $scn := $parent/ancestor::scenario,
+                        $rgn := $parent (: /ancestor::region :)
+                    return
+                        document { element scenario {
+                            $scn/@*,
+                            element region {
+                                $rgn/@*,
+                                $append
+                            }
+                        }}
+                };
+                declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+                    document { element scenario {
+                        $scenario/@*,
+                        element region {
+                            attribute name { 'Total' },
+                            attribute type { 'region' },
+                            $append
+                        }
+                    }}
+                };
+                declare function local:run-emiss-factors($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
+                    unordered {
+                    let $regionsG := if(not($regions[1] = 'Global'))
+                        then $regions
+                        else distinct-values(collection($collection)/scenario/world/*[@type='region']/@name)
+                    return
+					for $scenario in $scenarios
+                    let $scenario_split := tokenize($scenario, ' '),
+                        $scenario_name  := string-join($scenario_split[position() < last()], ' '),
+                        $scenario_date  := $scenario_split[last()],
+                        $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+						$scenario_world := $scenario_node/world,
+						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                    return (
+					for $currTree in $region_nodes[*[@type='sector']]
+                    for $sector in $currTree/*[@type='sector']
+					let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
+					where exists($sector_nodes)
+                    for $subsector in $sector/*[@type='subsector']
+					let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
+					where exists($subsector_nodes)
+                    (: preserve vintage (@year) for vintaged technologies; aggregate only within the same (tech, vintage) :)
+					for $tech_name in distinct-values($subsector_nodes//*[@type='technology']/@name)
+					let $techs_by_name := $subsector_nodes//*[@type='technology' and @name=$tech_name]
+                    let $vintages := distinct-values(for $t in $techs_by_name return if (exists($t/@year)) then string($t/@year) else '')
+                    for $vintage in $vintages
+					let $tech_vintages := if ($vintage != '') then $techs_by_name[@year = $vintage] else $techs_by_name[not(@year)]
+                    for $ghg_name in distinct-values(
+                        for $g in $tech_vintages//*[@type='GHG']/@name
+                        let $norm := if ($g = 'SO2_1') then 'SO2' else string($g)
+                        where $norm = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+                        return $norm
+                    )
+                    (: collect GHG nodes for this tech, vintage (if any), and pollutant :)
+                    let $all_ghg := if ($ghg_name = 'SO2')
+                        then $tech_vintages//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+                        else $tech_vintages//*[@type='GHG' and @name=$ghg_name]
+                    for $year in distinct-values($all_ghg/emissions/@year)
+                    (: sum emissions and output for this vintage (or non-vintaged tech) in operating year $year :)
+                    let $total_emiss  := sum($all_ghg/emissions[@year=$year])
+                    let $total_output := sum($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year])
+                    let $emiss_unit   := string(($all_ghg/emissions[@year=$year]/@unit)[1])
+                    let $output_unit  := string(($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
+                    where $total_output > 0 and $total_emiss != 0
+                    return local:append-hierarchy($currTree,
+                        element { local-name($sector) } { $sector/@*,
+                            element { local-name($subsector) } { $subsector/@*,
+                                element technology {
+                                    attribute name { $tech_name },
+                                    attribute type { 'technology' },
+                                    if ($vintage != '') then attribute year { $vintage } else (),
+                                    element GHG {
+                                        attribute name { $ghg_name },
+                                        attribute type { 'GHG' },
+                                        element emissions {
+                                            attribute year { $year },
+                                            attribute unit { concat($emiss_unit, '/', $output_unit) },
+                                            text { $total_emiss div $total_output }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    )//text(),
+                    if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                        for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                        let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                            $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                        where exists($sector_template) and exists($sector_nodes)
+                        for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                        let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                            $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                        where exists($subsector_template) and exists($subsector_nodes)
+                        for $tech_name in distinct-values($subsector_nodes//*[@type='technology']/@name)
+                        let $techs_by_name := $subsector_nodes//*[@type='technology' and @name=$tech_name]
+                        let $vintages := distinct-values(for $t in $techs_by_name return if (exists($t/@year)) then string($t/@year) else '')
+                        for $vintage in $vintages
+                        let $tech_vintages := if ($vintage != '') then $techs_by_name[@year = $vintage] else $techs_by_name[not(@year)]
+                        for $ghg_name in distinct-values(
+                            for $g in $tech_vintages//*[@type='GHG']/@name
+                            let $norm := if ($g = 'SO2_1') then 'SO2' else string($g)
+                            where $norm = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+                            return $norm
+                        )
+                        let $all_ghg := if ($ghg_name = 'SO2')
+                            then $tech_vintages//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+                            else $tech_vintages//*[@type='GHG' and @name=$ghg_name]
+                        for $year in distinct-values($all_ghg/emissions/@year)
+                        let $total_emiss  := sum($all_ghg/emissions[@year=$year])
+                        let $total_output := sum($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year])
+                        let $emiss_unit   := string(($all_ghg/emissions[@year=$year]/@unit)[1])
+                        let $output_unit  := string(($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
+                        where $total_output > 0 and $total_emiss != 0
+                        return local:append-total-hierarchy($scenario_node,
+                            element { local-name($sector_template) } { $sector_template/@*,
+                                element { local-name($subsector_template) } { $subsector_template/@*,
+                                    element technology {
+                                        attribute name { $tech_name },
+                                        attribute type { 'technology' },
+                                        if ($vintage != '') then attribute year { $vintage } else (),
+                                        element GHG {
+                                            attribute name { $ghg_name },
+                                            attribute type { 'GHG' },
+                                            element emissions {
+                                                attribute year { $year },
+                                                attribute unit { concat($emiss_unit, '/', $output_unit) },
+                                                text { $total_emiss div $total_output }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        )//text()
+                    else ()
+                    )
+                    }
+                };
+                local:run-emiss-factors((:scenarios:), (:regions:), (:collection:))
+                ]]></xPath>
+					<comments>Output-based emission factors (emissions / primary physical output) by technology vintage and operating year for vintaged technologies, and by operating year for non-vintaged technologies, for CO2, NOx, SO2, PM2.5, PM10, CO, NH3. Units are emiss_unit/output_unit (e.g. MTC/EJ).</comments>
+					<showAttribute attribute-name="year" level="technology"/>
+				</supplyDemandQuery>
+
 				<supplyDemandQuery title="calculated emission intensity of electricity by region (Tg/EJ)">
 					<axis1 name="GHG">GHG[@name]</axis1>
 					<axis2 name="Year">emissions[@year]</axis2>
@@ -14703,6 +15040,17 @@ A user can adjust the query to search for any of:
                     }
                 }}
         };
+
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
         
 		declare function local:run-emiss-factors($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
 			unordered {
@@ -14715,28 +15063,32 @@ A user can adjust the query to search for any of:
 			let $scenario_split := tokenize($scenario, ' '),
 				$scenario_name  := string-join($scenario_split[position() < last()], ' '),
 				$scenario_date  := $scenario_split[last()],
-				$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-				$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-                
-				(: Pool all selected-region electricity generation sectors into a single variable. :)
-				$elec_sectors := $region_nodes/*[@type='sector' and (contains(@name, 'base') or contains(@name, 'intermediate') or contains(@name, 'subpeak') or contains(@name, 'peak')) and contains(@name, 'generation')],
-                
-				(: Anchor output to the first selected region that contains an electricity generation sector. :)
-				$currTree := ($region_nodes[*[@type='sector' and (contains(@name, 'base') or contains(@name, 'intermediate') or contains(@name, 'subpeak') or contains(@name, 'peak')) and contains(@name, 'generation')]])[1]
-                
-			where exists($elec_sectors) and exists($currTree)
+				$scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+				$scenario_world := $scenario_node/world,
+				$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+			return (
+			for $currTree in $region_nodes[*[@type='sector' and (contains(@name, 'base') or contains(@name, 'intermediate') or contains(@name, 'subpeak') or contains(@name, 'peak')) and contains(@name, 'generation')]]
+			let $elec_sectors := $currTree/*[@type='sector' and (contains(@name, 'base') or contains(@name, 'intermediate') or contains(@name, 'subpeak') or contains(@name, 'peak')) and contains(@name, 'generation')]
+			where exists($elec_sectors)
             
             (: Loop through the GHGs found within this aggregated pool :)
-            for $ghg_name in distinct-values($elec_sectors//*[@type='GHG']/@name)
-            where $ghg_name = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+            for $ghg_name in distinct-values(
+                for $g in $elec_sectors//*[@type='GHG']/@name
+                let $norm := if ($g = 'SO2_1') then 'SO2' else string($g)
+                where $norm = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+                return $norm
+            )
+            let $all_ghg := if ($ghg_name = 'SO2')
+                then $elec_sectors//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+                else $elec_sectors//*[@type='GHG' and @name=$ghg_name]
             
-            for $year in distinct-values($elec_sectors//*[@type='GHG' and @name=$ghg_name]/emissions/@year)
+            for $year in distinct-values($all_ghg/emissions/@year)
             
             (: Calculate total emissions and output across ALL 4 sectors combined :)
-            let $total_emiss  := sum($elec_sectors//*[@type='GHG' and @name=$ghg_name]/emissions[@year=$year]),
+            let $total_emiss  := sum($all_ghg/emissions[@year=$year]),
                 $total_output := sum($elec_sectors//*[@type='technology']/output-primary[@type='output']/physical-output[@vintage=$year]),
                 
-                $emiss_unit   := string(($elec_sectors//*[@type='GHG' and @name=$ghg_name]/emissions[@year=$year]/@unit)[1]),
+                $emiss_unit   := string(($all_ghg/emissions[@year=$year]/@unit)[1]),
                 $output_unit  := string(($elec_sectors//*[@type='technology']/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
                 
             where $total_output > 0 and $total_emiss != 0
@@ -14756,12 +15108,47 @@ A user can adjust the query to search for any of:
                         }
                     }
                 }
-            )//text()
+            )//text(),
+			if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+				let $elec_sectors_total := $region_nodes/*[@type='sector' and (contains(@name, 'base') or contains(@name, 'intermediate') or contains(@name, 'subpeak') or contains(@name, 'peak')) and contains(@name, 'generation')]
+				where exists($elec_sectors_total)
+				for $ghg_name in distinct-values(
+					for $g in $elec_sectors_total//*[@type='GHG']/@name
+					let $norm := if ($g = 'SO2_1') then 'SO2' else string($g)
+					where $norm = ('CO2', 'NOx', 'SO2', 'PM2.5', 'PM10', 'CO', 'NH3')
+					return $norm
+				)
+				let $all_ghg := if ($ghg_name = 'SO2')
+					then $elec_sectors_total//*[@type='GHG' and (@name='SO2' or @name='SO2_1')]
+					else $elec_sectors_total//*[@type='GHG' and @name=$ghg_name]
+				for $year in distinct-values($all_ghg/emissions/@year)
+				let $total_emiss  := sum($all_ghg/emissions[@year=$year]),
+					$total_output := sum($elec_sectors_total//*[@type='technology']/output-primary[@type='output']/physical-output[@vintage=$year]),
+					$emiss_unit   := string(($all_ghg/emissions[@year=$year]/@unit)[1]),
+					$output_unit  := string(($elec_sectors_total//*[@type='technology']/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
+				where $total_output > 0 and $total_emiss != 0
+				return local:append-total-hierarchy($scenario_node,
+					element sector { 
+						attribute name { 'Electricity Generation' },
+						attribute type { 'sector' },
+						element GHG {
+							attribute name { $ghg_name },
+							attribute type { 'GHG' },
+							element emissions {
+								attribute year { $year },
+								attribute unit { concat($emiss_unit, '/', $output_unit) },
+								text { $total_emiss div $total_output }
+							}
+						}
+					}
+				)//text()
+			else ()
+			)
             }
         };
         local:run-emiss-factors((:scenarios:), (:regions:), (:collection:))
     ]]></xPath>
-					<comments>Calculates aggregate electricity emission intensity by pooling emissions and physical output across baseload, intermediate, subpeak, and peak generation sectors.</comments>
+					<comments>Calculates electricity emission intensity within each selected region by pooling emissions and physical output across baseload, intermediate, subpeak, and peak generation sectors.</comments>
 				</supplyDemandQuery>
 				<supplyDemandQuery title="calculated indirect electric output-based CO2 emission factors by tech">
 					<axis1 name="GHG">GHG[@name]</axis1>
@@ -14779,6 +15166,17 @@ A user can adjust the query to search for any of:
                     }
                 }}
         };
+
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
         
         declare function local:run-emiss-factors($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
@@ -14791,17 +15189,17 @@ A user can adjust the query to search for any of:
             let $scenario_split := tokenize($scenario, ' '),
                 $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                 $scenario_date  := $scenario_split[last()],
-				$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-				$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-				$currTree := ($region_nodes[*[@type='sector' and not((contains(lower-case(@name), 'base') or contains(lower-case(@name), 'intermediate') or contains(lower-case(@name), 'subpeak') or contains(lower-case(@name), 'peak')) and contains(lower-case(@name), 'generation'))]])[1],
-                
-                (: Pool all four electricity generation sectors into a single variable :)
-				$elec_sectors := $region_nodes/*[@type='sector' and (contains(lower-case(@name), 'base') or contains(lower-case(@name), 'intermediate') or contains(lower-case(@name), 'subpeak') or contains(lower-case(@name), 'peak')) and contains(lower-case(@name), 'generation')]
-			where exists($currTree) and exists($elec_sectors)
+                $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+				$scenario_world := $scenario_node/world,
+				$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+            return (
+			for $currTree in $region_nodes[*[@type='sector' and not((contains(lower-case(@name), 'base') or contains(lower-case(@name), 'intermediate') or contains(lower-case(@name), 'subpeak') or contains(lower-case(@name), 'peak')) and contains(lower-case(@name), 'generation'))]]
+			let $elec_sectors := $currTree/*[@type='sector' and (contains(lower-case(@name), 'base') or contains(lower-case(@name), 'intermediate') or contains(lower-case(@name), 'subpeak') or contains(lower-case(@name), 'peak')) and contains(lower-case(@name), 'generation')]
+			where exists($elec_sectors)
                 
             (: Loop over all non-grid sectors and their technologies :)
             for $sector in $currTree/*[@type='sector' and not((contains(lower-case(@name), 'base') or contains(lower-case(@name), 'intermediate') or contains(lower-case(@name), 'subpeak') or contains(lower-case(@name), 'peak')) and contains(lower-case(@name), 'generation'))]
-			let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+			let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 			where exists($sector_nodes)
             for $subsector in $sector/*[@type='subsector']
 			let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -14816,7 +15214,7 @@ A user can adjust the query to search for any of:
             for $ghg_name in distinct-values($elec_sectors//*[@type='GHG']/@name)
             
             (: Evaluate over the years the technology was operating :)
-            for $year in distinct-values($tech_vintages/*[@type='output']/physical-output/@vintage)
+            for $year in distinct-values($tech_vintages/output-primary[@type='output']/physical-output/@vintage)
             
             (: --- The Math --- :)
             (: 1. Grid Math :)
@@ -14826,14 +15224,14 @@ A user can adjust the query to search for any of:
                 
             (: 2. Tech Math :)
                 $tech_elec_in := sum($elec_inputs/demand-physical[@vintage=$year]),
-                $tech_output := sum($tech_vintages/*[@type='output']/physical-output[@vintage=$year]),
+                $tech_output := sum($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]),
                 
             (: 3. Combined Logic (Tech Input * Grid Factor) :)
                 $indirect_emiss := $tech_elec_in * $grid_factor,
                 
             (: 4. Formatting Units :)
                 $emiss_unit   := string(($elec_sectors//*[@type='GHG' and @name=$ghg_name]/emissions[@year=$year]/@unit)[1]),
-                $output_unit  := string(($tech_vintages/*[@type='output']/physical-output[@vintage=$year]/@unit)[1])
+                $output_unit  := string(($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
                 
             (: Ensure we only return active tech sectors that consume electricity and output service/product :)
 			where exists($elec_inputs) and 
@@ -14859,12 +15257,61 @@ A user can adjust the query to search for any of:
                         }
                     }
                 }
-            )//text()
+            )//text(),
+            if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                let $elec_sectors_total := $region_nodes/*[@type='sector' and (contains(lower-case(@name), 'base') or contains(lower-case(@name), 'intermediate') or contains(lower-case(@name), 'subpeak') or contains(lower-case(@name), 'peak')) and contains(lower-case(@name), 'generation')]
+                where exists($elec_sectors_total)
+                for $sector_name in distinct-values($region_nodes/*[@type='sector' and not((contains(lower-case(@name), 'base') or contains(lower-case(@name), 'intermediate') or contains(lower-case(@name), 'subpeak') or contains(lower-case(@name), 'peak')) and contains(lower-case(@name), 'generation'))]/@name)
+                let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                    $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                where exists($sector_template) and exists($sector_nodes)
+                for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                    $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                where exists($subsector_template) and exists($subsector_nodes)
+                for $tech_name in distinct-values($subsector_nodes//*[@type='technology']/@name)
+                let $tech_vintages := $subsector_nodes//*[@type='technology' and @name=$tech_name],
+                    $elec_inputs := $tech_vintages/*[(contains(lower-case(@name), 'elect') or contains(lower-case(@input), 'elect')) and (local-name()='minicam-energy-input' or local-name()='input' or @type='input')]
+                for $ghg_name in distinct-values($elec_sectors_total//*[@type='GHG']/@name)
+                for $year in distinct-values($tech_vintages/output-primary[@type='output']/physical-output/@vintage)
+                let $grid_emiss := sum($elec_sectors_total//*[@type='GHG' and @name=$ghg_name]/emissions[@year=$year]),
+                    $grid_output := sum($elec_sectors_total//*[@type='technology']/output-primary[@type='output']/physical-output[@vintage=$year]),
+                    $grid_factor := if($grid_output > 0) then $grid_emiss div $grid_output else 0,
+                    $tech_elec_in := sum($elec_inputs/demand-physical[@vintage=$year]),
+                    $tech_output := sum($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]),
+                    $indirect_emiss := $tech_elec_in * $grid_factor,
+                    $emiss_unit   := string(($elec_sectors_total//*[@type='GHG' and @name=$ghg_name]/emissions[@year=$year]/@unit)[1]),
+                    $output_unit  := string(($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
+                where exists($elec_inputs) and
+                      $ghg_name = ('CO2') and
+                      $tech_output > 0 and
+                      $tech_elec_in > 0
+                return local:append-total-hierarchy($scenario_node,
+                    element { local-name($sector_template) } { $sector_template/@*,
+                        element { local-name($subsector_template) } { $subsector_template/@*,
+                            element technology {
+                                attribute name { $tech_name },
+                                attribute type { 'technology' },
+                                element GHG {
+                                    attribute name { $ghg_name },
+                                    attribute type { 'GHG' },
+                                    element emissions {
+                                        attribute year { $year },
+                                        attribute unit { concat($emiss_unit, '/', $output_unit) },
+                                        text { $indirect_emiss div $tech_output }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                )//text()
+            else ()
+            )
             }
         };
         local:run-emiss-factors((:scenarios:), (:regions:), (:collection:))
     ]]></xPath>
-					<comments>Calculates indirect electric emission factors for end-use technologies by mapping total emissions from baseload, intermediate, subpeak, and peak generation sectors to end-use electricity consumption, divided by end-use primary physical output.</comments>
+					<comments>Calculates indirect electric emission factors for end-use technologies within each selected region by mapping total emissions from baseload, intermediate, subpeak, and peak generation sectors to end-use electricity consumption, divided by end-use primary physical output.</comments>
 				</supplyDemandQuery>
 			</queryGroup>
 			<queryGroup name="efficiencies">
@@ -14886,6 +15333,17 @@ A user can adjust the query to search for any of:
                 }}
         };
 
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
+
         declare function local:run-energy-intensity($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
                 let $regionsG := if(not($regions[1] = 'Global'))
@@ -14896,20 +15354,21 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date  := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
 				let $techs := $sector_nodes//*[@type='technology']
                 let $all_inputs := $techs/input-energy[not(starts-with(@name, 'water_td'))]
                 let $all_outputs := $techs/output-primary[@type='output']/physical-output
                 for $year in distinct-values($all_outputs/@vintage)
-                let $total_input  := sum($all_inputs/demand-physical[@vintage = $year])
+                let $total_input  := sum($all_inputs/demand-physical[@vintage = $year and @unit = 'EJ'])
                 let $total_output := sum($all_outputs[@vintage = $year])
-                let $input_unit   := string(($all_inputs/demand-physical[@vintage = $year]/@unit)[1])
+                let $input_unit   := string(($all_inputs/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
                 let $output_unit  := string(($all_outputs[@vintage = $year]/@unit)[1])
                 where $total_output > 0 and $total_input > 0
                 return local:append-hierarchy($currTree,
@@ -14925,7 +15384,37 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    let $techs := $sector_nodes//*[@type='technology']
+                    let $all_inputs := $techs/input-energy[not(starts-with(@name, 'water_td'))]
+                    let $all_outputs := $techs/output-primary[@type='output']/physical-output
+                    for $year in distinct-values($all_outputs/@vintage)
+                    let $total_input  := sum($all_inputs/demand-physical[@vintage = $year and @unit = 'EJ'])
+                    let $total_output := sum($all_outputs[@vintage = $year])
+                    let $input_unit   := string(($all_inputs/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
+                    let $output_unit  := string(($all_outputs[@vintage = $year]/@unit)[1])
+                    where $total_output > 0 and $total_input > 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } {
+                            $sector_template/@*,
+                            element input {
+                                attribute name { 'energy-intensity' },
+                                attribute type { 'input' },
+                                element demand-physical {
+                                    attribute vintage { $year },
+                                    attribute unit { concat($input_unit, '/', $output_unit) },
+                                    text { $total_input div $total_output }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
 
@@ -14950,6 +15439,17 @@ A user can adjust the query to search for any of:
                 }}
         };
 
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
+
         declare function local:run-energy-intensity($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
                 let $regionsG := if(not($regions[1] = 'Global'))
@@ -14960,20 +15460,21 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date  := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
 				let $techs := $sector_nodes//*[@type='technology']
                 let $all_inputs := $techs/input-energy[not(starts-with(@name, 'water_td'))]
                 let $all_outputs := $techs/output-primary[@type='output']/physical-output
                 for $year in distinct-values($all_outputs/@vintage)
-                let $total_input  := sum($all_inputs/demand-physical[@vintage=$year])
+                let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
                 let $total_output := sum($all_outputs[@vintage=$year])
-                let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year]/@unit)[1])
+                let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
                 let $output_unit  := string(($all_outputs[@vintage=$year]/@unit)[1])
                 where $total_output > 0 and $total_input > 0
                 return local:append-hierarchy($currTree,
@@ -14989,7 +15490,37 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    let $techs := $sector_nodes//*[@type='technology']
+                    let $all_inputs := $techs/input-energy[not(starts-with(@name, 'water_td'))]
+                    let $all_outputs := $techs/output-primary[@type='output']/physical-output
+                    for $year in distinct-values($all_outputs/@vintage)
+                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
+                    let $total_output := sum($all_outputs[@vintage=$year])
+                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
+                    let $output_unit  := string(($all_outputs[@vintage=$year]/@unit)[1])
+                    where $total_output > 0 and $total_input > 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } {
+                            $sector_template/@*,
+                            element input {
+                                attribute name { 'energy-intensity' },
+                                attribute type { 'input' },
+                                element demand-physical {
+                                    attribute vintage { $year },
+                                    attribute unit { concat($output_unit, '/', $input_unit) },
+                                    text { $total_output div $total_input }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
 
@@ -15014,6 +15545,17 @@ A user can adjust the query to search for any of:
                 }}
         };
 
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
+
         declare function local:run-energy-intensity($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
                 let $regionsG := if(not($regions[1] = 'Global'))
@@ -15024,12 +15566,13 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date  := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
                 for $subsector in $sector/*[@type='subsector']
 				let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -15039,9 +15582,9 @@ A user can adjust the query to search for any of:
                 let $all_outputs := $techs/output-primary[@type='output']/physical-output
 
                 for $year in distinct-values($all_outputs/@vintage)
-                let $total_input  := sum($all_inputs/demand-physical[@vintage = $year])
+                let $total_input  := sum($all_inputs/demand-physical[@vintage = $year and @unit = 'EJ'])
                 let $total_output := sum($all_outputs[@vintage = $year])
-                let $input_unit   := string(($all_inputs/demand-physical[@vintage = $year]/@unit)[1])
+                let $input_unit   := string(($all_inputs/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
                 let $output_unit  := string(($all_outputs[@vintage = $year]/@unit)[1])
 
                 where $total_output > 0 and $total_input > 0
@@ -15060,7 +15603,43 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                    let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                        $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                    where exists($subsector_template) and exists($subsector_nodes)
+                    let $techs := $subsector_nodes//*[@type='technology']
+                    let $all_inputs := $techs/input-energy[not(starts-with(@name, 'water_td'))]
+                    let $all_outputs := $techs/output-primary[@type='output']/physical-output
+                    for $year in distinct-values($all_outputs/@vintage)
+                    let $total_input  := sum($all_inputs/demand-physical[@vintage = $year and @unit = 'EJ'])
+                    let $total_output := sum($all_outputs[@vintage = $year])
+                    let $input_unit   := string(($all_inputs/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
+                    let $output_unit  := string(($all_outputs[@vintage = $year]/@unit)[1])
+                    where $total_output > 0 and $total_input > 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } { $sector_template/@*,
+                            element { local-name($subsector_template) } {
+                                $subsector_template/@*,
+                                element input {
+                                    attribute name { 'energy-intensity' },
+                                    attribute type { 'input' },
+                                    element demand-physical {
+                                        attribute vintage { $year },
+                                        attribute unit { concat($input_unit, '/', $output_unit) },
+                                        text { $total_input div $total_output }
+                                    }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
 
@@ -15084,6 +15663,16 @@ A user can adjust the query to search for any of:
                     }
                 }}
         };
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
         declare function local:run-energy-intensity($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
                 let $regionsG := if(not($regions[1] = 'Global'))
@@ -15094,12 +15683,13 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date  := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
                 for $subsector in $sector/*[@type='subsector']
 				let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -15108,9 +15698,9 @@ A user can adjust the query to search for any of:
                 let $all_inputs := $techs/input-energy[not(starts-with(@name, 'water_td'))]
                 let $all_outputs := $techs/output-primary[@type='output']/physical-output
                 for $year in distinct-values($all_outputs/@vintage)
-                let $total_input  := sum($all_inputs/demand-physical[@vintage=$year])
+                let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
                 let $total_output := sum($all_outputs[@vintage=$year])
-                let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year]/@unit)[1])
+                let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
                 let $output_unit  := string(($all_outputs[@vintage=$year]/@unit)[1])
                 where $total_output > 0 and $total_input > 0
                 return local:append-hierarchy($currTree,
@@ -15127,7 +15717,42 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                    let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                        $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                    where exists($subsector_template) and exists($subsector_nodes)
+                    let $techs := $subsector_nodes//*[@type='technology']
+                    let $all_inputs := $techs/input-energy[not(starts-with(@name, 'water_td'))]
+                    let $all_outputs := $techs/output-primary[@type='output']/physical-output
+                    for $year in distinct-values($all_outputs/@vintage)
+                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
+                    let $total_output := sum($all_outputs[@vintage=$year])
+                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
+                    let $output_unit  := string(($all_outputs[@vintage=$year]/@unit)[1])
+                    where $total_output > 0 and $total_input > 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } { $sector_template/@*,
+                            element { local-name($subsector_template) } { $subsector_template/@*,
+                                element input {
+                                    attribute name { 'energy-intensity' },
+                                    attribute type { 'input' },
+                                    element demand-physical {
+                                        attribute vintage { $year },
+                                        attribute unit { concat($output_unit, '/', $input_unit) },
+                                        text { $total_output div $total_input }
+                                    }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
         local:run-energy-intensity((:scenarios:), (:regions:), (:collection:))
@@ -15150,6 +15775,16 @@ A user can adjust the query to search for any of:
                             }
                         }}
                 };
+                declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+                    document { element scenario {
+                        $scenario/@*,
+                        element region {
+                            attribute name { 'Total' },
+                            attribute type { 'region' },
+                            $append
+                        }
+                    }}
+                };
                 declare function local:run-energy-intensity($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
                     unordered {
                     let $regionsG := if(not($regions[1] = 'Global'))
@@ -15160,12 +15795,13 @@ A user can adjust the query to search for any of:
                     let $scenario_split := tokenize($scenario, ' '),
                         $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                         $scenario_date  := $scenario_split[last()],
-						$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-						$currTree := ($region_nodes[*[@type='sector']])[1]
-					where exists($currTree)
+                        $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+						$scenario_world := $scenario_node/world,
+						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                    return (
+					for $currTree in $region_nodes[*[@type='sector']]
                     for $sector in $currTree/*[@type='sector']
-					let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+					let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 					where exists($sector_nodes)
                     for $subsector in $sector/*[@type='subsector']
 					let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -15177,9 +15813,9 @@ A user can adjust the query to search for any of:
                     let $all_inputs := $tech_vintages/input-energy[not(starts-with(@name, 'water_td'))]
                     for $year in distinct-values($tech_vintages/output-primary[@type='output']/physical-output/@vintage)
                     (: sum all energy inputs and primary output across all vintages for this year :)
-                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year])
+                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
                     let $total_output := sum($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year])
-                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year]/@unit)[1])
+                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
                     let $output_unit  := string(($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
                     where $total_output > 0 and $total_input > 0
                     return local:append-hierarchy($currTree,
@@ -15200,7 +15836,46 @@ A user can adjust the query to search for any of:
                                 }
                             }
                         }
-                    )//text()
+                    )//text(),
+                    if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                        for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                        let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                            $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                        where exists($sector_template) and exists($sector_nodes)
+                        for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                        let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                            $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                        where exists($subsector_template) and exists($subsector_nodes)
+                        for $tech_name in distinct-values($subsector_nodes//*[@type='technology']/@name)
+                        let $tech_vintages := $subsector_nodes//*[@type='technology' and @name=$tech_name]
+                        let $all_inputs := $tech_vintages/input-energy[not(starts-with(@name, 'water_td'))]
+                        for $year in distinct-values($tech_vintages/output-primary[@type='output']/physical-output/@vintage)
+                        let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
+                        let $total_output := sum($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year])
+                        let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
+                        let $output_unit  := string(($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
+                        where $total_output > 0 and $total_input > 0
+                        return local:append-total-hierarchy($scenario_node,
+                            element { local-name($sector_template) } { $sector_template/@*,
+                                element { local-name($subsector_template) } { $subsector_template/@*,
+                                    element technology {
+                                        attribute name { $tech_name },
+                                        attribute type { 'technology' },
+                                        element input {
+                                            attribute name { 'energy-intensity' },
+                                            attribute type { 'input' },
+                                            element demand-physical {
+                                                attribute vintage { $year },
+                                                attribute unit { concat($input_unit, '/', $output_unit) },
+                                                text { $total_input div $total_output }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        )//text()
+                    else ()
+                    )
                     }
                 };
                 local:run-energy-intensity((:scenarios:), (:regions:), (:collection:))
@@ -15224,6 +15899,16 @@ A user can adjust the query to search for any of:
                             }
                         }}
                 };
+                declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+                    document { element scenario {
+                        $scenario/@*,
+                        element region {
+                            attribute name { 'Total' },
+                            attribute type { 'region' },
+                            $append
+                        }
+                    }}
+                };
                 declare function local:run-energy-intensity($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
                     unordered {
                     let $regionsG := if(not($regions[1] = 'Global'))
@@ -15234,12 +15919,13 @@ A user can adjust the query to search for any of:
                     let $scenario_split := tokenize($scenario, ' '),
                         $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                         $scenario_date  := $scenario_split[last()],
-						$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-						$currTree := ($region_nodes[*[@type='sector']])[1]
-					where exists($currTree)
+                        $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+						$scenario_world := $scenario_node/world,
+						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                    return (
+					for $currTree in $region_nodes[*[@type='sector']]
                     for $sector in $currTree/*[@type='sector']
-					let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+					let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 					where exists($sector_nodes)
                     for $subsector in $sector/*[@type='subsector']
 					let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -15251,9 +15937,9 @@ A user can adjust the query to search for any of:
                     let $all_inputs := $tech_vintages/input-energy[not(starts-with(@name, 'water_td'))]
                     for $year in distinct-values($tech_vintages/output-primary[@type='output']/physical-output/@vintage)
                     (: sum all energy inputs and primary output across all vintages for this year :)
-                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year])
+                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
                     let $total_output := sum($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year])
-                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year]/@unit)[1])
+                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
                     let $output_unit  := string(($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
                     where $total_output > 0 and $total_input > 0
                     return local:append-hierarchy($currTree,
@@ -15274,7 +15960,46 @@ A user can adjust the query to search for any of:
                                 }
                             }
                         }
-                    )//text()
+                    )//text(),
+                    if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                        for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                        let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                            $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                        where exists($sector_template) and exists($sector_nodes)
+                        for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                        let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                            $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                        where exists($subsector_template) and exists($subsector_nodes)
+                        for $tech_name in distinct-values($subsector_nodes//*[@type='technology']/@name)
+                        let $tech_vintages := $subsector_nodes//*[@type='technology' and @name=$tech_name]
+                        let $all_inputs := $tech_vintages/input-energy[not(starts-with(@name, 'water_td'))]
+                        for $year in distinct-values($tech_vintages/output-primary[@type='output']/physical-output/@vintage)
+                        let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
+                        let $total_output := sum($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year])
+                        let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
+                        let $output_unit  := string(($tech_vintages/output-primary[@type='output']/physical-output[@vintage=$year]/@unit)[1])
+                        where $total_output > 0 and $total_input > 0
+                        return local:append-total-hierarchy($scenario_node,
+                            element { local-name($sector_template) } { $sector_template/@*,
+                                element { local-name($subsector_template) } { $subsector_template/@*,
+                                    element technology {
+                                        attribute name { $tech_name },
+                                        attribute type { 'technology' },
+                                        element input {
+                                            attribute name { 'energy-intensity' },
+                                            attribute type { 'input' },
+                                            element demand-physical {
+                                                attribute vintage { $year },
+                                                attribute unit { concat($output_unit, '/', $input_unit) },
+                                                text { $total_output div $total_input }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        )//text()
+                    else ()
+                    )
                     }
                 };
                 local:run-energy-intensity((:scenarios:), (:regions:), (:collection:))
@@ -15301,6 +16026,17 @@ A user can adjust the query to search for any of:
                 }}
         };
 
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
+
         declare function local:run-sales-share-weighted-intensity($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
                 let $regionsG := if(not($regions[1] = 'Global'))
@@ -15311,12 +16047,13 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name=$scenario_name and @date=$scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type='region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node := collection($collection)/scenario[@name=$scenario_name and @date=$scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type='region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
 				let $techs := $sector_nodes//*[@type='technology']
                 let $sales_years := distinct-values($techs/@year)
@@ -15324,22 +16061,20 @@ A user can adjust the query to search for any of:
 
 				let $weighted_numerator := sum(
 					for $tech in $techs[@year = $year]
-					let $share_pct := sum($tech/input[@name='sales-share' and @type='input']/demand-physical[@vintage = $year])
-					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year])
+					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
 					let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
-					where $share_pct > 0 and $input > 0 and $output > 0
-					return $share_pct * ($input div $output)
+					where $input > 0 and $output > 0
+					return $output * ($input div $output)
 				)
 				let $total_share_pct := sum(
 					for $tech in $techs[@year = $year]
-					let $share_pct := sum($tech/input[@name='sales-share' and @type='input']/demand-physical[@vintage = $year])
-					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year])
+					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
 					let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
-					where $share_pct > 0 and $input > 0 and $output > 0
-					return $share_pct
+					where $input > 0 and $output > 0
+					return $output
 				)
 				let $result := if($total_share_pct > 0) then $weighted_numerator div $total_share_pct else 0
-                let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year]/@unit)[1])
+                let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
                 let $output_unit := string(($techs[@year = $year]/output-primary[@type='output']/physical-output[@vintage = $year]/@unit)[1])
 
                 where $result > 0
@@ -15356,7 +16091,49 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    let $techs := $sector_nodes//*[@type='technology']
+                    let $sales_years := distinct-values($techs/@year)
+                    for $year in $sales_years
+                    let $weighted_numerator := sum(
+                        for $tech in $techs[@year = $year]
+                        let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
+                        let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
+                        where $input > 0 and $output > 0
+                        return $output * ($input div $output)
+                    )
+                    let $total_share_pct := sum(
+                        for $tech in $techs[@year = $year]
+                        let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
+                        let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
+                        where $input > 0 and $output > 0
+                        return $output
+                    )
+                    let $result := if($total_share_pct > 0) then $weighted_numerator div $total_share_pct else 0
+                    let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
+                    let $output_unit := string(($techs[@year = $year]/output-primary[@type='output']/physical-output[@vintage = $year]/@unit)[1])
+                    where $result > 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } {
+                            $sector_template/@*,
+                            element input {
+                                attribute name { 'energy-intensity' },
+                                attribute type { 'input' },
+                                element demand-physical {
+                                    attribute vintage { $year },
+                                    attribute unit { concat($input_unit, '/', $output_unit) },
+                                    text { $result }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
 
@@ -15381,6 +16158,17 @@ A user can adjust the query to search for any of:
                 }}
         };
 
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
+
         declare function local:run-sales-share-weighted-efficiency($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
                 let $regionsG := if(not($regions[1] = 'Global'))
@@ -15391,12 +16179,13 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name=$scenario_name and @date=$scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type='region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node := collection($collection)/scenario[@name=$scenario_name and @date=$scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type='region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
 				let $techs := $sector_nodes//*[@type='technology']
                 let $sales_years := distinct-values($techs/@year)
@@ -15404,22 +16193,20 @@ A user can adjust the query to search for any of:
 
 				let $weighted_numerator := sum(
 					for $tech in $techs[@year = $year]
-					let $share_pct := sum($tech/input[@name='sales-share' and @type='input']/demand-physical[@vintage = $year])
-					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year])
+					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
 					let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
-					where $share_pct > 0 and $input > 0 and $output > 0
-					return $share_pct * ($output div $input)
+					where $input > 0 and $output > 0
+					return $output * ($output div $input)
 				)
 				let $total_share_pct := sum(
 					for $tech in $techs[@year = $year]
-					let $share_pct := sum($tech/input[@name='sales-share' and @type='input']/demand-physical[@vintage = $year])
-					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year])
+					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
 					let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
-					where $share_pct > 0 and $input > 0 and $output > 0
-					return $share_pct
+					where $input > 0 and $output > 0
+					return $output
 				)
 				let $result := if($total_share_pct > 0) then $weighted_numerator div $total_share_pct else 0
-                let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year]/@unit)[1])
+                let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
                 let $output_unit := string(($techs[@year = $year]/output-primary[@type='output']/physical-output[@vintage = $year]/@unit)[1])
 
                 where $result > 0
@@ -15436,7 +16223,49 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    let $techs := $sector_nodes//*[@type='technology']
+                    let $sales_years := distinct-values($techs/@year)
+                    for $year in $sales_years
+                    let $weighted_numerator := sum(
+                        for $tech in $techs[@year = $year]
+                        let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
+                        let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
+                        where $input > 0 and $output > 0
+                        return $output * ($output div $input)
+                    )
+                    let $total_share_pct := sum(
+                        for $tech in $techs[@year = $year]
+                        let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
+                        let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
+                        where $input > 0 and $output > 0
+                        return $output
+                    )
+                    let $result := if($total_share_pct > 0) then $weighted_numerator div $total_share_pct else 0
+                    let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
+                    let $output_unit := string(($techs[@year = $year]/output-primary[@type='output']/physical-output[@vintage = $year]/@unit)[1])
+                    where $result > 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } {
+                            $sector_template/@*,
+                            element input {
+                                attribute name { 'energy-intensity' },
+                                attribute type { 'input' },
+                                element demand-physical {
+                                    attribute vintage { $year },
+                                    attribute unit { concat($output_unit, '/', $input_unit) },
+                                    text { $result }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
 
@@ -15461,6 +16290,17 @@ A user can adjust the query to search for any of:
                 }}
         };
 
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
+
         declare function local:run-sales-share-weighted-intensity($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
                 let $regionsG := if(not($regions[1] = 'Global'))
@@ -15471,12 +16311,13 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name=$scenario_name and @date=$scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type='region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node := collection($collection)/scenario[@name=$scenario_name and @date=$scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type='region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
                 for $subsector in $sector/*[@type='subsector']
 				let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -15487,22 +16328,20 @@ A user can adjust the query to search for any of:
 
 				let $weighted_numerator := sum(
 					for $tech in $techs[@year = $year]
-					let $share_pct := sum($tech/input[@name='sales-share' and @type='input']/demand-physical[@vintage = $year])
-					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year])
+					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
 					let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
-					where $share_pct > 0 and $input > 0 and $output > 0
-					return $share_pct * ($input div $output)
+					where $input > 0 and $output > 0
+					return $output * ($input div $output)
 				)
 				let $total_share_pct := sum(
 					for $tech in $techs[@year = $year]
-					let $share_pct := sum($tech/input[@name='sales-share' and @type='input']/demand-physical[@vintage = $year])
-					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year])
+					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
 					let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
-					where $share_pct > 0 and $input > 0 and $output > 0
-					return $share_pct
+					where $input > 0 and $output > 0
+					return $output
 				)
 				let $result := if($total_share_pct > 0) then $weighted_numerator div $total_share_pct else 0
-                let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year]/@unit)[1])
+                let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
                 let $output_unit := string(($techs[@year = $year]/output-primary[@type='output']/physical-output[@vintage = $year]/@unit)[1])
 
                 where $result > 0
@@ -15521,7 +16360,55 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                    let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                        $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                    where exists($subsector_template) and exists($subsector_nodes)
+                    let $techs := $subsector_nodes//*[@type='technology']
+                    let $sales_years := distinct-values($techs/@year)
+                    for $year in $sales_years
+                    let $weighted_numerator := sum(
+                        for $tech in $techs[@year = $year]
+                        let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
+                        let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
+                        where $input > 0 and $output > 0
+                        return $output * ($input div $output)
+                    )
+                    let $total_share_pct := sum(
+                        for $tech in $techs[@year = $year]
+                        let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
+                        let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
+                        where $input > 0 and $output > 0
+                        return $output
+                    )
+                    let $result := if($total_share_pct > 0) then $weighted_numerator div $total_share_pct else 0
+                    let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
+                    let $output_unit := string(($techs[@year = $year]/output-primary[@type='output']/physical-output[@vintage = $year]/@unit)[1])
+                    where $result > 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } { $sector_template/@*,
+                            element { local-name($subsector_template) } {
+                                $subsector_template/@*,
+                                element input {
+                                    attribute name { 'energy-intensity' },
+                                    attribute type { 'input' },
+                                    element demand-physical {
+                                        attribute vintage { $year },
+                                        attribute unit { concat($input_unit, '/', $output_unit) },
+                                        text { $result }
+                                    }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
 
@@ -15546,6 +16433,17 @@ A user can adjust the query to search for any of:
                 }}
         };
 
+        declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+            document { element scenario {
+                $scenario/@*,
+                element region {
+                    attribute name { 'Total' },
+                    attribute type { 'region' },
+                    $append
+                }
+            }}
+        };
+
         declare function local:run-sales-share-weighted-efficiency($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
             unordered {
                 let $regionsG := if(not($regions[1] = 'Global'))
@@ -15556,12 +16454,13 @@ A user can adjust the query to search for any of:
                 let $scenario_split := tokenize($scenario, ' '),
                     $scenario_name := string-join($scenario_split[position() < last()], ' '),
                     $scenario_date := $scenario_split[last()],
-					$scenario_world := collection($collection)/scenario[@name=$scenario_name and @date=$scenario_date]/world,
-					$region_nodes := $scenario_world/*[@type='region' and @name=$regionsG],
-					$currTree := ($region_nodes[*[@type='sector']])[1]
-				where exists($currTree)
+                    $scenario_node := collection($collection)/scenario[@name=$scenario_name and @date=$scenario_date],
+					$scenario_world := $scenario_node/world,
+					$region_nodes := $scenario_world/*[@type='region' and @name=$regionsG]
+                return (
+				for $currTree in $region_nodes[*[@type='sector']]
                 for $sector in $currTree/*[@type='sector']
-				let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+				let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 				where exists($sector_nodes)
                 for $subsector in $sector/*[@type='subsector']
 				let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -15572,22 +16471,20 @@ A user can adjust the query to search for any of:
 
 				let $weighted_numerator := sum(
 					for $tech in $techs[@year = $year]
-					let $share_pct := sum($tech/input[@name='sales-share' and @type='input']/demand-physical[@vintage = $year])
-					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year])
+					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
 					let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
-					where $share_pct > 0 and $input > 0 and $output > 0
-					return $share_pct * ($output div $input)
+					where $input > 0 and $output > 0
+					return $output * ($output div $input)
 				)
 				let $total_share_pct := sum(
 					for $tech in $techs[@year = $year]
-					let $share_pct := sum($tech/input[@name='sales-share' and @type='input']/demand-physical[@vintage = $year])
-					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year])
+					let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
 					let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
-					where $share_pct > 0 and $input > 0 and $output > 0
-					return $share_pct
+					where $input > 0 and $output > 0
+					return $output
 				)
 				let $result := if($total_share_pct > 0) then $weighted_numerator div $total_share_pct else 0
-                let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year]/@unit)[1])
+                let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
                 let $output_unit := string(($techs[@year = $year]/output-primary[@type='output']/physical-output[@vintage = $year]/@unit)[1])
 
                 where $result > 0
@@ -15606,7 +16503,55 @@ A user can adjust the query to search for any of:
                             }
                         }
                     }
-                )//text()
+                )//text(),
+                if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                    for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                    let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                        $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                    where exists($sector_template) and exists($sector_nodes)
+                    for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                    let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                        $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                    where exists($subsector_template) and exists($subsector_nodes)
+                    let $techs := $subsector_nodes//*[@type='technology']
+                    let $sales_years := distinct-values($techs/@year)
+                    for $year in $sales_years
+                    let $weighted_numerator := sum(
+                        for $tech in $techs[@year = $year]
+                        let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
+                        let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
+                        where $input > 0 and $output > 0
+                        return $output * ($output div $input)
+                    )
+                    let $total_share_pct := sum(
+                        for $tech in $techs[@year = $year]
+                        let $input := sum($tech/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ'])
+                        let $output := sum($tech/output-primary[@type='output']/physical-output[@vintage = $year])
+                        where $input > 0 and $output > 0
+                        return $output
+                    )
+                    let $result := if($total_share_pct > 0) then $weighted_numerator div $total_share_pct else 0
+                    let $input_unit := string(($techs[@year = $year]/input-energy[not(starts-with(@name, 'water_td'))]/demand-physical[@vintage = $year and @unit = 'EJ']/@unit)[1])
+                    let $output_unit := string(($techs[@year = $year]/output-primary[@type='output']/physical-output[@vintage = $year]/@unit)[1])
+                    where $result > 0
+                    return local:append-total-hierarchy($scenario_node,
+                        element { local-name($sector_template) } { $sector_template/@*,
+                            element { local-name($subsector_template) } {
+                                $subsector_template/@*,
+                                element input {
+                                    attribute name { 'energy-intensity' },
+                                    attribute type { 'input' },
+                                    element demand-physical {
+                                        attribute vintage { $year },
+                                        attribute unit { concat($output_unit, '/', $input_unit) },
+                                        text { $result }
+                                    }
+                                }
+                            }
+                        }
+                    )//text()
+                else ()
+                )
             }
         };
 
@@ -15630,6 +16575,16 @@ A user can adjust the query to search for any of:
                             }
                         }}
                 };
+                declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+                    document { element scenario {
+                        $scenario/@*,
+                        element region {
+                            attribute name { 'Total' },
+                            attribute type { 'region' },
+                            $append
+                        }
+                    }}
+                };
                 declare function local:run-energy-intensity-sales($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
                     unordered {
                     let $regionsG := if(not($regions[1] = 'Global'))
@@ -15640,12 +16595,13 @@ A user can adjust the query to search for any of:
                     let $scenario_split := tokenize($scenario, ' '),
                         $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                         $scenario_date  := $scenario_split[last()],
-						$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-						$currTree := ($region_nodes[*[@type='sector']])[1]
-					where exists($currTree)
+                        $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+						$scenario_world := $scenario_node/world,
+						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                    return (
+					for $currTree in $region_nodes[*[@type='sector']]
                     for $sector in $currTree/*[@type='sector']
-					let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+					let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 					where exists($sector_nodes)
                     for $subsector in $sector/*[@type='subsector']
 					let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -15657,9 +16613,9 @@ A user can adjust the query to search for any of:
                     let $techs_y := $tech_nodes[@year = $year]
                     let $all_inputs := $techs_y/input-energy[not(starts-with(@name, 'water_td'))]
                     let $all_outputs := $techs_y/output-primary[@type='output']/physical-output[@vintage = $year]
-                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year])
+                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
                     let $total_output := sum($all_outputs)
-                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year]/@unit)[1])
+                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
                     let $output_unit  := string(($all_outputs/@unit)[1])
                     where $total_output > 0 and $total_input > 0
                     return local:append-hierarchy($currTree,
@@ -15680,7 +16636,49 @@ A user can adjust the query to search for any of:
                                 }
                             }
                         }
-                    )//text()
+                    )//text(),
+                    if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                        for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                        let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                            $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                        where exists($sector_template) and exists($sector_nodes)
+                        for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                        let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                            $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                        where exists($subsector_template) and exists($subsector_nodes)
+                        for $tech_name in distinct-values($subsector_nodes//*[@type='technology']/@name)
+                        let $tech_nodes := $subsector_nodes//*[@type='technology' and @name=$tech_name]
+                        let $sales_years := distinct-values($tech_nodes/@year)
+                        for $year in $sales_years
+                        let $techs_y := $tech_nodes[@year = $year]
+                        let $all_inputs := $techs_y/input-energy[not(starts-with(@name, 'water_td'))]
+                        let $all_outputs := $techs_y/output-primary[@type='output']/physical-output[@vintage = $year]
+                        let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
+                        let $total_output := sum($all_outputs)
+                        let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
+                        let $output_unit  := string(($all_outputs/@unit)[1])
+                        where $total_output > 0 and $total_input > 0
+                        return local:append-total-hierarchy($scenario_node,
+                            element { local-name($sector_template) } { $sector_template/@*,
+                                element { local-name($subsector_template) } { $subsector_template/@*,
+                                    element technology {
+                                        attribute name { $tech_name },
+                                        attribute type { 'technology' },
+                                        element input {
+                                            attribute name { 'energy-intensity' },
+                                            attribute type { 'input' },
+                                            element demand-physical {
+                                                attribute vintage { $year },
+                                                attribute unit { concat($input_unit, '/', $output_unit) },
+                                                text { $total_input div $total_output }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        )//text()
+                    else ()
+                    )
                     }
                 };
                 local:run-energy-intensity-sales((:scenarios:), (:regions:), (:collection:))
@@ -15703,6 +16701,16 @@ A user can adjust the query to search for any of:
                             }
                         }}
                 };
+                declare function local:append-total-hierarchy($scenario as node(), $append as node()*) as node() {
+                    document { element scenario {
+                        $scenario/@*,
+                        element region {
+                            attribute name { 'Total' },
+                            attribute type { 'region' },
+                            $append
+                        }
+                    }}
+                };
                 declare function local:run-efficiency-sales($scenarios as xs:string*, $regions as xs:string*, $collection as xs:string) as node()* {
                     unordered {
                     let $regionsG := if(not($regions[1] = 'Global'))
@@ -15713,12 +16721,13 @@ A user can adjust the query to search for any of:
                     let $scenario_split := tokenize($scenario, ' '),
                         $scenario_name  := string-join($scenario_split[position() < last()], ' '),
                         $scenario_date  := $scenario_split[last()],
-						$scenario_world := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date]/world,
-						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG],
-						$currTree := ($region_nodes[*[@type='sector']])[1]
-					where exists($currTree)
+                        $scenario_node  := collection($collection)/scenario[@name = $scenario_name and @date = $scenario_date],
+						$scenario_world := $scenario_node/world,
+						$region_nodes := $scenario_world/*[@type = 'region' and @name=$regionsG]
+                    return (
+					for $currTree in $region_nodes[*[@type='sector']]
                     for $sector in $currTree/*[@type='sector']
-					let $sector_nodes := $region_nodes/*[@type='sector' and @name=string($sector/@name)]
+					let $sector_nodes := $currTree/*[@type='sector' and @name=string($sector/@name)]
 					where exists($sector_nodes)
                     for $subsector in $sector/*[@type='subsector']
 					let $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=string($subsector/@name)]
@@ -15730,9 +16739,9 @@ A user can adjust the query to search for any of:
                     let $techs_y := $tech_nodes[@year = $year]
                     let $all_inputs := $techs_y/input-energy[not(starts-with(@name, 'water_td'))]
                     let $all_outputs := $techs_y/output-primary[@type='output']/physical-output[@vintage = $year]
-                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year])
+                    let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
                     let $total_output := sum($all_outputs)
-                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year]/@unit)[1])
+                    let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
                     let $output_unit  := string(($all_outputs/@unit)[1])
                     where $total_output > 0 and $total_input > 0
                     return local:append-hierarchy($currTree,
@@ -15753,7 +16762,49 @@ A user can adjust the query to search for any of:
                                 }
                             }
                         }
-                    )//text()
+                    )//text(),
+                    if ((some $r in $regions satisfies $r = '__MI_ENABLE_TOTAL_ROWS__') and count($region_nodes) > 1) then
+                        for $sector_name in distinct-values($region_nodes/*[@type='sector']/@name)
+                        let $sector_template := ($region_nodes/*[@type='sector' and @name=$sector_name])[1],
+                            $sector_nodes := $region_nodes/*[@type='sector' and @name=$sector_name]
+                        where exists($sector_template) and exists($sector_nodes)
+                        for $subsector_name in distinct-values($sector_nodes/*[@type='subsector']/@name)
+                        let $subsector_template := ($sector_nodes/*[@type='subsector' and @name=$subsector_name])[1],
+                            $subsector_nodes := $sector_nodes/*[@type='subsector' and @name=$subsector_name]
+                        where exists($subsector_template) and exists($subsector_nodes)
+                        for $tech_name in distinct-values($subsector_nodes//*[@type='technology']/@name)
+                        let $tech_nodes := $subsector_nodes//*[@type='technology' and @name=$tech_name]
+                        let $sales_years := distinct-values($tech_nodes/@year)
+                        for $year in $sales_years
+                        let $techs_y := $tech_nodes[@year = $year]
+                        let $all_inputs := $techs_y/input-energy[not(starts-with(@name, 'water_td'))]
+                        let $all_outputs := $techs_y/output-primary[@type='output']/physical-output[@vintage = $year]
+                        let $total_input  := sum($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ'])
+                        let $total_output := sum($all_outputs)
+                        let $input_unit   := string(($all_inputs/demand-physical[@vintage=$year and @unit = 'EJ']/@unit)[1])
+                        let $output_unit  := string(($all_outputs/@unit)[1])
+                        where $total_output > 0 and $total_input > 0
+                        return local:append-total-hierarchy($scenario_node,
+                            element { local-name($sector_template) } { $sector_template/@*,
+                                element { local-name($subsector_template) } { $subsector_template/@*,
+                                    element technology {
+                                        attribute name { $tech_name },
+                                        attribute type { 'technology' },
+                                        element input {
+                                            attribute name { 'energy-intensity' },
+                                            attribute type { 'input' },
+                                            element demand-physical {
+                                                attribute vintage { $year },
+                                                attribute unit { concat($output_unit, '/', $input_unit) },
+                                                text { $total_output div $total_input }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        )//text()
+                    else ()
+                    )
                     }
                 };
                 local:run-efficiency-sales((:scenarios:), (:regions:), (:collection:))
@@ -16926,7 +17977,7 @@ local:run-sales-share-by-sector((:scenarios:), (:regions:), (:collection:))
 			</queryGroup>
 			<queryGroup name="Residential Buildings">
 				<supplyDemandQuery title="calculated stock share by tech within sector (%)">
-					<axis1 name="subsector">subsector[@name]</axis1>
+					<axis1 name="technology">technology[@name]</axis1>
 					<axis2 name="Year">demand-physical[@vintage]</axis2>
 					<xPath buildList="true" dataName="input" group="false" sumAll="false"><![CDATA[
 declare function local:append-hierarchy($parent as node(), $append as node()*) as node() {
@@ -20222,7 +21273,7 @@ local:run((:scenarios:), (:regions:), (:collection:))
 				  return local:append-hierarchy($currTree,
 					element input {
 					  attribute type {'input'},
-					  attribute name { 'Net Electricity Production' },
+					  attribute name { 'Net (production - use)' },
 					  element demand-physical {
 						attribute vintage {$year},
 						attribute unit {'EJ'},
@@ -20274,7 +21325,7 @@ local:run((:scenarios:), (:regions:), (:collection:))
 													local:append-hierarchy($currTree,
 													  element input {
 														attribute type {'input'},
-														attribute name { 'Electricity production total' },
+														attribute name { 'Electricity production' },
 														element demand-physical {
 														  attribute vintage {$year},
 														  attribute unit {'EJ'},
@@ -20285,7 +21336,7 @@ local:run((:scenarios:), (:regions:), (:collection:))
 													local:append-hierarchy($currTree,
 													  element input {
 														attribute type {'input'},
-														attribute name { 'Electricity use total' },
+														attribute name { 'Electricity use' },
 														element demand-physical {
 														  attribute vintage {$year},
 														  attribute unit {'EJ'},
@@ -20296,7 +21347,7 @@ local:run((:scenarios:), (:regions:), (:collection:))
 													local:append-hierarchy($currTree,
 													  element input {
 														attribute type {'input'},
-														attribute name { 'Net Electricity Production' },
+														attribute name { 'Net (production - use)' },
 														element demand-physical {
 														  attribute vintage {$year},
 														  attribute unit {'EJ'},
