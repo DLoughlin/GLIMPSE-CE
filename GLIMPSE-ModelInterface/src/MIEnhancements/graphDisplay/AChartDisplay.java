@@ -651,7 +651,7 @@ public class AChartDisplay {
 			chartPaneContainer.add(options, BorderLayout.SOUTH);
 			chartPaneContainer.setMinimumSize(new Dimension(640, 390));
 		}
-		ThumbnailUtilNew.validateChartPane(jp);
+		ThumbnailUtil.validateChartPane(jp);
 		chartPanel = new SeriesChartPanel(jfreechart);
 		jp.add(chartPanel, BorderLayout.CENTER);
 		jp.revalidate();

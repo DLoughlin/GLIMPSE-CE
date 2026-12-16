@@ -144,7 +144,7 @@ public class SumAcrossChartPane {
 				return;
 			}
 			// Create new chart for the region/group using summed data
-			chart[i] = ThumbnailUtilNew.createChart(
+			chart[i] = ThumbnailUtil.createChart(
                 charts[0].getChartClassName(),
                 charts[0].getPath(),
                 key[i] + "_" + charts[0].getGraphName(),

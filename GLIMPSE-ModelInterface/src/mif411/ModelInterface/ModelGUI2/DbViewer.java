@@ -2410,7 +2410,7 @@ public class DbViewer implements MenuAdder, BatchRunner, ActionListener {
 	private JButton listCollapseButton; 
 
 	private JCheckBox doTotalCheckBox;
-	private static final int STARTUP_QUERY_TREE_EXPANSION_ROW_LIMIT = 250;
+	private static final int QUERY_TREE_REFRESH_EXPANSION_ROW_LIMIT = 250;
 	private static final int DEFERRED_UI_HYDRATION_DELAY_MS = 150;
 	private static final int DEFERRED_QUERY_TREE_EXPANSION_DELAY_MS = 250;
 	private static final int DEFERRED_QUERY_TREE_EXPANSION_BATCH_SIZE = 24;
@@ -2605,14 +2605,8 @@ public class DbViewer implements MenuAdder, BatchRunner, ActionListener {
 		if (tree == null || maxRowsToExpand <= 0) {
 			return;
 		}
-		int expandedRows = 0;
-		for (int row = 0; row < tree.getRowCount() && expandedRows < maxRowsToExpand; row++) {
+		for (int row = 0; row < tree.getRowCount() && row < maxRowsToExpand; row++) {
 			tree.expandRow(row);
-			expandedRows++;
-		}
-		if (maxRowsToExpand != Integer.MAX_VALUE && tree.getRowCount() > maxRowsToExpand) {
-			if (DEBUG) System.out.println("DbViewer: query tree startup expansion capped at " + maxRowsToExpand
-					+ " rows to keep the UI responsive.");
 		}
 	}
 
@@ -2620,21 +2614,22 @@ public class DbViewer implements MenuAdder, BatchRunner, ActionListener {
 		if (queryList == null) {
 			return;
 		}
+		final JTree tree = queryList;
+		final Object model = tree.getModel();
 		if (deferredQueryTreeExpansionTimer != null && deferredQueryTreeExpansionTimer.isRunning()) {
 			deferredQueryTreeExpansionTimer.stop();
 		}
 		deferredQueryTreeExpansionTimer = new javax.swing.Timer(DEFERRED_QUERY_TREE_EXPANSION_DELAY_MS, e -> {
 			final long expansionStart = System.nanoTime();
-			if (queryList == null || !queryList.isDisplayable()) {
+			if (queryList != tree || tree.getModel() != model || !tree.isDisplayable()) {
 				return;
 			}
 			if (InterfaceMain.compressTree) {
-				expandQueryTreeToDepth(queryList, 2);
+				expandQueryTreeToDepth(tree, 2);
 				logStartup("deferredQueryTreeExpansion:compressTreeDepth2", expansionStart);
 				return;
 			}
-			expandQueryTreeRowsInBatches(queryList, STARTUP_QUERY_TREE_EXPANSION_ROW_LIMIT,
-					DEFERRED_QUERY_TREE_EXPANSION_BATCH_SIZE,
+			expandQueryTreeRowsInBatches(tree, DEFERRED_QUERY_TREE_EXPANSION_BATCH_SIZE,
 					DEFERRED_QUERY_TREE_EXPANSION_BATCH_INTERVAL_MS,
 					expansionStart);
 		});
@@ -2642,26 +2637,20 @@ public class DbViewer implements MenuAdder, BatchRunner, ActionListener {
 		deferredQueryTreeExpansionTimer.start();
 	}
 
-	private void expandQueryTreeRowsInBatches(JTree tree, int maxRowsToExpand, int batchSize, int intervalMs,
+	private void expandQueryTreeRowsInBatches(JTree tree, int batchSize, int intervalMs,
 			long expansionStartNanos) {
-		if (tree == null || maxRowsToExpand <= 0 || batchSize <= 0) {
+		if (tree == null || batchSize <= 0) {
 			return;
 		}
+		final Object model = tree.getModel();
 		final int[] expandedRows = new int[] { 0 };
 		javax.swing.Timer batchTimer = new javax.swing.Timer(intervalMs, null);
 		batchTimer.addActionListener(evt -> {
-			if (queryList == null || !queryList.isDisplayable()) {
+			if (queryList != tree || tree.getModel() != model || !tree.isDisplayable()) {
 				batchTimer.stop();
 				return;
 			}
-			int remaining = maxRowsToExpand - expandedRows[0];
-			if (remaining <= 0) {
-				batchTimer.stop();
-				logStartup("deferredQueryTreeExpansion:batchedComplete", expansionStartNanos);
-				return;
-			}
-			int rowsThisBatch = Math.min(batchSize, remaining);
-			for (int i = 0; i < rowsThisBatch; i++) {
+			for (int i = 0; i < batchSize; i++) {
 				int row = expandedRows[0];
 				if (row >= tree.getRowCount()) {
 					batchTimer.stop();
@@ -3098,7 +3087,7 @@ public class DbViewer implements MenuAdder, BatchRunner, ActionListener {
 
 					queryList.setModel(queries);
 					queryList.setSelectionRow(0);
-					expandQueryTreeRows(queryList, STARTUP_QUERY_TREE_EXPANSION_ROW_LIMIT);
+					expandQueryTreeRows(queryList, QUERY_TREE_REFRESH_EXPANSION_ROW_LIMIT);
 					updateQueryActionButtonsEnabledState();
 				}
 			}
@@ -3468,7 +3457,7 @@ public class DbViewer implements MenuAdder, BatchRunner, ActionListener {
 			queries = getQueries();
 			if (queryList != null) {
 				queryList.setModel(queries);
-				expandQueryTreeRows(queryList, STARTUP_QUERY_TREE_EXPANSION_ROW_LIMIT);
+				expandQueryTreeRows(queryList, QUERY_TREE_REFRESH_EXPANSION_ROW_LIMIT);
 				updateQueryActionButtonsEnabledState();
 			}
 		}

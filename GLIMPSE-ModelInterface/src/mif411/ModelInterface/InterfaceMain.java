@@ -217,6 +217,10 @@ public class InterfaceMain implements ActionListener, PreferenceDialogCallbacks 
 	public static final String GRAPHICS_LINE_WIDTH_SCALE_PROPERTY = "graphicsLineWidthScale";
 	public static final String GRAPHICS_THUMBNAIL_FONT_SIZE_PROPERTY = "graphicsThumbnailFontSize";
 	public static final String GRAPHICS_THUMBNAIL_LINE_WIDTH_PROPERTY = "graphicsThumbnailLineWidth";
+	public static final String GRAPHICS_THUMBNAIL_SAME_SCALE_PROPERTY = "graphicsThumbnailSameScale";
+	public static final String GRAPHICS_THUMBNAIL_FILL_AREA_PROPERTY = "graphicsThumbnailFillArea";
+	public static final boolean DEFAULT_GRAPHICS_THUMBNAIL_SAME_SCALE = false;
+	public static final boolean DEFAULT_GRAPHICS_THUMBNAIL_FILL_AREA = false;
 	private static final int DEFAULT_FONT_SIZE = 12;
 	private static final int MIN_FONT_SIZE = 8;
 	private static final int MAX_FONT_SIZE = 32;
@@ -2235,6 +2239,14 @@ public class InterfaceMain implements ActionListener, PreferenceDialogCallbacks 
 		if (!savedProperties.containsKey(GRAPHICS_THUMBNAIL_LINE_WIDTH_PROPERTY)) {
 			savedProperties.setProperty(GRAPHICS_THUMBNAIL_LINE_WIDTH_PROPERTY,
 					Double.toString(DEFAULT_GRAPHICS_THUMBNAIL_LINE_WIDTH));
+		}
+		if (!savedProperties.containsKey(GRAPHICS_THUMBNAIL_SAME_SCALE_PROPERTY)) {
+			savedProperties.setProperty(GRAPHICS_THUMBNAIL_SAME_SCALE_PROPERTY,
+					Boolean.toString(DEFAULT_GRAPHICS_THUMBNAIL_SAME_SCALE));
+		}
+		if (!savedProperties.containsKey(GRAPHICS_THUMBNAIL_FILL_AREA_PROPERTY)) {
+			savedProperties.setProperty(GRAPHICS_THUMBNAIL_FILL_AREA_PROPERTY,
+					Boolean.toString(DEFAULT_GRAPHICS_THUMBNAIL_FILL_AREA));
 		}
 		configuredFontSize = resolveConfiguredFontSize(savedProperties);
 		savedProperties.setProperty(FONT_SIZE_PROPERTY, Integer.toString(configuredFontSize));

@@ -68,6 +68,8 @@ final class PreferenceDialog {
 	private javax.swing.JSpinner graphicsLineWidthScaleSpinner;
 	private javax.swing.JSpinner graphicsThumbnailFontSizeSpinner;
 	private javax.swing.JSpinner graphicsThumbnailLineWidthSpinner;
+	private javax.swing.JCheckBox graphicsThumbnailSameScaleCheckbox;
+	private javax.swing.JCheckBox graphicsThumbnailFillAreaCheckbox;
 	private javax.swing.JCheckBox zipExportedScenariosCheckbox;
 	private javax.swing.JCheckBox copyIncludeQueryNameCheckbox;
 	private javax.swing.JCheckBox compressTreeCheckbox;
@@ -370,6 +372,19 @@ final class PreferenceDialog {
 				InterfaceMain.DEFAULT_GRAPHICS_THUMBNAIL_LINE_WIDTH, InterfaceMain.MIN_GRAPHICS_LINE_WIDTH_SCALE, InterfaceMain.MAX_GRAPHICS_LINE_WIDTH_SCALE, 0.1d);
 		panel.add(graphicsThumbnailLineWidthSpinner, gc);
 
+		gc.gridy++; gc.gridx = 0; gc.gridwidth = 2; gc.weightx = 1.0; gc.fill = java.awt.GridBagConstraints.HORIZONTAL;
+		graphicsThumbnailSameScaleCheckbox = new javax.swing.JCheckBox("Same Scale");
+		graphicsThumbnailSameScaleCheckbox.setSelected(parseBooleanProp(props,
+				InterfaceMain.GRAPHICS_THUMBNAIL_SAME_SCALE_PROPERTY, InterfaceMain.DEFAULT_GRAPHICS_THUMBNAIL_SAME_SCALE));
+		graphicsThumbnailSameScaleCheckbox.setToolTipText("Use the same vertical axis scale for thumbnails by default.");
+		panel.add(graphicsThumbnailSameScaleCheckbox, gc);
+		gc.gridy++;
+		graphicsThumbnailFillAreaCheckbox = new javax.swing.JCheckBox("Fill Thumbnail Area");
+		graphicsThumbnailFillAreaCheckbox.setSelected(parseBooleanProp(props,
+				InterfaceMain.GRAPHICS_THUMBNAIL_FILL_AREA_PROPERTY, InterfaceMain.DEFAULT_GRAPHICS_THUMBNAIL_FILL_AREA));
+		graphicsThumbnailFillAreaCheckbox.setToolTipText("Show one column of thumbnails scaled to fit without changing aspect ratio.");
+		panel.add(graphicsThumbnailFillAreaCheckbox, gc);
+
 		// ---- Separator ----
 		gc.gridy++; gc.gridx = 0; gc.gridwidth = 2; gc.weightx = 1.0; gc.fill = java.awt.GridBagConstraints.HORIZONTAL;
 		panel.add(new javax.swing.JSeparator(javax.swing.SwingConstants.HORIZONTAL), gc);
@@ -471,6 +486,8 @@ final class PreferenceDialog {
 		resetBtn.addActionListener(ev -> {
 			graphicsThumbnailFontSizeSpinner.setValue(InterfaceMain.DEFAULT_GRAPHICS_THUMBNAIL_FONT_SIZE);
 			graphicsThumbnailLineWidthSpinner.setValue(InterfaceMain.DEFAULT_GRAPHICS_THUMBNAIL_LINE_WIDTH);
+			graphicsThumbnailSameScaleCheckbox.setSelected(InterfaceMain.DEFAULT_GRAPHICS_THUMBNAIL_SAME_SCALE);
+			graphicsThumbnailFillAreaCheckbox.setSelected(InterfaceMain.DEFAULT_GRAPHICS_THUMBNAIL_FILL_AREA);
 			graphicsTitleFontSizeSpinner.setValue(InterfaceMain.DEFAULT_GRAPHICS_TITLE_FONT_SIZE);
 			graphicsSubtitleFontSizeSpinner.setValue(InterfaceMain.DEFAULT_GRAPHICS_SUBTITLE_FONT_SIZE);
 			graphicsDomainAxisLabelFontSizeSpinner.setValue(InterfaceMain.DEFAULT_GRAPHICS_AXIS_LABEL_FONT_SIZE);
@@ -553,6 +570,12 @@ final class PreferenceDialog {
 	// ---------------------------------------------------------------------------
 
 	private void saveGraphicsSpinners(Properties p) {
+		if (graphicsThumbnailSameScaleCheckbox != null)
+			p.setProperty(InterfaceMain.GRAPHICS_THUMBNAIL_SAME_SCALE_PROPERTY,
+					Boolean.toString(graphicsThumbnailSameScaleCheckbox.isSelected()));
+		if (graphicsThumbnailFillAreaCheckbox != null)
+			p.setProperty(InterfaceMain.GRAPHICS_THUMBNAIL_FILL_AREA_PROPERTY,
+					Boolean.toString(graphicsThumbnailFillAreaCheckbox.isSelected()));
 		if (graphicsTitleFontSizeSpinner != null)
 			p.setProperty(InterfaceMain.GRAPHICS_TITLE_FONT_SIZE_PROPERTY,
 					boundedIntStr(graphicsTitleFontSizeSpinner, InterfaceMain.DEFAULT_GRAPHICS_TITLE_FONT_SIZE));

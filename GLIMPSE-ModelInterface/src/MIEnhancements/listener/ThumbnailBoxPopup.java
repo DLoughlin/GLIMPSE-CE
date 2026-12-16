@@ -34,7 +34,7 @@ package listener;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JCheckBox;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JSplitPane;
@@ -67,9 +67,13 @@ public class ThumbnailBoxPopup extends JPopupMenu implements ActionListener {
     private boolean useSameScale;
     private JSplitPane splitPane;
     private Runnable refreshAction;
-    private JCheckBoxMenuItem sameScaleMenuItem;
+    private JCheckBox sameScaleMenuItem;
+    private JCheckBox fillAreaMenuItem;
     private boolean hideOptions;
     private Consumer<Boolean> onSameScaleChange;
+    private boolean fillArea;
+    private Consumer<Boolean> onFillAreaChange;
+    private boolean allowFillArea;
 
     /**
      * Constructs the popup menu for thumbnail chart operations.
@@ -101,6 +105,14 @@ public class ThumbnailBoxPopup extends JPopupMenu implements ActionListener {
     }
 
     public ThumbnailBoxPopup(Chart[] charts, int thumbnailWidth, int gridWidth, boolean useSameScale, JSplitPane splitPane, Runnable refreshAction, boolean hideOptions, Consumer<Boolean> onSameScaleChange) {
+        this(charts, thumbnailWidth, gridWidth, useSameScale, splitPane, refreshAction, hideOptions, onSameScaleChange, false, null);
+    }
+
+    public ThumbnailBoxPopup(Chart[] charts, int thumbnailWidth, int gridWidth, boolean useSameScale, JSplitPane splitPane, Runnable refreshAction, boolean hideOptions, Consumer<Boolean> onSameScaleChange, boolean fillArea, Consumer<Boolean> onFillAreaChange) {
+        this(charts, thumbnailWidth, gridWidth, useSameScale, splitPane, refreshAction, hideOptions, onSameScaleChange, fillArea, onFillAreaChange, true);
+    }
+
+    public ThumbnailBoxPopup(Chart[] charts, int thumbnailWidth, int gridWidth, boolean useSameScale, JSplitPane splitPane, Runnable refreshAction, boolean hideOptions, Consumer<Boolean> onSameScaleChange, boolean fillArea, Consumer<Boolean> onFillAreaChange, boolean allowFillArea) {
         this.charts = charts;
         this.thumbnailWidth = thumbnailWidth;
         this.gridWidth = gridWidth;
@@ -109,6 +121,9 @@ public class ThumbnailBoxPopup extends JPopupMenu implements ActionListener {
         this.refreshAction = refreshAction;
         this.hideOptions = hideOptions;
         this.onSameScaleChange = onSameScaleChange;
+        this.fillArea = allowFillArea && fillArea;
+        this.onFillAreaChange = onFillAreaChange;
+        this.allowFillArea = allowFillArea;
         createMenuItems();
     }
 
@@ -116,21 +131,37 @@ public class ThumbnailBoxPopup extends JPopupMenu implements ActionListener {
      * Creates menu items for each chart operation and adds listeners.
      */
     private void createMenuItems() {
+        java.awt.Font menuFont = null;
         for (String option : menuOptions) {
             if (hideOptions && option.equals("Breakout")) {
                 continue;
             }
             JMenuItem menuItem = new JMenuItem(option);
+            menuFont = menuItem.getFont();
             menuItem.addActionListener(this);
             this.add(menuItem);
         }
         
-        sameScaleMenuItem = new JCheckBoxMenuItem("Same Scale");
+        this.addSeparator();
+        sameScaleMenuItem = new JCheckBox("Same Scale");
+        sameScaleMenuItem.setFont(menuFont);
         sameScaleMenuItem.setSelected(useSameScale);
+        sameScaleMenuItem.setOpaque(false);
+        sameScaleMenuItem.setToolTipText("The default can be set in Preferences, under Text and Graphics.");
         sameScaleMenuItem.addActionListener(this);
         this.add(sameScaleMenuItem);
+
+        if (allowFillArea) {
+            fillAreaMenuItem = new JCheckBox("Fill Thumbnail Area", fillArea);
+            fillAreaMenuItem.setFont(menuFont);
+            fillAreaMenuItem.setOpaque(false);
+            fillAreaMenuItem.setToolTipText("The default can be set in Preferences, under Text and Graphics.");
+            fillAreaMenuItem.addActionListener(this);
+            this.add(fillAreaMenuItem);
+        }
         
         if (refreshAction != null) {
+            this.addSeparator();
             JMenuItem refreshItem = new JMenuItem(MENU_REFRESH);
             refreshItem.addActionListener(this);
             this.add(refreshItem);
@@ -160,6 +191,14 @@ public class ThumbnailBoxPopup extends JPopupMenu implements ActionListener {
             useSameScale = sameScaleMenuItem.isSelected();
             if (onSameScaleChange != null) {
                 onSameScaleChange.accept(useSameScale);
+            }
+            if (refreshAction != null) {
+                refreshAction.run();
+            }
+        } else if (e.getSource() == fillAreaMenuItem) {
+            fillArea = fillAreaMenuItem.isSelected();
+            if (onFillAreaChange != null) {
+                onFillAreaChange.accept(fillArea);
             }
             if (refreshAction != null) {
                 refreshAction.run();

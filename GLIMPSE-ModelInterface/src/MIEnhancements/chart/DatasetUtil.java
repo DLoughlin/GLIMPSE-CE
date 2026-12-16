@@ -52,7 +52,7 @@ import org.jfree.data.xy.XYDataset;
 
 import conversionUtil.ArrayConversion;
 import graphDisplay.GraphDisplayUtil;
-import graphDisplay.ThumbnailUtilNew;
+import graphDisplay.ThumbnailUtil;
 
 /**
  * Utility functions for JFreeChart datasets.
@@ -207,7 +207,7 @@ public class DatasetUtil {
 	 * @return 2D String array
 	 */
 	public static String[][] oneSeriesDataset2Data(Chart[] chart, int series) {
-		int idx = ThumbnailUtilNew.getFirstNonNullChart(chart);
+		int idx = ThumbnailUtil.getFirstNonNullChart(chart);
 		String[][] data = new String[chart.length][getChartColumnIndex(chart[idx]).length];
 		if (debug)
 			System.out.println(
@@ -229,7 +229,7 @@ public class DatasetUtil {
 	 * @return 2D String array
 	 */
 	public static String[][] dataset2Data(Chart[] chart) {
-		int idx = ThumbnailUtilNew.getFirstNonNullChart(chart);
+		int idx = ThumbnailUtil.getFirstNonNullChart(chart);
 		double[][] sumData = dataset2DataD(chart[idx].getChart());
 		for (int i = 1; i < chart.length; i++) {
 			double[][] temp = dataset2DataD(chart[i].getChart());
@@ -498,7 +498,7 @@ public class DatasetUtil {
 	public static ArrayList<List<String[]>> getStatisticsData(Chart[] chart) {
 		Chart[] chart1;
 		if (chart[0].getChart().getPlot().getPlotType().contains("XY"))
-			chart1 = ThumbnailUtilNew.createChart("chart.CategoryLineChart", -1, chart, null);
+			chart1 = ThumbnailUtil.createChart("chart.CategoryLineChart", -1, chart, null);
 		else
 			chart1 = chart.clone();
 		ArrayList<List<String[]>> al = new ArrayList<>();

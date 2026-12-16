@@ -43,7 +43,6 @@ import java.util.List;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import chart.Chart;
 import chart.DatasetUtil;
@@ -79,6 +78,11 @@ public class Breakout extends JDialog {
 	 * @param isBreakout
 	 */
 	public Breakout(Chart[] chart, int w, int gridWidth, boolean sameScale, JSplitPane sp, boolean isBreakout) {
+		this(chart, w, gridWidth, sameScale, sp, isBreakout, false);
+	}
+
+	/** The fillArea argument is retained for compatibility; dialog thumbnails always wrap. */
+	public Breakout(Chart[] chart, int w, int gridWidth, boolean sameScale, JSplitPane sp, boolean isBreakout, boolean fillArea) {
 		super(InterfaceMain.getInstance().getFrame());
 		this.chart = chart;
 		this.gridWidth = gridWidth;
@@ -88,8 +92,7 @@ public class Breakout extends JDialog {
 		if (isBreakout) {
 			
 			// DanL - The 'true' passed here hides the Breakout and Transpose options
-			this.optionsArea = new OptionsArea(jp, chart, gridWidth, sameScale, sp, true);
-			setChartPane(); // This will now add the JScrollPane
+			this.optionsArea = createDialogOptions(jp, chart, gridWidth, sameScale, sp);
 			add(jp);
 			setTitle("Thumbnails: " + chart[0].getGraphName());
 			setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
@@ -104,9 +107,14 @@ public class Breakout extends JDialog {
 				return;
 			}
 				this.gridWidth = 0;
-				this.optionsArea = new OptionsArea(jp, this.chart, this.gridWidth, sameScale, sp, true);
+				this.optionsArea = createDialogOptions(jp, this.chart, this.gridWidth, sameScale, sp);
 				showTransposeDialog(sp);
 		}
+	}
+
+	private static OptionsArea createDialogOptions(JPanel panel, Chart[] charts, int gridWidth,
+			boolean sameScale, JSplitPane splitPane) {
+		return new OptionsArea(panel, charts, gridWidth, sameScale, splitPane, true, false, false);
 	}
 
 	private Chart[] createTransposedCharts(Chart[] sourceCharts) {
@@ -126,7 +134,7 @@ public class Breakout extends JDialog {
 			return null;
 		}
 		String[] seriesNames = meta.split(",");
-		int idx = ThumbnailUtilNew.getFirstNonNullChart(sourceCharts);
+		int idx = ThumbnailUtil.getFirstNonNullChart(sourceCharts);
 		if (idx < 0) {
 			return null;
 		}
@@ -139,7 +147,7 @@ public class Breakout extends JDialog {
 				seriesUnitsByChart[i] = "";
 			}
 		}
-		Chart[] transposedCharts = ThumbnailUtilNew.createTransposeChart(sourceCharts[idx].getGraphName(),
+		Chart[] transposedCharts = ThumbnailUtil.createTransposeChart(sourceCharts[idx].getGraphName(),
 				seriesUnitsByChart, sourceCharts[idx].getChartColumn(), meta, seriesNames, plotNames,
 				new ArrayList<String[][]>(transposedSeriesData));
 		if (DEBUG) {
@@ -270,26 +278,12 @@ public class Breakout extends JDialog {
 		return Arrays.copyOfRange(meta, 0, k);
 	}
 
-    private void setChartPane() {
-        ThumbnailUtilNew.validateChartPane(jp);
-        JPanel chartPane = ThumbnailUtilNew.createFlowChartPane(chart, sameScale);
-        JScrollPane scrollPane = new JScrollPane(chartPane);
-		scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(20);
-        if (jp.getComponentCount() > 1 && jp.getComponent(1) instanceof JScrollPane) {
-            jp.remove(1);
-        }
-        jp.add(scrollPane, BorderLayout.CENTER);
-        jp.revalidate();
-        jp.repaint();
-    }
-
 	/**
 	 * Replace the transpose dialog's thumbnails with a new set of charts.
 	 */
 	public void updateChartPaneWithCharts(Chart[] newCharts, boolean sameScale) {
 		this.chart = newCharts;
 		this.sameScale = sameScale;
-		setChartPane();
+		optionsArea.updateCharts(newCharts, sameScale);
 	}
 }

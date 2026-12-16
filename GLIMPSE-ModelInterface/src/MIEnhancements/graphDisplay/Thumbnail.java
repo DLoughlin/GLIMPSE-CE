@@ -166,7 +166,7 @@ public class Thumbnail {
                 Map<String, Integer[]> effectiveMeta = effectiveMetaHolder[0];
 
                 // Heavy work: create Chart objects using only snapshot data (no Swing access here).
-                Chart[] chart = ThumbnailUtilNew.createChart(
+                Chart[] chart = ThumbnailUtil.createChart(
                         chartName,
                         unit,
                         colUnitsHolder[0],
@@ -196,11 +196,11 @@ public class Thumbnail {
                         // Leave containerPanel as-is (showing placeholder); no jp reassignment needed.
                     } else {
                         Chart[] chart = get();
-                        final int idx = ThumbnailUtilNew.getFirstNonNullChart(chart);
+                        final int idx = ThumbnailUtil.getFirstNonNullChart(chart);
                         if (idx != -1 && chart[idx] != null) {
                             // Must update Swing components on EDT
                             SwingUtilities.invokeLater(() -> {
-                                JPanel chartPanel = ThumbnailUtilNew.setChartPane(chart, idx, false, true, sp);
+                                JPanel chartPanel = ThumbnailUtil.setChartPaneWithDefaults(chart, idx, true, sp);
                                 if (chartPanel != null) {
                                     // Check if container already holds a graph (for divider logic).
                                     // containerPanel is always the split pane's right component, so

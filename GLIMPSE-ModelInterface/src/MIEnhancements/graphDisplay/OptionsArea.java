@@ -81,6 +81,8 @@ public class OptionsArea {
 	private int w;
 	private int gridWidth;
 	private boolean sameScale;
+	private boolean fillArea;
+	private boolean allowFillArea;
 	private boolean hideOptions;
 	//private int typeLineChart = 2;
 	//private int typeRelativeLineChart = 3;
@@ -97,12 +99,22 @@ public class OptionsArea {
 	}
 
 	public OptionsArea(JPanel jp, Chart[] chart, int gridWidth, boolean sameScale, JSplitPane sp, boolean hideOptions) {
+		this(jp, chart, gridWidth, sameScale, sp, hideOptions, false);
+	}
+
+	public OptionsArea(JPanel jp, Chart[] chart, int gridWidth, boolean sameScale, JSplitPane sp, boolean hideOptions, boolean fillArea) {
+		this(jp, chart, gridWidth, sameScale, sp, hideOptions, fillArea, true);
+	}
+
+	public OptionsArea(JPanel jp, Chart[] chart, int gridWidth, boolean sameScale, JSplitPane sp, boolean hideOptions, boolean fillArea, boolean allowFillArea) {
 		this.jp = jp;
 		this.jp.setBackground(Color.green);
 		this.jp.setLayout(new BorderLayout());
 		this.chart = chart;
 		this.gridWidth = gridWidth;
 		this.sameScale = sameScale;
+		this.fillArea = allowFillArea && fillArea;
+		this.allowFillArea = allowFillArea;
 		this.sp = sp;
 		this.hideOptions = hideOptions;
 		if (this.hideOptions && this.chart != null) {
@@ -124,16 +136,7 @@ public class OptionsArea {
 
 		jb.addMouseListener(new MouseAdapter() {
 			public void mousePressed(MouseEvent e) {
-				Runnable refreshAction = new Runnable() {
-					public void run() {
-						setChartPane();
-					}
-				};
-				// IMPORTANT: use the latest OptionsArea.this.chart instead of a stale captured reference
-				ThumbnailBoxPopup popup = new ThumbnailBoxPopup(OptionsArea.this.chart, w, gridWidth, sameScale, sp,
-						refreshAction, hideOptions, (Consumer<Boolean>) (newSameScale) -> {
-							sameScale = newSameScale;
-						});
+				ThumbnailBoxPopup popup = createPopup();
 				popup.show(e.getComponent(), e.getX(), e.getY());
 			}
 		});
@@ -169,6 +172,21 @@ public class OptionsArea {
 		box.add(Box.createHorizontalStrut(10));
 
 		jp.add(box, BorderLayout.NORTH);
+	}
+
+	private ThumbnailBoxPopup createPopup() {
+		return new ThumbnailBoxPopup(chart, w, gridWidth, sameScale, sp, this::setChartPane, hideOptions,
+				(Consumer<Boolean>) newSameScale -> {
+					sameScale = newSameScale;
+					if (!hideOptions && sp != null) {
+						sp.putClientProperty(ThumbnailUtil.SAME_SCALE_OVERRIDE, newSameScale);
+					}
+				}, fillArea, newFillArea -> {
+					fillArea = newFillArea;
+					if (!hideOptions && sp != null) {
+						sp.putClientProperty(ThumbnailUtil.FILL_AREA_OVERRIDE, newFillArea);
+					}
+				}, allowFillArea);
 	}
 
 	private JScrollPane displayCol() {
@@ -207,20 +225,26 @@ public class OptionsArea {
 
 		JPanel chartPane;
 		if (hideOptions) {
-			chartPane = ThumbnailUtilNew.createFlowChartPane(chart, sameScale);
+			chartPane = ThumbnailUtil.createFlowChartPane(chart, sameScale, fillArea);
 		} else {
-			w = ThumbnailUtilNew.computeFixGridLayoutViewSize(sp.getSize().width, gridWidth);
-			chartPane = ThumbnailUtilNew.setChartPane(chart, w, gridWidth, sameScale, false);
+			w = ThumbnailUtil.computeFixGridLayoutViewSize(sp.getSize().width, gridWidth);
+			chartPane = ThumbnailUtil.setChartPane(chart, w, gridWidth, sameScale, false, fillArea);
 		}
 
 		JScrollPane scrollPane = new JScrollPane(chartPane);
-		if (hideOptions) {
+		if (hideOptions || fillArea) {
 			scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		}
 		scrollPane.getVerticalScrollBar().setUnitIncrement(20);
 		jp.add(scrollPane, BorderLayout.CENTER);
 		jp.revalidate();
 		jp.repaint();
+	}
+
+	void updateCharts(Chart[] charts, boolean useSameScale) {
+		this.chart = charts;
+		this.sameScale = useSameScale;
+		setChartPane();
 	}
 
 	/**
@@ -244,7 +268,7 @@ public class OptionsArea {
 
 		public GraphOptionPane() {
 			// Dan: Using modified version (2)
-			idx = ThumbnailUtilNew.getFirstNonNullChart(chart);
+			idx = ThumbnailUtil.getFirstNonNullChart(chart);
 			if (idx != -1) {
 				relativeIndex = chart[idx].getRelativeColIndex();
 				cn = chart[idx].getChartClassName();
@@ -260,7 +284,7 @@ public class OptionsArea {
 
 			setName("GraphOptionPane");
 			// Dan: Using modified version (2)
-			setSelectedIndex(getIndex(chart[ThumbnailUtilNew.getFirstNonNullChart(chart)]));
+			setSelectedIndex(getIndex(chart[ThumbnailUtil.getFirstNonNullChart(chart)]));
 			Font comboFont = resolveComboFont();
 			setFont(comboFont);
 			setPrototypeDisplayValue(getWidestGraphType());
@@ -413,7 +437,7 @@ public class OptionsArea {
 			//	index = typeLineChart;
 			cn = graphClassName[index];
 			// Create the new chart array and make sure the enclosing OptionsArea uses it
-			Chart[] newCharts = ThumbnailUtilNew.createChart(cn, relativeIndex, chart, selectedValue);
+			Chart[] newCharts = ThumbnailUtil.createChart(cn, relativeIndex, chart, selectedValue);
 			chart = newCharts;
 			OptionsArea.this.chart = newCharts;
 

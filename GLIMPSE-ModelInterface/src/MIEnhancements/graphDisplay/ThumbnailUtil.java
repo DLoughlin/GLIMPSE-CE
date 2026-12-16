@@ -8,7 +8,10 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -21,6 +24,7 @@ import java.util.logging.Logger;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JOptionPane;
@@ -57,9 +61,11 @@ import listener.IconMouseListener;
  * Provides methods for chart creation, pane setup, and chart display options.
  * Handles both legacy and enhanced unit handling for chart data.
  */
-public class ThumbnailUtilNew {
+public class ThumbnailUtil {
+	static final String SAME_SCALE_OVERRIDE = "thumbnail.sameScaleOverride";
+	static final String FILL_AREA_OVERRIDE = "thumbnail.fillAreaOverride";
 
-	private static final Logger LOGGER = Logger.getLogger(ThumbnailUtilNew.class.getName());
+	private static final Logger LOGGER = Logger.getLogger(ThumbnailUtil.class.getName());
 
     // Thresholds to avoid generating charts that will overwhelm memory/UI.
     private static final int MAX_SERIES_PER_CHART = 200; // max series (legend entries) per single chart
@@ -568,10 +574,14 @@ public class ThumbnailUtilNew {
 	 * @return JPanel containing chart thumbnails
 	 */
 	public static JPanel setChartPane(Chart[] chart, int w, int gridWidth, boolean sameScale, boolean transpose) {
+		return setChartPane(chart, w, gridWidth, sameScale, transpose, false);
+	}
+
+	public static JPanel setChartPane(Chart[] chart, int w, int gridWidth, boolean sameScale, boolean transpose, boolean fillArea) {
 		GridLayout gl = new GridLayout(0, gridWidth);
 		gl.setHgap(0);
 		gl.setVgap(0);
-		JPanel chartPane = new JPanel(gl);
+		JPanel chartPane = fillArea ? new FillThumbnailPanel(w) : new JPanel(gl);
 		chartPane.removeAll(); // defensive: ensure pane starts empty
 		// No outer padding around thumbnails.
 		chartPane.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
@@ -599,10 +609,114 @@ public class ThumbnailUtilNew {
 			jb.setBackground(Color.lightGray);
 			jb.setName(String.valueOf(i));
 			jb.setPreferredSize(new Dimension(w, w));
+			if (fillArea && jb.getIcon() instanceof ImageIcon) {
+				jb.setIcon(new FitThumbnailIcon((ImageIcon) jb.getIcon()));
+			}
 			chartPane.add(jb);
 		}
-		chartPane.setSize(w * gridWidth, w * gridWidth);
+		if (!fillArea) chartPane.setSize(w * gridWidth, w * gridWidth);
 		return chartPane;
+	}
+
+	/** A vertically scrolling column whose row heights follow the viewport width. */
+	private static final class FillThumbnailPanel extends JPanel implements javax.swing.Scrollable {
+		private final int defaultWidth;
+		private javax.swing.JViewport viewport;
+		private int viewportWidth = -1;
+		private final javax.swing.event.ChangeListener viewportListener = e -> {
+			int width = viewport.getExtentSize().width;
+			if (width != viewportWidth) {
+				viewportWidth = width;
+				revalidate();
+			}
+		};
+
+		FillThumbnailPanel(int defaultWidth) {
+			super(null);
+			this.defaultWidth = Math.max(1, defaultWidth);
+		}
+
+		@Override public void addNotify() {
+			super.addNotify();
+			if (getParent() instanceof javax.swing.JViewport) {
+				viewport = (javax.swing.JViewport) getParent();
+				viewportWidth = viewport.getExtentSize().width;
+				viewport.addChangeListener(viewportListener);
+			}
+		}
+
+		@Override public void removeNotify() {
+			if (viewport != null) viewport.removeChangeListener(viewportListener);
+			viewport = null;
+			super.removeNotify();
+		}
+
+		private int rowHeight(Component component, int width) {
+			Insets insets = component instanceof JComponent ? ((JComponent) component).getInsets() : new Insets(0, 0, 0, 0);
+			Icon icon = component instanceof javax.swing.AbstractButton ? ((javax.swing.AbstractButton) component).getIcon() : null;
+			int imageWidth = Math.max(1, width - insets.left - insets.right);
+			double aspect = icon != null && icon.getIconWidth() > 0 && icon.getIconHeight() > 0
+					? (double) icon.getIconHeight() / icon.getIconWidth() : 1.0;
+			return Math.max(1, (int) Math.min(Integer.MAX_VALUE, Math.round(imageWidth * aspect) + (long) insets.top + insets.bottom));
+		}
+
+		@Override public Dimension getPreferredSize() {
+			int width = getParent() instanceof javax.swing.JViewport
+					? ((javax.swing.JViewport) getParent()).getExtentSize().width : getWidth();
+			if (width <= 0) width = defaultWidth;
+			long height = 0;
+			for (Component component : getComponents()) {
+				if (component.isVisible()) height += rowHeight(component, width);
+			}
+			return new Dimension(width, (int) Math.min(Integer.MAX_VALUE, height));
+		}
+
+		@Override public void doLayout() {
+			int y = 0;
+			int width = getWidth();
+			for (Component component : getComponents()) {
+				if (!component.isVisible()) continue;
+				int height = rowHeight(component, width);
+				component.setBounds(0, y, width, height);
+				y = (int) Math.min(Integer.MAX_VALUE, (long) y + height);
+			}
+		}
+
+		@Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+		@Override public int getScrollableUnitIncrement(java.awt.Rectangle visible, int orientation, int direction) { return 20; }
+		@Override public int getScrollableBlockIncrement(java.awt.Rectangle visible, int orientation, int direction) {
+			return Math.max(20, (orientation == javax.swing.SwingConstants.VERTICAL ? visible.height : visible.width) - 20);
+		}
+		@Override public boolean getScrollableTracksViewportWidth() { return true; }
+		@Override public boolean getScrollableTracksViewportHeight() { return false; }
+	}
+
+	/** Paint the original image as large as possible inside the button, without cropping. */
+	private static final class FitThumbnailIcon implements Icon {
+		private final ImageIcon image;
+
+		FitThumbnailIcon(ImageIcon image) { this.image = image; }
+		@Override public int getIconWidth() { return image.getIconWidth(); }
+		@Override public int getIconHeight() { return image.getIconHeight(); }
+
+		@Override public void paintIcon(Component component, Graphics graphics, int x, int y) {
+			Insets insets = component instanceof javax.swing.JComponent
+					? ((javax.swing.JComponent) component).getInsets() : new Insets(0, 0, 0, 0);
+			int availableWidth = component.getWidth() - insets.left - insets.right;
+			int availableHeight = component.getHeight() - insets.top - insets.bottom;
+			if (availableWidth <= 0 || availableHeight <= 0 || getIconWidth() <= 0 || getIconHeight() <= 0) return;
+			double scale = Math.min((double) availableWidth / getIconWidth(), (double) availableHeight / getIconHeight());
+			int width = Math.max(1, (int) Math.round(getIconWidth() * scale));
+			int height = Math.max(1, (int) Math.round(getIconHeight() * scale));
+			Graphics2D g = (Graphics2D) graphics.create();
+			try {
+				g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+				g.drawImage(image.getImage(), insets.left + (availableWidth - width) / 2,
+						insets.top + (availableHeight - height) / 2, width, height, component);
+			} finally {
+				g.dispose();
+			}
+		}
 	}
 
 	/**
@@ -771,6 +885,11 @@ public class ThumbnailUtilNew {
 	}
 
 	public static JPanel createFlowChartPane(Chart[] chart, boolean sameScale) {
+		return createFlowChartPane(chart, sameScale, false);
+	}
+
+	public static JPanel createFlowChartPane(Chart[] chart, boolean sameScale, boolean fillArea) {
+		if (fillArea) return setChartPane(chart, DEFAULT_THUMBNAIL_SIZE, 1, sameScale, false, true);
 		WrappingLayout fl = new WrappingLayout(FlowLayout.LEFT);
 		fl.setHgap(0);
 		fl.setVgap(0);
@@ -832,9 +951,24 @@ public class ThumbnailUtilNew {
 	 */
 	public static JPanel setChartPane(Chart[] chart, int firstNonNullidx, boolean sameScale, boolean transpose,
 			JSplitPane sp) {
+		return setChartPane(chart, firstNonNullidx, sameScale, transpose, sp, false);
+	}
+
+	public static JPanel setChartPaneWithDefaults(Chart[] chart, int firstNonNullidx, boolean transpose, JSplitPane sp) {
+		InterfaceMain main = InterfaceMain.getInstance();
+		java.util.Properties props = main == null ? null : main.getProperties();
+		boolean sameScale = thumbnailBooleanPreference(props, InterfaceMain.GRAPHICS_THUMBNAIL_SAME_SCALE_PROPERTY,
+				InterfaceMain.DEFAULT_GRAPHICS_THUMBNAIL_SAME_SCALE, sp.getClientProperty(SAME_SCALE_OVERRIDE));
+		boolean fillArea = thumbnailBooleanPreference(props, InterfaceMain.GRAPHICS_THUMBNAIL_FILL_AREA_PROPERTY,
+				InterfaceMain.DEFAULT_GRAPHICS_THUMBNAIL_FILL_AREA, sp.getClientProperty(FILL_AREA_OVERRIDE));
+		return setChartPane(chart, firstNonNullidx, sameScale, transpose, sp, fillArea);
+	}
+
+	private static JPanel setChartPane(Chart[] chart, int firstNonNullidx, boolean sameScale, boolean transpose,
+			JSplitPane sp, boolean fillArea) {
 		int gridWidth = chart.length > 1 ? DEFAULT_GRID_WIDTH : 1;
 		int w = computeFixGridLayoutViewSize(sp.getSize().width, gridWidth);
-		JPanel chartPane = setChartPane(chart, w, gridWidth, sameScale, transpose);
+		JPanel chartPane = setChartPane(chart, w, gridWidth, sameScale, transpose, fillArea);
 		JPanel jp = null;
 		if (chartPane != null) {
 			jp = new JPanel(new BorderLayout());
@@ -843,10 +977,11 @@ public class ThumbnailUtilNew {
 			jp.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
 			jp.setName(chart[firstNonNullidx].getGraphName());
 			jp.putClientProperty("isGraph", true);
-			new OptionsArea(jp, chart, gridWidth, false, sp);
+			new OptionsArea(jp, chart, gridWidth, sameScale, sp, false, fillArea);
 
 			JScrollPane scrollPane = new JScrollPane(chartPane);
 			scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+			if (fillArea) scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 			scrollPane.getVerticalScrollBar().setUnitIncrement(20);
 			jp.add(scrollPane, BorderLayout.CENTER);
 			// YD, 2/26/2026, align breakout window with the main window
@@ -884,6 +1019,14 @@ public class ThumbnailUtilNew {
 			jp.updateUI();
 		}
 		return jp;
+	}
+
+	private static boolean thumbnailBooleanPreference(java.util.Properties props, String key, boolean fallback, Object override) {
+		if (override instanceof Boolean) return (Boolean) override;
+		String value = props == null ? null : props.getProperty(key);
+		if ("true".equalsIgnoreCase(value)) return true;
+		if ("false".equalsIgnoreCase(value)) return false;
+		return fallback;
 	}
 
 	/**

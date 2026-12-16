@@ -231,7 +231,7 @@ public class MyChartFactory {
 			
 			for (int i = 0; i < newSeriesNames.length; i++) {
 				if (i < units.length) {
-					// Normalize key just like in ThumbnailUtilNew
+					// Normalize key just like in ThumbnailUtil
 					unitLookup.put(newSeriesNames[i].trim().replace(",", "-"), normalizeUnitToken(units[i]));
 				}
 			}
