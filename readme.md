@@ -2,6 +2,9 @@ Note: This fork is a derivative of the EPA GLIMPSE Project. GLIMPSE-CE is not sp
 
 # GLIMPSE-CE Project
 
+## NOTICE:
+GLIMPSE-CE v2.3 and newer rely on Java and require JDK 21. We include the Amazon Corretto version of JDK 21 in the applicable GLIMPSE-CE Windows releases. Note that on some Windows computers, Windows Defender will slow GLIMPSE-CE execution as it actively monitors the java.exe and javaw.exe processes. If starting GLIMPSE-CE requires more than 20 seconds, you may need to change the Windows Defender settings to exclude these processes. Alternatively, you can install JDK 21 on your computer and point the GLIMPSE startup bat to your JDK installation. Windows Defender also includes an app security feature that may flag the GLIMPSE-CE ScenarioBuilder and ModelInterface jars as being unsigned. This feature can also be turned off in the Windows Defender settings. A JDK 21 distribution is not included in the Mac releases, and users are responsible for setting up JDK 21 on their computers.    
+
 ## Overview
 
 GLIMPSE-CE https://github.com/DLoughlin/GLIMPSE-CE) is a derivative of GLIMPSE (https://epa.gov/glimpse), a graphical user interface for the GCAM (Global Change Analysis Model; https://github.com/JGCRI/gcam-core) open-source human-Earth systems model.
