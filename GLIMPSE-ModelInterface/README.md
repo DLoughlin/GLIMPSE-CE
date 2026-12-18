@@ -1,5 +1,16 @@
 # GLIMPSE ModelInterface
 
+## Thumbnail defaults
+
+Preferences → Text and Graphics → Thumbnail settings controls the default
+**Same Scale** and **Fill Thumbnail Area** options. They are stored in
+`model_interface.properties` as `graphicsThumbnailSameScale` and
+`graphicsThumbnailFillArea` (`true` or `false`, both defaulting to `false`).
+The thumbnail Options menu can override either setting for an individual
+query result. Fill shows a single column and scales images to its width
+without cropping or changing their aspect ratio. Breakout and transpose windows
+always use the regular wrapping layout and do not offer the fill option.
+
 ## Runtime baseline (pre Java 21 migration)
 
 - Windows launcher: `run_GLIMPSE-ModelInterface-Windows.bat`
