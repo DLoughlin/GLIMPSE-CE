@@ -389,9 +389,11 @@ public class TabFuelPriceAdj extends PolicyTab implements Runnable {
             ////    fuelList.add(str_tech);
             ////}
             String str_fuel = tech_list[row][3].trim();
-            allFuelsList.add(str_fuel);
-            if (!str_fuel.isEmpty() && !str_cat.isEmpty()) {
-                fuelToCategories.computeIfAbsent(str_fuel, k -> new LinkedHashSet<>()).add(str_cat);
+            if (!str_fuel.isEmpty()) {
+                allFuelsList.add(str_fuel);
+                if (!str_cat.isEmpty()) {
+                    fuelToCategories.computeIfAbsent(str_fuel, k -> new LinkedHashSet<>()).add(str_cat);
+                }
             }
         }
         // Remove duplicate names while preserving ordering

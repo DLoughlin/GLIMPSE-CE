@@ -454,8 +454,15 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 					if (itemText.indexOf("biomass") >= 0)
 						checkComboBoxSubset.getCheckModel().check(i);
 				}
-				// Denominator defaults to the full eligible tech universe.
-				checkComboBoxSuperset.getCheckModel().checkAll();
+				// Net own-use consumes generated electricity, so counting it alongside
+				// generators would count the same electricity twice. Leave it available
+				// for explicit selection, including selections restored from metadata.
+				for (int i = 0; i < checkComboBoxSuperset.getItems().size(); i++) {
+					String sector = checkComboBoxSuperset.getItems().get(i).split(":", 2)[0].trim();
+					if (!sector.equalsIgnoreCase("electricity_net_ownuse")) {
+						checkComboBoxSuperset.getCheckModel().check(i);
+					}
+				}
 			}
 			if (policyType.contains("CES")) {
 				// CES adds CCS and nuclear to the pre-selected numerator technologies.

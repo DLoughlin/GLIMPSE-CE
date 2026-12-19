@@ -18,6 +18,7 @@ GLIMPSEPFStdAdjCoef-Nest, world/+{name}region, region/+{name;nocreate=1}supplyse
 GLIMPSEPFStd2ndOut, world/+{name;nocreate=1}region, region/+{name;nocreate=1}supplysector, supplysector/+{name;nocreate=1}subsector, subsector/+{name;nocreate=1}stub-technology, stub-technology/+{year}period, period/+{name}res-secondary-output, res-secondary-output/+output-ratio, res-secondary-output/+pMultiplier, scenario, scenario/world 
 GLIMPSEPFStd2ndOut-Nest, world/+{name}region, region/+{name;nocreate=1}supplysector, supplysector/+{name;nocreate=1}nesting-subsector, nesting-subsector/+{name;nocreate=1}subsector, subsector/+{name;nocreate=1}stub-technology, stub-technology/+{year}period, period/+{name}res-secondary-output, res-secondary-output/+output-ratio, res-secondary-output/+pMultiplier, scenario, scenario/world 
 GLIMPSEPFStdActivate, world/+{name;nocreate=1}region, region/+{name}policy-portfolio-standard, policy-portfolio-standard/+market, policy-portfolio-standard/+policyType, policy-portfolio-standard/+{year}constraint,policy-portfolio-standard/+constraint, scenario, scenario/world 
+GLIMPSEPFStdActivateFx, world/+{name;nocreate=1}region, region/+{name}policy-portfolio-standard, policy-portfolio-standard/+market, policy-portfolio-standard/+policyType, policy-portfolio-standard/+{year}constraint,policy-portfolio-standard/+constraint, scenario, scenario/world 
  
 #####, Tab:TabTechBound
 ##, Group: Technology Constraint
