@@ -37,6 +37,7 @@ package glimpseBuilder;
 
 import glimpseElement.CsvToXmlWidget;
 import glimpseElement.LogConfigEditorWidget;
+import glimpseElement.NewTechnologyWidget;
 import glimpseElement.XmlHeaderInspectorWidget;
 import glimpseUtil.GLIMPSEFiles;
 import glimpseUtil.GLIMPSEUtils;
@@ -81,6 +82,7 @@ public final class SetupMenuTools {
             }),
             new SeparatorMenuItem(),
             createMenuItem("XML Header Inspector", () -> new XmlHeaderInspectorWidget().createAndShow()),
+            createMenuItem("Specify New Technology", () -> new NewTechnologyWidget().createAndShow()),
             createMenuItem("Edit Log Configuration", () -> new LogConfigEditorWidget().createAndShow()),
             new SeparatorMenuItem(),
             createMenuItem("Browse Trash", () -> files.openFileExplorer(vars.getTrashDir())),

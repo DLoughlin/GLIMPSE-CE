@@ -2541,7 +2541,7 @@ public class GLIMPSEVariables {
 
         } catch (Exception e) {
             utils.warningMessage("Problem reading tech list: "+text);
-            System.out.println("Error reading tech list from " + get("tchBndListFile") + ":");
+            System.out.println("Error reading tech list from " + getTchBndListFilename() + ":");
             System.out.println("  ---> " + e);
         }
         return returnStringMatrix;
