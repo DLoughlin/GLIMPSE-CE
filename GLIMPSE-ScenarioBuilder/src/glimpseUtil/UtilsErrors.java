@@ -34,7 +34,10 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -134,6 +137,20 @@ public final class UtilsErrors {
 	 * @param doWrap whether line wrapping should be enabled
 	 */
 	public void displayArrayList(ArrayList<String> arrayListArg, String title, boolean doWrap) {
+		displayArrayList(arrayListArg, title, doWrap, false, null);
+	}
+
+	/**
+	 * Displays a list of lines in a text dialog, optionally including Copy and Save As... buttons.
+	 *
+	 * @param arrayListArg lines to display
+	 * @param title dialog title
+	 * @param doWrap whether line wrapping should be enabled
+	 * @param showCopyAndSave whether to show Copy and Save As... buttons
+	 * @param defaultSaveFileName suggested filename when saving (may be null)
+	 */
+	public void displayArrayList(ArrayList<String> arrayListArg, String title, boolean doWrap,
+			boolean showCopyAndSave, String defaultSaveFileName) {
 		if (styles == null || vars == null)
 			return;
 		final String finalTitle = title;
@@ -168,6 +185,57 @@ public final class UtilsErrors {
 				buttonBox.setSpacing(5);
 				buttonBox.setAlignment(Pos.CENTER);
 				buttonBox.getChildren().addAll(closeButton);
+				if (showCopyAndSave) {
+					Button copyButton = new Button("Copy");
+					copyButton.setTooltip(new Tooltip("Copy the displayed text to the clipboard"));
+					copyButton.setOnAction(e -> {
+						ClipboardContent content = new ClipboardContent();
+						content.putString(textArea.getText());
+						Clipboard.getSystemClipboard().setContent(content);
+						copyButton.setText("Copied!");
+						javafx.animation.PauseTransition resetLabel = new javafx.animation.PauseTransition(
+								javafx.util.Duration.seconds(1.5));
+						resetLabel.setOnFinished(ev -> copyButton.setText("Copy"));
+						resetLabel.play();
+					});
+
+					Button saveAsButton = new Button("Save As...");
+					saveAsButton.setTooltip(new Tooltip("Save the displayed text to a file"));
+					saveAsButton.setOnAction(e -> {
+						boolean prevAlwaysOnTop = stage.isAlwaysOnTop();
+						stage.setAlwaysOnTop(false);
+						try {
+							File initialDir = null;
+							String logDir = vars.getGlimpseLogDir();
+							if (logDir != null && !logDir.trim().isEmpty()) {
+								File dir = new File(logDir);
+								if (dir.isDirectory()) {
+									initialDir = dir;
+								}
+							}
+							FileChooser.ExtensionFilter txtFilter = FileChooserPlus.createExtensionFilter("Text files (*.txt)", "txt");
+							String defaultName = (defaultSaveFileName == null || defaultSaveFileName.trim().isEmpty())
+									? "report.txt"
+									: defaultSaveFileName.trim();
+							File chosen = FileChooserPlus.showSaveDialog(stage, "Save " + usedTitle, initialDir, defaultName, txtFilter);
+							if (chosen != null) {
+								ArrayList<String> exportRows = new ArrayList<>();
+								String currentText = textArea.getText();
+								if (currentText != null && !currentText.isEmpty()) {
+									Collections.addAll(exportRows, currentText.split("\\R", -1));
+								}
+								files.saveFile(exportRows, chosen.getPath());
+								utils.showInformationDialog("Information", "Save successful", "Saved report to: " + chosen.getPath());
+							}
+						} catch (Exception ex) {
+							utils.showInformationDialog("Information", "Save failed", "Could not save report: " + ex.getMessage());
+						} finally {
+							stage.setAlwaysOnTop(prevAlwaysOnTop);
+						}
+					});
+
+					border.setTop(new ToolBar(copyButton, saveAsButton));
+				}
 				border.setCenter(textArea);
 				border.setBottom(buttonBox);
 				Scene scene = new Scene(border);

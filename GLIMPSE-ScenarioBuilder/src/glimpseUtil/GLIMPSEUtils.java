@@ -1140,6 +1140,19 @@ public class GLIMPSEUtils {
 	}
 
 	/**
+	 * Displays a string in a popup text dialog with Copy and Save As... buttons.
+	 *
+	 * @param str                 text to display
+	 * @param title               dialog title
+	 * @param defaultSaveFileName suggested filename when saving
+	 */
+	public void displayStringWithActions(String str, String title, String defaultSaveFileName) {
+		ArrayList<String> str_array = createArrayListFromString(str);
+		javafx.application.Platform.runLater(
+				() -> UtilsErrors.getInstance().displayArrayList(str_array, title, false, true, defaultSaveFileName));
+	}
+
+	/**
 	 * Writes the contents of a string list to standard output for debugging.
 	 *
 	 * @param arrayListArg lines to print

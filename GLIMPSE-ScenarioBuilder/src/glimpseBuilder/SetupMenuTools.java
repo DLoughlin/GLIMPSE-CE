@@ -84,7 +84,8 @@ public final class SetupMenuTools {
         
         // --- Main Tools ---
         menuTools.getItems().addAll(
-            createMenuItem("Check Installation", () -> utils.displayString(vars.examineGLIMPSESetup(), "Analysis of GLIMPSE setup")),
+            createMenuItem("Check Installation", () -> utils.displayStringWithActions(
+                vars.examineGLIMPSESetup(), "Analysis of GLIMPSE setup", "glimpse_setup_analysis.txt")),
             createMenuItem("Archive Scenario", () -> Client.buttonArchiveScenario.fire()),
             createMenuItem("Fix Lost Handle", () -> {
                 utils.fixLostHandle();

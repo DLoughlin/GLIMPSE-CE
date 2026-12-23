@@ -2647,6 +2647,22 @@ public class GLIMPSEVariables {
             report.add("No problem was found with path length.");
         }
         
+        //checks Java version (warn if < 21.0)
+        boolean java_version_ok=true;
+        String javaVersion=System.getProperty("java.version", "");
+        double parsedJavaVersion=parseJavaMajorMinorVersion(javaVersion);
+        if (parsedJavaVersion < 0) {
+            java_version_ok=false;
+            String s="*** Warning: Unable to determine Java version (java.version=" + javaVersion + "). Java 21.0 or newer is recommended. ***";
+            report.add(s);
+        } else if (parsedJavaVersion < 21.0) {
+            java_version_ok=false;
+            String s="*** Warning: Detected Java version " + javaVersion + " is less than 21.0. Java 21.0 or newer is recommended. ***";
+            report.add(s);
+        } else {
+            report.add("Java version " + javaVersion + " meets the minimum recommended version (21.0).");
+        }
+
         //checks to see if java_home is defined 
         boolean found_java=true;
         
@@ -2662,7 +2678,7 @@ public class GLIMPSEVariables {
         }
         logSetupCheckpoint(timingEnabled, t0setup, "JAVA_HOME check complete");
         
-        if ((found_java)&&(no_nesting)&&(params_correct)&&(path_len_ok)&&(no_spaces_in_path)) {
+        if ((java_version_ok)&&(found_java)&&(no_nesting)&&(params_correct)&&(path_len_ok)&&(no_spaces_in_path)) {
             report.add("Installation at location "+this.getGlimpseDir()+" appears to be succesful.");
         } else {
             report.add("*** One or more problems found with GLIMPSE installation. ***");
@@ -2777,6 +2793,32 @@ public class GLIMPSEVariables {
 
         logSetupCheckpoint(timingEnabled, t0setup, "examineGLIMPSESetup total complete");
         return rtn_str;
+    }
+
+    /**
+     * Parses a {@code java.version} string (e.g., {@code "21.0.2"}, {@code "21"},
+     * {@code "21-ea"}, or {@code "1.8.0_392"}) into a numeric major.minor value
+     * for comparison against {@code 21.0}. Returns {@code -1} if unparseable.
+     */
+    private static double parseJavaMajorMinorVersion(String version) {
+        if (version == null) {
+            return -1;
+        }
+        String trimmed = version.trim();
+        if (trimmed.isEmpty()) {
+            return -1;
+        }
+        String[] parts = trimmed.split("[._\\-+]");
+        try {
+            int first = Integer.parseInt(parts[0]);
+            if (first == 1 && parts.length > 1) {
+                return Integer.parseInt(parts[1]);
+            }
+            int minor = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+            return Double.parseDouble(first + "." + minor);
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
     }
 
     /**
