@@ -38,6 +38,7 @@ Several additional notes for consideration:
 
 ## Starting GLIMPSE-CE
 
+* For the 2.3.1 macOS downloads, see [Preparing native GCAM 9.1 for Global and USA](Contrib/macOS/README.md).
 * To start GLIMPSE double-click on "run_GLIMPSE-CE_GCAM-USA-9.1.bat". The tutorials in the Users' Guide were developed for a prior version of GLIMPSE and GCAM, but can still be used. There may be some differences in software appearance and options.
 
 ### Disclaimer
