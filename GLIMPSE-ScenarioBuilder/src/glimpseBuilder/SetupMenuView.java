@@ -89,7 +89,8 @@ public final class SetupMenuView {
             createMenuItem("Current Solver Log", () -> files.showFileInTextEditor(Paths.get(vars.getgCamExecutableDir(), "logs", "solver_log.csv").toString())),
             createMenuItem("Current Worst Market Log", () -> files.showFileInTextEditor(Paths.get(vars.getgCamExecutableDir(), "logs", "worst_market_log.txt").toString())),
             createMenuItem("Current Calibration Log", () -> files.showFileInTextEditor(Paths.get(vars.getgCamExecutableDir(), "logs", "calibration_log.txt").toString())),
-            createMenuItem("Debug File", this::showDebugFile)
+            createMenuItem("Debug File", this::showDebugFile),
+            createMenuItem("GCAM Failure Log", () -> files.showFileInTextEditor(Paths.get(vars.getGlimpseLogDir(), "failures", "gcam_failures.log").toString()))
         );
 
         menuView.getItems().addAll(

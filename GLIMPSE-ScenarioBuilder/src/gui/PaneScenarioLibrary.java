@@ -242,6 +242,10 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
     private final ConcurrentHashMap<String, Boolean> missingArtifactWarningShownByScenario = new ConcurrentHashMap<>();
     /** Maps scenario name to the command submitted to the executor (for error reporting). */
     private final ConcurrentHashMap<String, String> submittedCommandByScenario = new ConcurrentHashMap<>();
+    /** Maps scenario name to launch timestamp (epoch ms) for artifact freshness checks. */
+    private final ConcurrentHashMap<String, Long> runStartMillisByScenario = new ConcurrentHashMap<>();
+    /** Tolerance (ms) to account for filesystem timestamp granularity when checking artifact freshness. */
+    private static final long ARTIFACT_FRESHNESS_TOLERANCE_MS = 2000L;
     private final AtomicBoolean resetToDefaultCreatedSortAndScroll = new AtomicBoolean(true);
     /** True after a native/JVM linkage failure while reading resource stats; prevents repeated throws each refresh tick. */
     private final AtomicBoolean resourceStatsUnavailable = new AtomicBoolean(false);
@@ -961,11 +965,48 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
             return;
         }
         File workingDir = new File(vars.getgCamExecutableDir());
+        if (!workingDir.exists() || !workingDir.isDirectory()) {
+            utils.warningMessage("GCAM executable folder does not exist:\n" + workingDir.getAbsolutePath());
+            return;
+        }
         String executable = files.getResolvedPath(vars.getgCamExecutableDir(), vars.getgCamExecutable());
+        File executableFile = new File(executable);
+        if (!executableFile.exists() || !executableFile.isFile()) {
+            utils.warningMessage("GCAM executable was not found:\n" + executableFile.getAbsolutePath());
+            return;
+        }
+        boolean isWindows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+        if (!isWindows && !executableFile.canExecute()) {
+            utils.warningMessage("GCAM executable is not marked executable:\n" + executableFile.getAbsolutePath());
+            return;
+        }
+
+        List<String> validConfigFiles = new ArrayList<>();
+        List<String> missingConfigFiles = new ArrayList<>();
         for (String configFile : configFiles) {
             if (configFile == null || configFile.trim().isEmpty()) {
                 continue;
             }
+            File cfg = new File(configFile);
+            if (!cfg.exists() || !cfg.isFile()) {
+                missingConfigFiles.add(configFile);
+                continue;
+            }
+            validConfigFiles.add(configFile);
+        }
+        if (!missingConfigFiles.isEmpty()) {
+            utils.warningMessage("The following configuration file(s) could not be found and will not be run:\n"
+                    + String.join("\n", missingConfigFiles));
+        }
+        if (validConfigFiles.isEmpty()) {
+            return;
+        }
+
+        if (!runController.hasActiveRun()) {
+            clearStaleExeLogArtifacts();
+        }
+
+        for (String configFile : validConfigFiles) {
             ScenarioLibraryStopHelper.clearSoftStopRequest();
             String scenarioName = scenarioNameFromConfigPath(configFile);
             if (scenarioName.isEmpty()) {
@@ -985,16 +1026,27 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
                     Client.gCAMExecutionThread,
                     new GcamRunController.RunRequest(scenarioName, command, workingDir),
                     this::handleGcamProcessLine,
-                    startedScenarioName -> Platform.runLater(() -> {
-                        startLiveStatusRefresh();
-                        refreshScenarioActionButtons();
-                    }),
+                    startedScenarioName -> {
+                        runStartMillisByScenario.put(startedScenarioName, System.currentTimeMillis());
+                        Platform.runLater(() -> {
+                            startLiveStatusRefresh();
+                            refreshScenarioActionButtons();
+                        });
+                    },
                     (finishedScenarioName, result) -> {
-                        PaneScenarioLibrary.this.finalizeScenarioRunArtifacts(finishedScenarioName);
+                        boolean failedToLaunch = (result == null || result.getExitCode() == -1);
+                        if (!failedToLaunch) {
+                            PaneScenarioLibrary.this.finalizeScenarioRunArtifacts(finishedScenarioName);
+                        } else {
+                            System.out.println("Skipping artifact copy for scenario " + finishedScenarioName
+                                    + " because GCAM failed to launch.");
+                        }
                         if (result != null && (result.getExitCode() != 0 || result.isTimedOut())) {
                             if (finishedScenarioName != null
                                     && finishedScenarioName.equals(runController.getStopRequestedScenarioName())) {
-                                moveExeMainLogToScenarioFolder(finishedScenarioName);
+                                if (!failedToLaunch) {
+                                    moveExeMainLogToScenarioFolder(finishedScenarioName);
+                                }
                                 persistStoppedStatusMarker(finishedScenarioName);
                                 markScenarioStopped(finishedScenarioName);
                             } else {
@@ -1003,8 +1055,9 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
                                 markScenarioDnF(finishedScenarioName);
                             }
                         }
-                        // Clean up the stored command
+                        // Clean up the stored command and start timestamp
                         submittedCommandByScenario.remove(finishedScenarioName);
+                        runStartMillisByScenario.remove(finishedScenarioName);
                         Platform.runLater(() -> {
                             try {
                                 updateRunStatus();
@@ -1131,31 +1184,8 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
                 }
             }
             
-            // Add stdout if available
-            String stdout = result.getStdout();
-            if (stdout != null && !stdout.trim().isEmpty()) {
-                failureReport.append("Process stdout:").append(vars.getEol());
-                String[] stdoutLines = stdout.split("\n");
-                for (String line : stdoutLines) {
-                    String trimmedLine = line.trim();
-                    if (!trimmedLine.isEmpty()) {
-                        failureReport.append("  ").append(trimmedLine).append(vars.getEol());
-                    }
-                }
-            }
-            
-            // Add stderr if available
-            String stderr = result.getStderr();
-            if (stderr != null && !stderr.trim().isEmpty()) {
-                failureReport.append("Process stderr:").append(vars.getEol());
-                String[] errorLines = stderr.split("\n");
-                for (String errorLine : errorLines) {
-                    String trimmedLine = errorLine.trim();
-                    if (!trimmedLine.isEmpty()) {
-                        failureReport.append("  ").append(trimmedLine).append(vars.getEol());
-                    }
-                }
-            }
+            // Add only critical lines from main_log.txt (do not capture stderr)
+            appendCriticalMainLogLines(failureReport, scenarioName);
             
             failureReport.append("=== END DIAGNOSTICS ===").append(vars.getEol());
             
@@ -1193,6 +1223,62 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
             System.err.println("Error in reportRunFailureDetails: " + ignored.getMessage());
             ignored.printStackTrace();
         }
+    }
+
+    private static final String[] CRITICAL_FAILURE_LOG_KEYWORDS = {
+        "parsing", "error", "fatal", "major"
+    };
+
+    private void appendCriticalMainLogLines(StringBuilder failureReport, String scenarioName) {
+        Path mainLogPath = resolveMainLogPathForFailure(scenarioName);
+        if (mainLogPath == null || !Files.isRegularFile(mainLogPath)) {
+            return;
+        }
+        try {
+            List<String> lines = Files.readAllLines(mainLogPath, StandardCharsets.UTF_8);
+            List<String> criticalLines = new ArrayList<>();
+            for (String line : lines) {
+                String trimmedLine = line.trim();
+                if (!trimmedLine.isEmpty() && isCriticalFailureLogLine(trimmedLine)) {
+                    criticalLines.add(trimmedLine);
+                }
+            }
+            if (!criticalLines.isEmpty()) {
+                failureReport.append("Critical lines from main_log.txt (").append(mainLogPath).append("):").append(vars.getEol());
+                for (String criticalLine : criticalLines) {
+                    failureReport.append("  ").append(criticalLine).append(vars.getEol());
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Could not read main_log.txt for failure diagnostics: " + e.getMessage());
+        }
+    }
+
+    private Path resolveMainLogPathForFailure(String scenarioName) {
+        if (scenarioName != null && !scenarioName.trim().isEmpty()) {
+            Path scenarioMainLog = Paths.get(vars.getScenarioDir(), scenarioName, "main_log.txt");
+            if (Files.isRegularFile(scenarioMainLog)) {
+                return scenarioMainLog;
+            }
+        }
+        String exeDir = vars.getgCamExecutableDir();
+        if (exeDir != null && !exeDir.trim().isEmpty()) {
+            Path exeMainLog = Paths.get(exeDir, "logs", "main_log.txt");
+            if (Files.isRegularFile(exeMainLog)) {
+                return exeMainLog;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isCriticalFailureLogLine(String line) {
+        String lower = line.toLowerCase(Locale.ROOT);
+        for (String keyword : CRITICAL_FAILURE_LOG_KEYWORDS) {
+            if (lower.contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -2143,10 +2229,50 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
      *
      * @param scenarioName the scenario folder to copy artifacts to
      */
+    private void clearStaleExeLogArtifacts() {
+        try {
+            String exeDir = vars.getgCamExecutableDir();
+            if (exeDir == null || exeDir.trim().isEmpty()) {
+                return;
+            }
+            Path exeLogsDir = Paths.get(exeDir, "logs");
+            if (!Files.isDirectory(exeLogsDir)) {
+                return;
+            }
+            for (String artifactName : EXE_LOG_ARTIFACT_FILENAMES) {
+                if (artifactName == null || artifactName.trim().isEmpty()) {
+                    continue;
+                }
+                Path stalePath = exeLogsDir.resolve(artifactName);
+                try {
+                    Files.deleteIfExists(stalePath);
+                } catch (Exception ex) {
+                    System.out.println("Could not remove stale run artifact " + stalePath + ": " + ex.getMessage());
+                }
+            }
+        } catch (Exception ex) {
+            System.out.println("Problem clearing stale exe/logs artifacts: " + ex.getMessage());
+        }
+    }
+
+    private boolean isArtifactFreshForRun(Path sourcePath, Long runStartMillis) {
+        if (runStartMillis == null) {
+            return true;
+        }
+        try {
+            long lastModified = Files.getLastModifiedTime(sourcePath).toMillis();
+            return lastModified >= (runStartMillis - ARTIFACT_FRESHNESS_TOLERANCE_MS);
+        } catch (Exception ex) {
+            System.out.println("Could not inspect timestamp for artifact " + sourcePath + ": " + ex.getMessage());
+            return true;
+        }
+    }
+
     private void finalizeScenarioRunArtifacts(String scenarioName) {
         if (scenarioName == null || scenarioName.trim().isEmpty()) {
             return;
         }
+        Long runStartMillis = runStartMillisByScenario.get(scenarioName);
         try {
             Path scenarioDirPath = Paths.get(vars.getScenarioDir(), scenarioName);
             Files.createDirectories(scenarioDirPath);
@@ -2157,6 +2283,11 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
                 }
                 Path sourcePath = exeLogsDir.resolve(artifactName);
                 if (!Files.exists(sourcePath)) {
+                    continue;
+                }
+                if (!isArtifactFreshForRun(sourcePath, runStartMillis)) {
+                    System.out.println("Skipping stale run artifact " + sourcePath + " for scenario " + scenarioName
+                            + " (older than run start time).");
                     continue;
                 }
                 Path targetPath = scenarioDirPath.resolve(artifactName);
@@ -2170,7 +2301,7 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
             // Also copy user-configured GCAM outputs (for example debug.xml) tracked in options filesToSave.
             List<String> missingConfiguredArtifacts = new ArrayList<>();
             for (Path configuredArtifactPath : resolveConfiguredArtifactPaths()) {
-                if (!copyArtifactToScenarioFolderIfPresent(configuredArtifactPath, scenarioDirPath, scenarioName)) {
+                if (!copyArtifactToScenarioFolderIfPresent(configuredArtifactPath, scenarioDirPath, scenarioName, runStartMillis)) {
                     missingConfiguredArtifacts.add(String.valueOf(configuredArtifactPath));
                 }
             }
@@ -2226,12 +2357,17 @@ public class PaneScenarioLibrary extends ScenarioBuilder {
         return new ArrayList<>(uniquePaths);
     }
 
-    private boolean copyArtifactToScenarioFolderIfPresent(Path sourcePath, Path scenarioDirPath, String scenarioName) {
+    private boolean copyArtifactToScenarioFolderIfPresent(Path sourcePath, Path scenarioDirPath, String scenarioName, Long runStartMillis) {
         if (sourcePath == null || scenarioDirPath == null) {
             return false;
         }
         try {
             if (!Files.exists(sourcePath) || Files.isDirectory(sourcePath)) {
+                return false;
+            }
+            if (!isArtifactFreshForRun(sourcePath, runStartMillis)) {
+                System.out.println("Skipping stale configured run artifact " + sourcePath + " for scenario " + scenarioName
+                        + " (older than run start time).");
                 return false;
             }
             Path fileName = sourcePath.getFileName();
