@@ -35,6 +35,7 @@
 */
 package glimpseBuilder;
 
+import glimpseElement.ConversionFactorsWidget;
 import glimpseElement.CsvToXmlWidget;
 import glimpseElement.LogConfigEditorWidget;
 import glimpseElement.NewTechnologyWidget;
@@ -110,6 +111,7 @@ public final class SetupMenuTools {
         // --- Additional Tools Submenu ---
         menuAdditionalTools.getItems().addAll(
             createMenuItem("Specify New Technology", () -> new NewTechnologyWidget().createAndShow()),
+            createMenuItem("GCAM Conversion Factors", () -> new ConversionFactorsWidget().createAndShow()),
             createMenuItem("Edit Log Configuration", () -> new LogConfigEditorWidget().createAndShow()),
             createMenuItem("CSV to XML Tool", () -> new CsvToXmlWidget().createAndShow()),
             createMenuItem("XML Header Inspector", () -> new XmlHeaderInspectorWidget().createAndShow())
