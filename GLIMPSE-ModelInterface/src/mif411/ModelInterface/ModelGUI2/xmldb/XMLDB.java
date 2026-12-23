@@ -254,24 +254,25 @@ public class XMLDB {
 	/**
 	 * Closes the database. Note that all errors on close are ignored.
 	 */
-	public static void closeDatabase() {
-		// WARNING: not thread safe
-		if(xmldbInstance != null) {
-			try {
-                // ensure no concurrent writers are active while closing
-                synchronized(xmldbInstance.writeLock) {
-                    if(!xmldbInstance.wasContextAdopted) {
-                        new Close().execute(xmldbInstance.context);
-                    }
-                }
-             } catch (BaseXException e) {
-                 e.printStackTrace();
- 			} finally {
-                xmldbInstance.context = null;
-                xmldbInstance.contName = null;
- 				xmldbInstance = null;
- 			}
- 		}
+	public static synchronized void closeDatabase() {
+		XMLDB instance = xmldbInstance;
+		if (instance == null) {
+			return;
+		}
+		xmldbInstance = null;
+		try {
+			// ensure no concurrent writers are active while closing
+			synchronized (instance.writeLock) {
+				if (!instance.wasContextAdopted && instance.context != null) {
+					new Close().execute(instance.context);
+				}
+			}
+		} catch (BaseXException e) {
+			e.printStackTrace();
+		} finally {
+			instance.context = null;
+			instance.contName = null;
+		}
 	}
 
 	/**

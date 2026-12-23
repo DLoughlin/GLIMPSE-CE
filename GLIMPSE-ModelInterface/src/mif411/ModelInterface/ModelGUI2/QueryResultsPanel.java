@@ -571,6 +571,9 @@ public class QueryResultsPanel extends JPanel {
 	}
 	
 	private void convertUnits(QueryGenerator qg, JTable table) {
+		if (qg == null || table == null) {
+			return;
+		}
 		HashMap<String,ArrayList<UnitConversionInstance>>unitLookup=getUnitInformation();
 		//only run if there is something to convert.
 		if(unitLookup==null) {
@@ -579,6 +582,9 @@ public class QueryResultsPanel extends JPanel {
 		ArrayList<UnitConversionInstance> possibleConversions=null;
 		int num_rows = table.getRowCount();
 		int num_cols = table.getColumnCount();
+		if (num_rows <= 0 || num_cols <= 0) {
+			return;
+		}
 		Double tableVal=null;
 		UnitConversionInstance bestUCIMatch=null;
 		HashMap<String,Integer> headerLookup=new HashMap<>();
@@ -589,10 +595,15 @@ public class QueryResultsPanel extends JPanel {
 		//get all the unique units in this table
 		HashSet<String> uniqueUnits=new HashSet<String>();
 		for(int i=0;i<num_rows;i++) {
-			uniqueUnits.add( (String) table.getValueAt(i, num_cols - 1));
+			Object unitVal = table.getValueAt(i, num_cols - 1);
+			if (unitVal != null) {
+				uniqueUnits.add(unitVal.toString());
+			}
 		}
 		//make a list of possible conversion objects:
 		ArrayList<UnitConversionInstance> conversionOpts=new ArrayList<UnitConversionInstance>();
+		String queryText = qg.toString();
+		String trimmedQuery = queryText == null ? "" : queryText.trim();
 		for(String unit:uniqueUnits) {
 			possibleConversions=unitLookup.get(unit);
 			if(possibleConversions==null) {
@@ -607,7 +618,7 @@ public class QueryResultsPanel extends JPanel {
 					//for wildcards, since we can't rule it out yet
 					conversionOpts.add(uciCheck);
 				}
-				else if(uciCheck.getQuery().compareToIgnoreCase(qg.toString().trim())==0) {
+				else if(uciCheck.getQuery().compareToIgnoreCase(trimmedQuery)==0) {
 					conversionOpts.add(uciCheck);
 				}
 			}
@@ -699,9 +710,12 @@ public class QueryResultsPanel extends JPanel {
 
 	private boolean isPerfectMatchUnitConvOpt(UnitConversionInstance uci, int i, JTable table, HashMap<String, Integer> headerLookup) {
 		//note that we don't test query here because it is selected against when culling options above
-		
+		if (uci == null || uci.getFromUnit() == null) {
+			return false;
+		}
 		//do need to check unit, as different rows can have different units
-		if(uci.getFromUnit().compareToIgnoreCase(table.getValueAt(i, table.getColumnCount()-1).toString())!=0){
+		Object rowUnit = table.getValueAt(i, table.getColumnCount()-1);
+		if (rowUnit == null || uci.getFromUnit().compareToIgnoreCase(rowUnit.toString()) != 0) {
 			return false;
 		}
 		
@@ -711,10 +725,14 @@ public class QueryResultsPanel extends JPanel {
 		String valComp=null;
 		int curHdrIdx=-1;
 		String regEx=null;
-		if(uci.getHeadingOne()!=null && uci.getHeadingOne().trim().length()>0) {
+		if(uci.getHeadingOne()!=null && uci.getHeadingOne().trim().length()>0 && uci.getValueOne()!=null) {
 			curHdrIdx=getIdxGivenKey(uci.getHeadingOne(),headerLookup);
 			if(curHdrIdx>=0) {
-				valComp=table.getValueAt(i, curHdrIdx).toString();
+				Object cellVal = table.getValueAt(i, curHdrIdx);
+				if (cellVal == null) {
+					return false;
+				}
+				valComp=cellVal.toString();
 				regEx="\\Q" + uci.getValueOne().toLowerCase().replace("*", "\\E.*?\\Q") + "\\E";
 				if(!Pattern.matches(regEx, valComp.toLowerCase()))
 				{
@@ -726,11 +744,15 @@ public class QueryResultsPanel extends JPanel {
 		}
 		
 		//now heading two
-		if(uci.getHeadingTwo()!=null && uci.getHeadingTwo().trim().length()>0) {
+		if(uci.getHeadingTwo()!=null && uci.getHeadingTwo().trim().length()>0 && uci.getValueTwo()!=null) {
 			curHdrIdx=-1;
 			curHdrIdx=getIdxGivenKey(uci.getHeadingTwo(),headerLookup);
 			if(curHdrIdx>=0) {
-				valComp=table.getValueAt(i, curHdrIdx).toString();
+				Object cellVal = table.getValueAt(i, curHdrIdx);
+				if (cellVal == null) {
+					return false;
+				}
+				valComp=cellVal.toString();
 				regEx="\\Q" + uci.getValueTwo().toLowerCase().replace("*", "\\E.*?\\Q") + "\\E";
 				if(!Pattern.matches(regEx, valComp.toLowerCase()))
 				{
@@ -739,12 +761,15 @@ public class QueryResultsPanel extends JPanel {
 			}
 		}
 		//now heading three
-		if(uci.getHeadingThree()!=null && uci.getHeadingThree().trim().length()>0) {
+		if(uci.getHeadingThree()!=null && uci.getHeadingThree().trim().length()>0 && uci.getValueThree()!=null) {
 			curHdrIdx=-1;
 			curHdrIdx=getIdxGivenKey(uci.getHeadingThree(),headerLookup);
 			if(curHdrIdx>=0) {
-				
-				valComp=table.getValueAt(i, curHdrIdx).toString();
+				Object cellVal = table.getValueAt(i, curHdrIdx);
+				if (cellVal == null) {
+					return false;
+				}
+				valComp=cellVal.toString();
 				regEx="\\Q" + uci.getValueThree().toLowerCase().replace("*", "\\E.*?\\Q") + "\\E";
 				
 				if(!Pattern.matches(regEx, valComp.toLowerCase()))
@@ -754,11 +779,15 @@ public class QueryResultsPanel extends JPanel {
 			}
 		}
 		//now four
-		if(uci.getHeadingFour()!=null && uci.getHeadingFour().trim().length()>0) {
+		if(uci.getHeadingFour()!=null && uci.getHeadingFour().trim().length()>0 && uci.getValueFour()!=null) {
 			curHdrIdx=-1;
 			curHdrIdx=getIdxGivenKey(uci.getHeadingFour(),headerLookup);
 			if(curHdrIdx>=0) {
-				valComp=table.getValueAt(i, curHdrIdx).toString();
+				Object cellVal = table.getValueAt(i, curHdrIdx);
+				if (cellVal == null) {
+					return false;
+				}
+				valComp=cellVal.toString();
 				regEx="\\Q" + uci.getValueFour().toLowerCase().replace("*", "\\E.*?\\Q") + "\\E";
 				
 				if(!Pattern.matches(regEx, valComp.toLowerCase()))
