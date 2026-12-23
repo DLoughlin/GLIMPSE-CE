@@ -56,9 +56,33 @@ public final class UtilsErrors {
 	private final Pattern doublePattern = Pattern.compile("-?(([0-9]+)|([0-9]*\\.[0-9]+))");
 	/** Markets with both supply and demand at or below this value are treated as "small markets". */
 	private static final double SMALL_MARKET_DEMAND_CUTOFF = 1e-3;
+	private static final int MAX_TOP_MARKETS_TO_SHOW = 3;
+	private static final int MAX_PERSISTENT_MARKETS_TO_SHOW = 3;
+	private static final int MAX_SOLVER_ISSUES_TO_SHOW = 3;
 	private static final String[] LOG_LINE_LEVEL_PREFIXES = {
 			"TRACE", "DEBUG", "INFO", "NOTICE", "WARN", "WARNING"
 	};
+	private static final Pattern TAX_POLICY_PATTERN = Pattern.compile(
+			"\\b(tax|emissioncap|ghgpolicy|linked[-_ ]?ghg[-_ ]?policy)\\b|\\bco2\\b.*\\b(policy|cap)\\b");
+	private static final Pattern CALIBRATION_PATTERN = Pattern.compile(
+			"\\binverse[-_ ]?calibration\\b|\\bcalibration\\b");
+	private static final Pattern TRIAL_PATTERN = Pattern.compile(
+			"\\btrial\\b|\\buse[-_ ]?trial[-_ ]?market\\b");
+	private static final Pattern RES_SUBSIDY_PATTERN = Pattern.compile(
+			"\\b(portfolio[-_ ]?standard|res|rps|subsidy|input[-_ ]?subsidy)\\b");
+	private static final Pattern DEMAND_PRICE_PATTERN = Pattern.compile(
+			"\\b(demand[-_ ]?price|price[-_ ]?elastic|linked[-_ ]?market)\\b");
+	private static final Pattern WATER_MARKET_PATTERN = Pattern.compile(
+			"water_td_|water consumption|water withdrawals|water[-_ ]?market|\\bbasin\\b");
+	private static final Pattern LAND_BIO_PATTERN = Pattern.compile(
+			"land[-_ ]?alloc|\\bbiomass\\b|\\bbio\\b|\\baglu\\b|\\bcropland\\b|\\bpasture\\b|\\bforest\\b|\\bfertilizer\\b|\\bcorn\\b|\\bwheat\\b|\\bsoy\\b");
+	private static final Pattern ELECTRICITY_PATTERN = Pattern.compile(
+			"elect_td_|\\belectricity\\b|\\bgrid\\b|\\bbackup\\b|\\bintermittent\\b|capacity[-_ ]?credit|load[-_ ]?segment");
+	private static final Pattern TRADE_MARKET_PATTERN = Pattern.compile(
+			"net[-_ ]?export|net[-_ ]?import|\\btraded\\b|global.*trade");
+	private static final Pattern SOLVER_ISSUE_PATTERN = Pattern.compile(
+			"\\b(nan|inf|infinity)\\b|bracket|bracketing|max[-_ ]?price|min[-_ ]?price|\\b(bisect|broyden|newton|derivative|preconditioner)\\b|did not converge|solution not found");
+	private static final Pattern YEAR_PATTERN = Pattern.compile("\\b(19[7-9][0-9]|20[0-9]{2}|21[0-5][0-9])\\b");
 
 	private GLIMPSEVariables vars;
 	private GLIMPSEStyles styles;
@@ -615,6 +639,10 @@ public final class UtilsErrors {
 		int majorFails = 0;
 		int majorNonSmallFails = 0;
 		int moderateFails = 0;
+		int waterDowngradedFails = 0;
+		int severeLineCount = 0;
+		ArrayList<String> solverIssueSnippets = new ArrayList<>();
+		Set<String> seenSolverSnippets = new HashSet<>();
 		String scenarioLabel = (scenario == null || scenario.trim().isEmpty()) ? "exe/main_log.txt" : scenario;
 		ArrayList<String> report = new ArrayList<>();
 		ArrayList<String[]> tokenRows = new ArrayList<>();
@@ -627,15 +655,34 @@ public final class UtilsErrors {
 			String[] prefixes = { "ERROR", "SEVERE", "Period" };
 			ArrayList<String> logLines = files.getStringArrayFromFile(mainlogfile.getPath(), "#");
 			Integer lastSeenPeriod = null;
+			Integer lastSeenYear = null;
 			for (String rawLine : logLines) {
 				String errorLine = stripKnownLogLinePrefixes(rawLine);
 				if (errorLine.isEmpty() || !startsWithAnyPrefix(errorLine, prefixes))
 					continue;
+				if (startsWithIgnoreCase(errorLine, "SEVERE")) {
+					severeLineCount++;
+				}
+				String lowerLine = errorLine.toLowerCase();
+				if (!startsWithIgnoreCase(errorLine, "Period") && SOLVER_ISSUE_PATTERN.matcher(lowerLine).find()) {
+					String compact = errorLine.replaceAll("\\s+", " ").trim();
+					if (compact.length() > 140) {
+						compact = compact.substring(0, 137) + "...";
+					}
+					if (seenSolverSnippets.add(compact.toLowerCase())
+							&& solverIssueSnippets.size() < MAX_SOLVER_ISSUES_TO_SHOW) {
+						solverIssueSnippets.add(compact);
+					}
+				}
 				String normalized = errorLine.replace(":", ",");
 				String[] tokens = normalized.split(",");
 				Integer linePeriod = extractPeriodFromTokens(tokens);
 				if (linePeriod != null) {
 					lastSeenPeriod = linePeriod;
+					Integer lineYear = extractModelYearFromTokens(tokens);
+					if (lineYear != null) {
+						lastSeenYear = lineYear;
+					}
 				}
 				maxTokenCount = Math.max(maxTokenCount, tokens.length);
 				String classification = "";
@@ -644,15 +691,17 @@ public final class UtilsErrors {
 					if (tokens.length > 12) {
 						double red = Double.parseDouble(tokens[7].trim());
 						double dmd = Double.parseDouble(tokens[9].trim());
+						double supply = Double.parseDouble(tokens[10].trim());
 						String marketName = tokens[12].trim();
 						String marketType = extractMarketType(tokens);
-						// tokens[9] and tokens[10] are the supply/demand pair; small only if both are tiny
-						double other = Double.parseDouble(tokens[10].trim());
-						boolean isSmall = Math.abs(dmd) <= minDmd && Math.abs(other) <= minDmd;
+						String marketFamily = classifyMarketFamily(marketName, marketType);
+						boolean isWaterConsumption = isWaterConsumptionMarket(marketName);
+						// tokens[9] and tokens[10] are the demand/supply pair; small only if both are tiny
+						boolean isSmall = Math.abs(dmd) <= minDmd && Math.abs(supply) <= minDmd;
 						totalFails++;
 						if (isSmall)
 							smallMarketFails++;
-						if (red > minRed) {
+						if ((red > minRed) && !isWaterConsumption) {
 							if (red > minRed * 5.0) {
 								classification = "MAJOR";
 								majorFails++;
@@ -663,12 +712,17 @@ public final class UtilsErrors {
 								moderateFails++;
 							}
 						} else {
+							if (red > minRed && isWaterConsumption) {
+								waterDowngradedFails++;
+							}
 							classification = "MINOR";
 							minorFails++;
 						}
 						smallMarket = isSmall ? "true" : "false";
-						marketSignals.add(new MarketSignal(marketName, red, dmd, classification,
-								"true".equals(smallMarket), lastSeenPeriod, marketType));
+						String[] regionAndBase = splitRegionAndMarket(marketName);
+						marketSignals.add(new MarketSignal(marketName, regionAndBase[0], regionAndBase[1], red, dmd,
+								supply, classification, isSmall, lastSeenPeriod, lastSeenYear, marketType, marketFamily,
+								isWaterConsumption));
 					}
 				} catch (Exception e) {
 					// Ignore parse errors for robustness
@@ -686,9 +740,7 @@ public final class UtilsErrors {
 			if (totalFails > 0) {
 				maxTokenCount = Math.max(maxTokenCount, 1);
 				String verdict;
-				if (totalFails == 0) {
-					verdict = "Verdict: Pass (no errors)";
-				} else if (totalFails == minorFails) {
+				if (totalFails == minorFails) {
 					verdict = "Verdict: Pass? (all errors are minor)";
 				} else if (totalFails == minorFails + moderateFails) {
 					verdict = "Verdict: Pass? (all errors are minor or moderate)";
@@ -707,18 +759,18 @@ public final class UtilsErrors {
 				classifications.add("");
 				smallMarkets.add("");
 
-				ArrayList<String> narrativeLines = buildExperimentalNarrative(marketSignals, totalFails, majorFails,
-						moderateFails, minorFails, smallMarketFails, minRed, formatter);
-				if (!narrativeLines.isEmpty()) {
-					tokenRows.add(new String[] { "Experimental new feature:", "" });
+				ArrayList<String[]> narrativeRows = buildExperimentalNarrative(marketSignals, totalFails, majorFails,
+						moderateFails, minorFails, smallMarketFails, waterDowngradedFails, severeLineCount,
+						solverIssueSnippets, minRed, formatter);
+				if (!narrativeRows.isEmpty()) {
+					tokenRows.add(new String[] { "-----------", "" });
 					classifications.add("");
 					smallMarkets.add("");
-					for (String narrativeLine : narrativeLines) {
-						String displayLine = narrativeLine == null ? "" : narrativeLine.trim();
-						if (!displayLine.isEmpty() && !displayLine.startsWith("- ")) {
-							displayLine = "- " + displayLine;
-						}
-						tokenRows.add(new String[] { "", displayLine });
+					tokenRows.add(new String[] { "Experimental new feature:", "Diagnostic Summary" });
+					classifications.add("");
+					smallMarkets.add("");
+					for (String[] row : narrativeRows) {
+						tokenRows.add(new String[] { row[0] == null ? "" : row[0], row[1] == null ? "" : row[1] });
 						classifications.add("");
 						smallMarkets.add("");
 					}
@@ -747,149 +799,372 @@ public final class UtilsErrors {
 		return report;
 	}
 
-	private ArrayList<String> buildExperimentalNarrative(List<MarketSignal> marketSignals, int totalFails,
-			int majorFails, int moderateFails, int minorFails, int smallMarketFails, double minRed,
-			DecimalFormat formatter) {
-		ArrayList<String> lines = new ArrayList<>();
-		lines.add("Diagnostic narrative generated from unsolved-market patterns.");
+	private ArrayList<String[]> buildExperimentalNarrative(List<MarketSignal> marketSignals, int totalFails,
+			int majorFails, int moderateFails, int minorFails, int smallMarketFails, int waterDowngradedFails,
+			int severeLineCount, List<String> solverIssueSnippets, double minRed, DecimalFormat formatter) {
+		ArrayList<String[]> rows = new ArrayList<>();
+
+		// 1. At a Glance
+		String secGlance = "1. At a Glance";
+		boolean printedGlance = false;
 		if (marketSignals == null || marketSignals.isEmpty()) {
-			lines.add("No structured market rows were parsed; check main_log formatting and inspect raw ERROR lines.");
-			return lines;
-		}
-
-		MarketSignal worst = marketSignals.get(0);
-		for (MarketSignal signal : marketSignals) {
-			if (signal.red > worst.red) {
-				worst = signal;
+			printedGlance = addNarrativeRow(rows, secGlance, printedGlance,
+					"No structured market rows were parsed; inspect raw ERROR lines in main_log.txt.");
+			if (severeLineCount > 0) {
+				addNarrativeRow(rows, secGlance, printedGlance,
+						"SEVERE lines: " + severeLineCount + " (check for crashes, NaN/Inf, or missing inputs).");
 			}
+			for (String snippet : solverIssueSnippets) {
+				addNarrativeRow(rows, secGlance, true, "Solver msg: " + snippet);
+			}
+			return rows;
 		}
 
-		Map<String, Integer> perMarketCount = new HashMap<>();
-		for (MarketSignal signal : marketSignals) {
-			String key = signal.marketName == null || signal.marketName.trim().isEmpty() ? "<unknown market>" : signal.marketName;
-			Integer prev = perMarketCount.get(key);
-			perMarketCount.put(key, prev == null ? 1 : prev + 1);
-		}
+		ArrayList<MarketSignal> ranked = new ArrayList<>(marketSignals);
+		ranked.sort(UtilsErrors::compareSignalPriority);
+		MarketSignal primary = ranked.get(0);
 
-		String worstName = (worst.marketName == null || worst.marketName.trim().isEmpty()) ? "<unknown market>"
-				: worst.marketName;
 		Integer firstFailingPeriod = null;
+		Integer firstFailingYear = null;
 		for (MarketSignal signal : marketSignals) {
 			if (signal.period == null) {
 				continue;
 			}
 			if (firstFailingPeriod == null || signal.period.intValue() < firstFailingPeriod.intValue()) {
 				firstFailingPeriod = signal.period;
+				firstFailingYear = signal.modelYear;
 			}
 		}
-		if (firstFailingPeriod != null) {
-			lines.add("Likely first-failing period: " + firstFailingPeriod
-					+ " (start debugging there before later periods). ");
-		}
-		lines.add("Start with the worst market: " + worstName + " (RED=" + formatter.format(worst.red * 100.0)
-				+ "%, demand=" + formatter.format(worst.demand) + ").");
 
+		String severityText = majorFails + " major, " + moderateFails + " moderate, " + minorFails + " minor"
+				+ (smallMarketFails > 0 ? " (" + smallMarketFails + " small market)" : "");
+		printedGlance = addNarrativeRow(rows, secGlance, printedGlance, "Severity: " + severityText);
+
+		if (firstFailingPeriod != null) {
+			String yearSuffix = firstFailingYear != null ? " (year " + firstFailingYear + ")" : "";
+			printedGlance = addNarrativeRow(rows, secGlance, printedGlance,
+					"First failure: Period " + firstFailingPeriod + yearSuffix + " — start debugging here.");
+		}
+
+		double nearTolThreshold = minRed * 10.0;
+		boolean likelyNumerical = (majorFails == 0 || smallMarketFails == totalFails) && primary.red <= nearTolThreshold;
+		String assessment;
+		if (severeLineCount > 0) {
+			assessment = "Fatal/SEVERE errors present (" + severeLineCount + " line(s)) — fix crashes or missing inputs first.";
+		} else if (smallMarketFails == totalFails && totalFails > 0) {
+			assessment = "All failures are in very small markets — likely solver tolerance/precision limits.";
+		} else if (likelyNumerical) {
+			assessment = "Likely numerical/solver issue (primary RED within ~10x tolerance of "
+					+ formatter.format(nearTolThreshold * 100.0) + "%).";
+		} else if (majorFails > 0) {
+			assessment = "Likely structural/infeasibility issue (check XML inputs/policies before tuning solver).";
+		} else if (moderateFails > 0) {
+			assessment = "Moderate imbalance — check market setup before only adjusting solver settings.";
+		} else {
+			assessment = "Minor residuals only — likely near convergence.";
+		}
+		printedGlance = addNarrativeRow(rows, secGlance, printedGlance, "Assessment: " + assessment);
+
+		if (waterDowngradedFails > 0) {
+			printedGlance = addNarrativeRow(rows, secGlance, printedGlance,
+					"Water note: " + waterDowngradedFails + " water-consumption failure(s) counted as MINOR.");
+		}
+		if (solverIssueSnippets != null && !solverIssueSnippets.isEmpty()) {
+			for (String snippet : solverIssueSnippets) {
+				printedGlance = addNarrativeRow(rows, secGlance, printedGlance, "Solver msg: " + snippet);
+			}
+		}
+
+		// 2. Top Priority Markets
+		String secTop = "2. Top Priority Markets";
+		boolean printedTop = false;
+		int topCount = Math.min(MAX_TOP_MARKETS_TO_SHOW, ranked.size());
+		for (int i = 0; i < topCount; i++) {
+			MarketSignal s = ranked.get(i);
+			String name = safeMarketName(s.marketName);
+			String periodText = s.period != null
+					? "P" + s.period + (s.modelYear != null ? "/" + s.modelYear : "")
+					: "P?";
+			String direction = s.excessDemand > 0 ? "excess demand" : (s.excessDemand < 0 ? "excess supply" : "balanced");
+			String line = "#" + (i + 1) + " " + name
+					+ " [" + s.classification + (s.smallMarket ? "/small" : "") + " | " + periodText + "]"
+					+ "  RED=" + formatter.format(s.red * 100.0) + "%"
+					+ "  dmd=" + formatter.format(s.demand)
+					+ "  sup=" + formatter.format(s.supply)
+					+ "  |diff|=" + formatter.format(s.absImbalance)
+					+ " (" + direction + ")";
+			printedTop = addNarrativeRow(rows, secTop, printedTop, line);
+		}
+
+		// 3. Timeline & Cascade
 		Map<Integer, ArrayList<MarketSignal>> byPeriod = new TreeMap<>();
 		for (MarketSignal signal : marketSignals) {
-			if (signal.period == null) {
-				continue;
+			if (signal.period != null) {
+				byPeriod.computeIfAbsent(signal.period, k -> new ArrayList<>()).add(signal);
 			}
-			ArrayList<MarketSignal> periodRows = byPeriod.get(signal.period);
-			if (periodRows == null) {
-				periodRows = new ArrayList<>();
-				byPeriod.put(signal.period, periodRows);
-			}
-			periodRows.add(signal);
 		}
 		if (!byPeriod.isEmpty()) {
-			lines.add("Period grouping (parseable):");
+			String secTimeline = "3. Timeline & Cascade";
+			boolean printedTimeline = false;
+			Set<String> firstPeriodMarkets = new HashSet<>();
+			if (firstFailingPeriod != null && byPeriod.containsKey(firstFailingPeriod)) {
+				for (MarketSignal s : byPeriod.get(firstFailingPeriod)) {
+					firstPeriodMarkets.add(safeMarketName(s.marketName));
+				}
+			}
+			int laterOnlyCount = 0;
 			for (Map.Entry<Integer, ArrayList<MarketSignal>> entry : byPeriod.entrySet()) {
 				int period = entry.getKey();
-				ArrayList<MarketSignal> rows = entry.getValue();
-				MarketSignal periodWorst = rows.get(0);
-				for (MarketSignal row : rows) {
-					if (row.red > periodWorst.red) {
-						periodWorst = row;
+				ArrayList<MarketSignal> pRows = entry.getValue();
+				pRows.sort(UtilsErrors::compareSignalPriority);
+				MarketSignal pTop = pRows.get(0);
+				String tag = "";
+				if (firstFailingPeriod != null && period > firstFailingPeriod) {
+					int newInPeriod = 0;
+					for (MarketSignal s : pRows) {
+						if (!firstPeriodMarkets.contains(safeMarketName(s.marketName))) {
+							newInPeriod++;
+						}
 					}
+					laterOnlyCount += newInPeriod;
+					tag = newInPeriod > 0 ? "  [" + newInPeriod + " new downstream]" : "  [repeat]";
 				}
-				String periodWorstName = periodWorst.marketName == null || periodWorst.marketName.trim().isEmpty()
-						? "<unknown market>"
-						: periodWorst.marketName;
-				lines.add("  - Period " + period + ": " + rows.size() + " unsolved market(s); worst is "
-						+ periodWorstName + " (RED=" + formatter.format(periodWorst.red * 100.0) + "%).");
+				printedTimeline = addNarrativeRow(rows, secTimeline, printedTimeline,
+						"Period " + period + ": " + pRows.size() + " unsolved | top: "
+								+ safeMarketName(pTop.marketName)
+								+ " (RED=" + formatter.format(pTop.red * 100.0)
+								+ "%, |diff|=" + formatter.format(pTop.absImbalance) + ")" + tag);
 			}
+			if (byPeriod.size() > 1 && laterOnlyCount > 0) {
+				addNarrativeRow(rows, secTimeline, printedTimeline,
+						"Cascade: " + laterOnlyCount + " failure(s) appear only after period "
+								+ firstFailingPeriod + " — fix period " + firstFailingPeriod + " first.");
+			}
+		}
+
+		// 4. Patterns & Clues
+		String secPatterns = "4. Patterns & Clues";
+		boolean printedPatterns = false;
+
+		int excessDemandCount = 0;
+		int excessSupplyCount = 0;
+		int tradeSignedCount = 0;
+		for (MarketSignal s : marketSignals) {
+			if (smallMarketFails < totalFails && s.smallMarket) {
+				continue;
+			}
+			if ("TRADE".equals(s.marketFamily) && (s.demand < 0 || s.supply < 0)) {
+				tradeSignedCount++;
+				continue;
+			}
+			if (s.excessDemand > 0) {
+				excessDemandCount++;
+			} else if (s.excessDemand < 0) {
+				excessSupplyCount++;
+			}
+		}
+		if (excessDemandCount > 0 && excessSupplyCount == 0) {
+			printedPatterns = addNarrativeRow(rows, secPatterns, printedPatterns,
+					"Direction: excess demand (demand > supply) — check resource/water limits, missing supply techs, or price caps.");
+		} else if (excessSupplyCount > 0 && excessDemandCount == 0) {
+			printedPatterns = addNarrativeRow(rows, secPatterns, printedPatterns,
+					"Direction: excess supply (supply > demand) — check minimum/fixed constraints, subsidies, calibration, or zero-price floors.");
+		} else if (excessDemandCount > 0 && excessSupplyCount > 0) {
+			printedPatterns = addNarrativeRow(rows, secPatterns, printedPatterns,
+					"Direction: mixed (" + excessDemandCount + " excess demand, " + excessSupplyCount + " excess supply).");
+		}
+		if (tradeSignedCount > 0) {
+			printedPatterns = addNarrativeRow(rows, secPatterns, printedPatterns,
+					"Trade note: " + tradeSignedCount
+							+ " net-export/trade failure(s) have negative dmd/sup (signed flows) — excluded from direction counts.");
+		}
+
+		Map<String, Integer> perMarketCount = new HashMap<>();
+		for (MarketSignal signal : marketSignals) {
+			String key = safeMarketName(signal.marketName);
+			perMarketCount.put(key, perMarketCount.getOrDefault(key, 0) + 1);
+		}
+		ArrayList<Map.Entry<String, Integer>> persistentEntries = new ArrayList<>();
+		for (Map.Entry<String, Integer> e : perMarketCount.entrySet()) {
+			if (e.getValue() != null && e.getValue() > 1) {
+				persistentEntries.add(e);
+			}
+		}
+		if (!persistentEntries.isEmpty()) {
+			persistentEntries.sort((a, b) -> {
+				int cmp = Integer.compare(b.getValue(), a.getValue());
+				return cmp != 0 ? cmp : a.getKey().compareTo(b.getKey());
+			});
+			int limit = Math.min(MAX_PERSISTENT_MARKETS_TO_SHOW, persistentEntries.size());
+			ArrayList<String> labels = new ArrayList<>();
+			for (int i = 0; i < limit; i++) {
+				Map.Entry<String, Integer> e = persistentEntries.get(i);
+				labels.add(e.getKey() + " (" + e.getValue() + "x)");
+			}
+			printedPatterns = addNarrativeRow(rows, secPatterns, printedPatterns,
+					"Persistent: " + String.join(", ", labels));
+		}
+
+		Map<String, Set<String>> regionsByBaseMarket = new HashMap<>();
+		Map<String, Set<String>> marketsByRegion = new HashMap<>();
+		for (MarketSignal s : marketSignals) {
+			if (s.region != null && !s.region.isEmpty() && s.baseMarket != null && !s.baseMarket.isEmpty()) {
+				regionsByBaseMarket.computeIfAbsent(s.baseMarket, k -> new HashSet<>()).add(s.region);
+				marketsByRegion.computeIfAbsent(s.region, k -> new HashSet<>()).add(s.baseMarket);
+			}
+		}
+		for (Map.Entry<String, Set<String>> e : regionsByBaseMarket.entrySet()) {
+			if (e.getValue().size() >= 3) {
+				printedPatterns = addNarrativeRow(rows, secPatterns, printedPatterns,
+						"Cluster: \"" + e.getKey() + "\" fails across " + e.getValue().size()
+								+ " regions (likely global XML/policy/tech issue).");
+				break;
+			}
+		}
+		for (Map.Entry<String, Set<String>> e : marketsByRegion.entrySet()) {
+			if (e.getValue().size() >= 3) {
+				printedPatterns = addNarrativeRow(rows, secPatterns, printedPatterns,
+						"Cluster: region \"" + e.getKey() + "\" has " + e.getValue().size()
+								+ " failing markets (likely regional calibration/resource/stub-tech issue).");
+				break;
+			}
+		}
+
+		if (smallMarketFails > 0) {
+			TreeSet<String> smallMarketNames = new TreeSet<>();
+			for (MarketSignal signal : marketSignals) {
+				if (signal.smallMarket) {
+					smallMarketNames.add(safeMarketName(signal.marketName));
+				}
+			}
+			String cutoffText = formatter.format(SMALL_MARKET_DEMAND_CUTOFF);
+			printedPatterns = addNarrativeRow(rows, secPatterns, printedPatterns,
+					"Small markets (<= " + cutoffText + "): " + smallMarketFails + " of " + totalFails
+							+ " [" + String.join(", ", smallMarketNames) + "] — near-zero demand inflates RED; check |diff|.");
 		}
 
 		String typeSummary = buildDetectedMarketTypeSummary(marketSignals);
 		if (!typeSummary.isEmpty()) {
-			lines.add("Detected market types: " + typeSummary + ".");
+			printedPatterns = addNarrativeRow(rows, secPatterns, printedPatterns,
+					"Families: " + typeSummary);
 		}
 
-		if (majorFails > 0) {
-			lines.add("Major failures exist (" + majorFails + "). This usually points to structural issues (missing supply/"
-					+ "demand links, infeasible policy settings, or bad inputs), not just solver tolerance.");
-		} else if (moderateFails > 0) {
-			lines.add("No major failures, but moderate failures exist (" + moderateFails
-					+ "). Check market setup before only adjusting solver settings.");
-		} else {
-			lines.add("All failures are minor. This often indicates near-solution behavior; consider relaxing tolerance or increasing iterations.");
-		}
-
-		TreeSet<String> smallMarketNames = new TreeSet<>();
-		for (MarketSignal signal : marketSignals) {
-			if (signal.smallMarket) {
-				smallMarketNames.add(signal.marketName == null || signal.marketName.trim().isEmpty()
-						? "<unknown market>"
-						: signal.marketName);
-			}
-		}
-		String cutoffText = formatter.format(SMALL_MARKET_DEMAND_CUTOFF);
-		if (smallMarketFails == totalFails && totalFails > 0) {
-			lines.add("All failures are in very small markets (demand <= " + cutoffText + "): "
-					+ String.join(", ", smallMarketNames)
-					+ ". These markets may be running into solver tolerance or precision limits.");
-		} else if (smallMarketFails > 0) {
-			lines.add(smallMarketFails + " of " + totalFails + " failures are in very small markets (supply and demand <= "
-					+ cutoffText + "): " + String.join(", ", smallMarketNames)
-					+ ". Prioritize the non-small-market failures first.");
-		}
-		if (smallMarketFails > 0) {
-			lines.add("Tip: when demand is near zero, RED can be huge even for a tiny absolute imbalance. "
-					+ "Check the absolute excess demand and whether the market matters for your results.");
-			if (majorFails > 0 && smallMarketFails == totalFails) {
-				lines.add("Because all failures are in tiny markets, a structural cause is less likely; "
-						+ "try solver tolerance/iteration changes or a minimum market-size floor first.");
-			}
-		}
-
-		ArrayList<String> persistentMarkets = new ArrayList<>();
-		for (Map.Entry<String, Integer> e : perMarketCount.entrySet()) {
-			if (e.getValue() != null && e.getValue() > 1) {
-				persistentMarkets.add(e.getKey() + " (" + e.getValue() + " occurrences)");
-			}
-		}
-		if (!persistentMarkets.isEmpty()) {
-			Collections.sort(persistentMarkets);
-			String first = persistentMarkets.get(0);
-			lines.add("Persistent unsolved market pattern detected: " + first
-					+ ". Repeated failures usually indicate a structural cause rather than solver noise.");
-		}
-
+		// 5. Market-Specific Hints
 		ArrayList<String> typeHints = buildMarketTypeHints(marketSignals);
 		if (!typeHints.isEmpty()) {
-			lines.add("Market-type-specific hints:");
-			lines.addAll(typeHints);
+			String secHints = "5. Market-Specific Hints";
+			boolean printedHints = false;
+			for (String hint : typeHints) {
+				printedHints = addNarrativeRow(rows, secHints, printedHints, hint);
+			}
 		}
 
-		double nearTolThreshold = minRed * 10.0;
-		if (worst.red <= nearTolThreshold) {
-			lines.add("Worst RED is within ~10x tolerance (" + formatter.format(nearTolThreshold * 100.0)
-					+ "%). Try solver iteration/tolerance adjustments before deeper input changes.");
+		// 6. Next Steps
+		String secNext = "6. Next Steps";
+		boolean printedNext = false;
+		String target = safeMarketName(primary.marketName)
+				+ (primary.period != null ? " (period " + primary.period + ")" : "");
+		printedNext = addNarrativeRow(rows, secNext, printedNext,
+				"1. Inspect supply-demand output for " + target + ".");
+		if (likelyNumerical || (smallMarketFails == totalFails && totalFails > 0)) {
+			printedNext = addNarrativeRow(rows, secNext, printedNext,
+					"2. Try tuning solver_config.xml (solution-tolerance, max-iterations, or bisect/broyden).");
+			addNarrativeRow(rows, secNext, printedNext,
+					"3. Confirm whether tiny-market residuals materially affect scenario results.");
+		} else {
+			printedNext = addNarrativeRow(rows, secNext, printedNext,
+					"2. Compare scenario component XMLs against a known-good reference run.");
+			addNarrativeRow(rows, secNext, printedNext,
+					"3. Adjust solver_config.xml only after ruling out input or policy infeasibility.");
 		}
 
-		lines.add("Recommended next steps: inspect supply-demand curve output for " + worstName
-				+ ", then compare its XML inputs against a known-good scenario.");
-		return lines;
+		return rows;
+	}
+
+	private static boolean addNarrativeRow(List<String[]> rows, String sectionLabel, boolean headerPrinted,
+			String detail) {
+		if (!headerPrinted) {
+			if (!rows.isEmpty()) {
+				rows.add(new String[] { "--", "" });
+			}
+			rows.add(new String[] { sectionLabel, "" });
+		}
+		rows.add(new String[] { "", detail });
+		return true;
+	}
+
+	private static int compareSignalPriority(MarketSignal a, MarketSignal b) {
+		// 1. Non-small before small
+		if (a.smallMarket != b.smallMarket) {
+			return a.smallMarket ? 1 : -1;
+		}
+		// 2. Earliest failing period first (nulls last)
+		if (a.period != null && b.period != null) {
+			int cmp = Integer.compare(a.period, b.period);
+			if (cmp != 0) {
+				return cmp;
+			}
+		} else if (a.period != null) {
+			return -1;
+		} else if (b.period != null) {
+			return 1;
+		}
+		// 3. Severity: MAJOR > MODERATE > MINOR
+		int sevCmp = Integer.compare(severityRank(b.classification), severityRank(a.classification));
+		if (sevCmp != 0) {
+			return sevCmp;
+		}
+		// 4. Larger absolute imbalance first
+		int absCmp = Double.compare(b.absImbalance, a.absImbalance);
+		if (absCmp != 0) {
+			return absCmp;
+		}
+		// 5. Larger RED first
+		return Double.compare(b.red, a.red);
+	}
+
+	private static int severityRank(String classification) {
+		if ("MAJOR".equals(classification)) {
+			return 3;
+		}
+		if ("MODERATE".equals(classification)) {
+			return 2;
+		}
+		if ("MINOR".equals(classification)) {
+			return 1;
+		}
+		return 0;
+	}
+
+	private static String safeMarketName(String name) {
+		return (name == null || name.trim().isEmpty()) ? "<unknown market>" : name.trim();
+	}
+
+	private static boolean isWaterConsumptionMarket(String marketName) {
+		return marketName != null && marketName.toLowerCase().contains("water consumption");
+	}
+
+	private static String[] splitRegionAndMarket(String marketName) {
+		if (marketName == null) {
+			return new String[] { "", "" };
+		}
+		String trimmed = marketName.trim();
+		String[] delimiters = { "::", "|", "/" };
+		for (String delim : delimiters) {
+			int idx = trimmed.indexOf(delim);
+			if (idx > 0 && idx < trimmed.length() - delim.length()) {
+				return new String[] { trimmed.substring(0, idx).trim(), trimmed.substring(idx + delim.length()).trim() };
+			}
+		}
+		String lower = trimmed.toLowerCase();
+		String[] knownSuffixes = { "energy net export", "energy net import", "net export", "net import" };
+		for (String suffix : knownSuffixes) {
+			if (lower.endsWith(suffix) && trimmed.length() > suffix.length()) {
+				int cut = trimmed.length() - suffix.length();
+				return new String[] { trimmed.substring(0, cut).trim(), trimmed.substring(cut).trim() };
+			}
+		}
+		return new String[] { "", trimmed };
 	}
 
 	private String buildDetectedMarketTypeSummary(List<MarketSignal> marketSignals) {
@@ -901,6 +1176,10 @@ public final class UtilsErrors {
 			String type = signal.marketType == null ? "" : signal.marketType.trim();
 			if (!type.isEmpty() && !"NORMAL".equals(type)) {
 				found.add(type);
+			}
+			String family = signal.marketFamily == null ? "" : signal.marketFamily.trim();
+			if (!family.isEmpty() && !"OTHER".equals(family)) {
+				found.add(family);
 			}
 		}
 		if (found.isEmpty()) {
@@ -921,9 +1200,14 @@ public final class UtilsErrors {
 		boolean hasTrial = false;
 		boolean hasDemandLike = false;
 		boolean hasResSubsidy = false;
+		boolean hasWater = false;
+		boolean hasLandBio = false;
+		boolean hasElectricity = false;
+		boolean hasTrade = false;
 		for (MarketSignal signal : marketSignals) {
 			String type = signal.marketType == null ? "" : signal.marketType.trim();
-			if ("TAX".equals(type)) {
+			String family = signal.marketFamily == null ? "" : signal.marketFamily.trim();
+			if ("TAX".equals(type) || "GHG_POLICY".equals(family)) {
 				hasTax = true;
 			}
 			if ("CALIBRATION".equals(type)) {
@@ -938,21 +1222,45 @@ public final class UtilsErrors {
 			if ("RES_SUBSIDY".equals(type)) {
 				hasResSubsidy = true;
 			}
+			if ("WATER".equals(family)) {
+				hasWater = true;
+			}
+			if ("LAND_BIOMASS".equals(family)) {
+				hasLandBio = true;
+			}
+			if ("ELECTRICITY".equals(family)) {
+				hasElectricity = true;
+			}
+			if ("TRADE".equals(family)) {
+				hasTrade = true;
+			}
 		}
 		if (hasTax) {
-			hints.add("  - Tax/emissions markets are failing: check policy trajectory feasibility and abatement availability.");
+			hints.add("[TAX/GHG] Check cap trajectory feasibility, linked-ghg-policy scope, and abatement availability.");
 		}
 		if (hasCalibration) {
-			hints.add("  - Calibration markets are failing: verify base-year calibration inputs and consistency across sectors.");
+			hints.add("[CALIBRATION] Verify base-year calibration inputs and consistency across sectors.");
 		}
 		if (hasTrial) {
-			hints.add("  - Trial markets are failing: inspect simultaneity loops (e.g., land/biomass/water linkages).");
+			hints.add("[TRIAL] Inspect simultaneity loops (land/biomass/water) and solver_config.xml bisect/broyden settings.");
 		}
 		if (hasDemandLike) {
-			hints.add("  - Demand/price-linked markets are failing: ensure counterpart linked markets clear in the same period.");
+			hints.add("[DEMAND/PRICE] Ensure counterpart linked markets clear in the same period.");
 		}
 		if (hasResSubsidy) {
-			hints.add("  - RES/subsidy-style policy markets are failing: check target stringency versus achievable qualifying supply.");
+			hints.add("[RES/SUBSIDY] Check target stringency versus achievable qualifying supply.");
+		}
+		if (hasWater) {
+			hints.add("[WATER] Check basin-level water limits, water_price feedback, and small-basin numerical precision.");
+		}
+		if (hasLandBio) {
+			hints.add("[LAND/BIO] Check land-allocation share-weights, yields, and food/bioenergy feedback loops.");
+		}
+		if (hasElectricity) {
+			hints.add("[ELECTRICITY] Check intermittent backup requirements, load-segment definitions, and stub-technology coverage.");
+		}
+		if (hasTrade) {
+			hints.add("[TRADE] Net-export/trade markets use signed (often negative) flows; check cross-region trade links, export limits, and upstream regional market clearing.");
 		}
 		return hints;
 	}
@@ -978,6 +1286,26 @@ public final class UtilsErrors {
 					} catch (NumberFormatException ignored) {
 						return null;
 					}
+				}
+			}
+		}
+		return null;
+	}
+
+	private Integer extractModelYearFromTokens(String[] tokens) {
+		if (tokens == null) {
+			return null;
+		}
+		for (String token : tokens) {
+			if (token == null) {
+				continue;
+			}
+			java.util.regex.Matcher m = YEAR_PATTERN.matcher(token);
+			if (m.find()) {
+				try {
+					return Integer.valueOf(m.group(1));
+				} catch (NumberFormatException ignored) {
+					return null;
 				}
 			}
 		}
@@ -1022,22 +1350,19 @@ public final class UtilsErrors {
 		if (lower.isEmpty()) {
 			return "";
 		}
-		if (lower.contains("tax") || lower.contains("emissioncap") || lower.contains("ghgpolicy")
-				|| lower.contains("co2") && lower.contains("policy")) {
+		if (TAX_POLICY_PATTERN.matcher(lower).find()) {
 			return "TAX";
 		}
-		if (lower.contains("inverse-calibration") || lower.contains("inverse calibration")
-				|| lower.contains("calibration")) {
+		if (CALIBRATION_PATTERN.matcher(lower).find()) {
 			return "CALIBRATION";
 		}
-		if (lower.contains("trial") || lower.contains("use-trial-market")) {
+		if (TRIAL_PATTERN.matcher(lower).find()) {
 			return "TRIAL";
 		}
-		if (lower.contains("portfolio-standard") || lower.contains("portfolio standard")
-				|| lower.contains("res") || lower.contains("subsidy") || lower.contains("input-subsidy")) {
+		if (RES_SUBSIDY_PATTERN.matcher(lower).find()) {
 			return "RES_SUBSIDY";
 		}
-		if (lower.contains("demand") || lower.contains("price")) {
+		if (DEMAND_PRICE_PATTERN.matcher(lower).find()) {
 			return "DEMAND_PRICE";
 		}
 		if (lower.equals("normal") || lower.contains("normal market")) {
@@ -1046,24 +1371,62 @@ public final class UtilsErrors {
 		return "";
 	}
 
+	private String classifyMarketFamily(String marketName, String marketType) {
+		String lower = marketName == null ? "" : marketName.toLowerCase();
+		if (TRADE_MARKET_PATTERN.matcher(lower).find()) {
+			return "TRADE";
+		}
+		if (WATER_MARKET_PATTERN.matcher(lower).find()) {
+			return "WATER";
+		}
+		if (LAND_BIO_PATTERN.matcher(lower).find()) {
+			return "LAND_BIOMASS";
+		}
+		if (ELECTRICITY_PATTERN.matcher(lower).find()) {
+			return "ELECTRICITY";
+		}
+		if ("TAX".equals(marketType) || lower.contains("co2") || lower.contains("ghg")
+				|| lower.contains("nonco2") || lower.contains("emission")) {
+			return "GHG_POLICY";
+		}
+		return "OTHER";
+	}
+
 	private static final class MarketSignal {
 		private final String marketName;
+		private final String region;
+		private final String baseMarket;
 		private final double red;
 		private final double demand;
+		private final double supply;
+		private final double absImbalance;
+		private final double excessDemand;
 		private final String classification;
 		private final boolean smallMarket;
 		private final Integer period;
+		private final Integer modelYear;
 		private final String marketType;
+		private final String marketFamily;
+		private final boolean waterConsumption;
 
-		private MarketSignal(String marketName, double red, double demand, String classification,
-				boolean smallMarket, Integer period, String marketType) {
+		private MarketSignal(String marketName, String region, String baseMarket, double red, double demand,
+				double supply, String classification, boolean smallMarket, Integer period, Integer modelYear,
+				String marketType, String marketFamily, boolean waterConsumption) {
 			this.marketName = marketName;
+			this.region = region;
+			this.baseMarket = baseMarket;
 			this.red = red;
 			this.demand = demand;
+			this.supply = supply;
+			this.excessDemand = demand - supply;
+			this.absImbalance = Math.abs(this.excessDemand);
 			this.classification = classification;
 			this.smallMarket = smallMarket;
 			this.period = period;
+			this.modelYear = modelYear;
 			this.marketType = marketType;
+			this.marketFamily = marketFamily;
+			this.waterConsumption = waterConsumption;
 		}
 	}
 
@@ -1144,7 +1507,7 @@ public final class UtilsErrors {
 					double other = Double.parseDouble(tokens[10].trim());
 					if (Math.abs(dmd) <= minDmd && Math.abs(other) <= minDmd)
 						smallMarkets++;
-					if ((red > minRed) && (!mkt.contains("water consumption"))) {
+					if ((red > minRed) && !isWaterConsumptionMarket(mkt)) {
 						if (red > minRed * 5.0) {
 							major++;
 						} else {

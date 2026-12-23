@@ -127,7 +127,14 @@ public final class ScenarioLibraryReportHelper {
             boolean allLines = normalizedFilter.isEmpty() || ERROR_REPORT_FILTER_ALL.equalsIgnoreCase(normalizedFilter);
             StringBuilder builder = new StringBuilder();
             for (ErrorReportLine line : lines) {
-                if (line == null || !line.matchesFilter(normalizedFilter)) {
+                if (line == null) {
+                    continue;
+                }
+                if (allLines && line.getText().isEmpty()) {
+                    builder.append(System.lineSeparator());
+                    continue;
+                }
+                if (!line.matchesFilter(normalizedFilter)) {
                     continue;
                 }
                 String text = formatVisibleErrorText(line, allLines);
@@ -436,6 +443,10 @@ public final class ScenarioLibraryReportHelper {
                 true);
         boolean addedErrorDetail = false;
         for (ErrorReportLine reportLine : scenarioReport.getLines()) {
+            if (reportLine != null && reportLine.getText().isEmpty()) {
+                reportLines.add(reportLine);
+                continue;
+            }
             String visibleText = formatVisibleErrorText(reportLine, true);
             if (visibleText.isEmpty()) {
                 continue;
@@ -454,6 +465,7 @@ public final class ScenarioLibraryReportHelper {
             return false;
         }
         boolean addedErrorDetail = false;
+        boolean inExperimentalSection = false;
         String summaryLine = "";
         String verdictLine = "";
         for (String csvRow : csvRows) {
@@ -467,8 +479,14 @@ public final class ScenarioLibraryReportHelper {
                 verdictLine = extractVerdictLine(fields);
                 continue;
             }
+            if (firstField.startsWith("Experimental new feature:")) {
+                inExperimentalSection = true;
+            }
             String text = formatScenarioErrorDetailLine(fields);
             if (text.isEmpty()) {
+                if (inExperimentalSection) {
+                    reportLines.add(line(null, ""));
+                }
                 continue;
             }
             reportLines.add(line(extractClassification(fields), text));
