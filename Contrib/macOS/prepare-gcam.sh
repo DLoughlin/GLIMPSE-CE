@@ -3,11 +3,14 @@
 set -euo pipefail
 
 fail() { echo "$*" >&2; exit 1; }
-[[ $# == 2 ]] || fail "Usage: $0 GLIMPSE_RELEASE_DIR NATIVE_GCAM_9.1_DIR"
+[[ $# == 1 ]] || fail "Usage: $0 GLIMPSE_RELEASE_DIR"
 root=$(cd "$1" && pwd -P)
-native=$(cd "$2" && pwd -P)
+here=$(cd "$(dirname "$0")" && pwd -P)
+native="$here/gcam-9.1-arm64"
 model="$root/GCAM-Model/gcam-core-master-9.1"
 arch=$(uname -m)
+[[ "$arch" == arm64 ]] || fail "These GCAM and Java binaries require Apple Silicon"
+(cd "$native" && shasum -a 256 -c SHA256SUMS)
 
 [[ -d "$model/exe" && -d "$model/libs" ]] || fail "Missing bundled GCAM 9.1"
 [[ -f "$model/exe/gcam.exe" ]] || fail "Expected a fresh 2.3.1 Mac package"
@@ -42,31 +45,24 @@ for lib in "${libs[@]}"; do
     check_native "$native/libs/tbb/lib/$lib"
 done
 
-# Resolve Java on the destination Mac, never package the build host's JVM link.
+# Stage Java before modifying the release. Keep every path relocatable.
 tmp=$(mktemp -d)
-trap 'rm -f "$tmp/jvm" "$tmp/launcher" "$tmp/options"; rmdir "$tmp"' EXIT
-cat > "$tmp/jvm" <<'JVM'
-
-# Use the JDK chosen above for GCAM's embedded JVM as well as ScenarioBuilder.
-JVM="$JAVA_HOME/lib/server/libjvm.dylib"
-if [[ ! -f "$JVM" ]]; then
-    echo "Cannot find $JVM. Set JAVA_HOME to a full JDK 21+." >&2
-    exit 1
-fi
-GCAM_JAVA="$SCRIPT_DIR/GCAM-Model/gcam-core-master-9.1/libs/java/lib"
-mkdir -p "$GCAM_JAVA"
-if [[ ! -e "$GCAM_JAVA/libjvm.dylib" || -L "$GCAM_JAVA/libjvm.dylib" ]]; then
-    ln -sfn "$JVM" "$GCAM_JAVA/libjvm.dylib"
-fi
-JVM
-sed '/^cd "$SCRIPT_DIR"$/r '"$tmp/jvm" "$launcher" > "$tmp/launcher"
-grep -Fq 'GCAM_JAVA=' "$tmp/launcher" || fail "Could not configure the JVM"
+trap 'rm -rf "$tmp"' EXIT
+bash "$here/stage-java.sh" "$tmp/java"
+sed '/^SCRIPT_DIR=/a\
+export JAVA_HOME="$SCRIPT_DIR/GCAM-Model/gcam-core-master-9.1/libs/java/runtime/Contents/Home"
+' "$launcher" > "$tmp/launcher"
+grep -Fq 'libs/java/runtime/Contents/Home' "$tmp/launcher" || fail "Missing SCRIPT_DIR"
 bash -n "$tmp/launcher"
 sed -E -e 's/^gCamExecutable = gcam\.exe$/gCamExecutable = gcam/' \
     -e 's#^(textEditor|xmlEditor) = C:/Windows/notepad\.exe$#\1 = /System/Applications/TextEdit.app/Contents/MacOS/TextEdit#' \
     "$source_options" > "$tmp/options"
 
-mkdir -p "$model/libs/tbb/lib"
+mkdir -p "$model/libs/tbb/lib" "$model/libs/java"
+mv "$tmp/java/runtime" "$model/libs/java/runtime"
+ln -s runtime/Contents/Home/lib/server "$model/libs/java/lib"
+mkdir -p "$model/native-notices"
+install -m 644 "$native"/NOTICE "$native"/*LICENSE* "$model/native-notices/"
 for lib in "${libs[@]}"; do
     install -m 755 "$native/libs/tbb/lib/$lib" "$model/libs/tbb/lib/$lib"
 done

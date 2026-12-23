@@ -1,9 +1,8 @@
 #!/bin/bash
 set -euo pipefail
-[[ $# -ge 2 ]] || { echo "Usage: $0 NATIVE_GCAM_9.1_DIR MAC_ZIP [...]" >&2; exit 1; }
-prepare="$(dirname "$0")/prepare-gcam.sh"
-native=$1
-shift
+[[ $# -ge 1 ]] || { echo "Usage: $0 MAC_ZIP [...]" >&2; exit 1; }
+here=$(cd "$(dirname "$0")" && pwd -P)
+native="$here/gcam-9.1-arm64"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -13,14 +12,14 @@ for zip in "$@"; do
     model="$stage/GCAM-Model/gcam-core-master-9.1"
     mkdir -p "$model/exe" "$model/libs"
     unzip -qj "$zip" '*/GCAM-Model/gcam-core-master-9.1/exe/gcam.exe' -d "$model/exe"
-    mkdir -p "$stage/windows/exe"
-    cp "$model/exe/gcam.exe" "$stage/windows/exe/gcam"
-    ln -s "$(cd "$native" && pwd)/libs" "$stage/windows/libs"
-    # A Windows binary must fail before any native files are installed.
-    if bash "$prepare" "$stage" "$stage/windows" 2>"$tmp/error"; then exit 1; fi
-    grep -q 'Mach-O' "$tmp/error"
-    [[ ! -e "$model/exe/gcam" && ! -e "$model/libs/tbb" ]]
-    bash "$prepare" "$stage" "$native"
+    # Refuse a bad archive before writing to the model.
+    echo corrupted > "$tmp/bad.tar.gz"
+    if TEMURIN_ARCHIVE="$tmp/bad.tar.gz" bash "$here/prepare-gcam.sh" "$stage" 2>"$tmp/error"; then
+        exit 1
+    fi
+    grep -q 'SHA-256 mismatch' "$tmp/error"
+    [[ ! -e "$model/exe/gcam" && ! -e "$model/libs/tbb" && ! -e "$model/libs/java" ]]
+    bash "$here/prepare-gcam.sh" "$stage"
     launcher=("$stage"/run_GLIMPSE_*-macOS.sh)
     options=("$stage"/options_GCAM*.txt)
     cmp "$native/exe/gcam" "$model/exe/gcam"
@@ -31,7 +30,9 @@ for zip in "$@"; do
     for lib in libtbb.12.dylib libtbbmalloc.2.dylib libtbbmalloc_proxy.2.dylib; do
         cmp "$native/libs/tbb/lib/$lib" "$model/libs/tbb/lib/$lib"
     done
-    [[ ! -e "$model/libs/java" ]]
-    if bash "$prepare" "$stage" "$native" 2>/dev/null; then exit 1; fi
+    [[ -f "$model/libs/java/lib/libjvm.dylib" ]]
+    [[ -f "$model/libs/java/runtime/Contents/Home/legal/java.base/LICENSE" ]]
+    "$model/libs/java/runtime/Contents/Home/bin/java" -version
+    if bash "$here/prepare-gcam.sh" "$stage" 2>/dev/null; then exit 1; fi
     echo "PASS $zip"
 done
