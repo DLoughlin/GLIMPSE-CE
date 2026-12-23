@@ -206,6 +206,8 @@ public class Client extends Application {
     private static final String STARTUP_PREWARM_BEFORE_SHOW_FLAG = "glimpse.startupPrewarmBeforeShow";
     private static final String STARTUP_SHOW_WATCHDOG_FLAG = "glimpse.debugShowWatchdog";
     private static final String STARTUP_DEFER_MAIN_UI_UNTIL_READY_FLAG = "glimpse.startupDeferMainUiUntilReady";
+    private static final int EARLY_SPLASH_DELAY_MS = 700;
+    private static final long FAST_STARTUP_THRESHOLD_MS = 1500L;
     private static final String NO_CONSOLE_REDIRECT_FLAG = "glimpse.NoConsole";
     private static final String NO_CONSOLE_REDIRECT_FLAG_ALT = "glimpse.noConsole";
     private static final String STARTUP_WATCHDOG_VERBOSE_STACK_FLAG = "glimpse.debugWatchdogVerboseStack";
@@ -365,6 +367,9 @@ public class Client extends Application {
     private static volatile javax.swing.JWindow earlySplashWindow;
     private static volatile javax.swing.JLabel earlySplashLabel;
     private static volatile javax.swing.JProgressBar earlySplashProgressBar;
+    private static volatile javax.swing.Timer earlySplashTimer;
+    private static volatile String earlySplashPendingMessage = EARLY_SPLASH_INITIAL_MESSAGE;
+    private static final AtomicBoolean earlySplashScheduled = new AtomicBoolean(false);
     private static final AtomicBoolean earlySplashVisible = new AtomicBoolean(false);
     private static volatile boolean initEntered = false;
     private static volatile boolean startEntered = false;
@@ -578,10 +583,23 @@ public class Client extends Application {
         // Load options into the vars singleton
         vars.loadOptions(optionsFilename);
         loadPersistentWindowPreferences();
-        deferMainUiUntilReady = Boolean.parseBoolean(System.getProperty(STARTUP_DEFER_MAIN_UI_UNTIL_READY_FLAG, "true"));
-        if (deferMainUiUntilReady && isWindowsPlatform() && hasMixedWindowsMonitorScaling()) {
-            deferMainUiUntilReady = false;
-            logStartupCheckpoint("init(): mixed-DPI startup mode enabled (skip shell scene swap)", t0);
+        String explicitDeferProperty = System.getProperty(STARTUP_DEFER_MAIN_UI_UNTIL_READY_FLAG);
+        if (explicitDeferProperty != null && !explicitDeferProperty.trim().isEmpty()) {
+            deferMainUiUntilReady = Boolean.parseBoolean(explicitDeferProperty.trim());
+        } else {
+            long elapsedFromStartMs = Math.max(0L, (System.nanoTime() - STARTUP_T0_NANOS) / 1_000_000L);
+            if (isWindowsPlatform() && hasMixedWindowsMonitorScaling()) {
+                deferMainUiUntilReady = false;
+                logStartupCheckpoint("init(): mixed-DPI startup mode enabled (skip shell scene swap)", t0);
+            } else if (elapsedFromStartMs < FAST_STARTUP_THRESHOLD_MS) {
+                deferMainUiUntilReady = false;
+                logStartupCheckpoint("init(): fast startup detected (" + elapsedFromStartMs + " ms < "
+                        + FAST_STARTUP_THRESHOLD_MS + " ms); skipping shell scene swap", t0);
+            } else {
+                deferMainUiUntilReady = true;
+                logStartupCheckpoint("init(): slow startup detected (" + elapsedFromStartMs + " ms >= "
+                        + FAST_STARTUP_THRESHOLD_MS + " ms); using shell scene path", t0);
+            }
         }
         bootstrapTimingEnabled = vars.getDebugStartupTiming();
         logStartupCheckpoint("init(): options loaded", t0);
@@ -668,7 +686,7 @@ public class Client extends Application {
         }
 
         if (!deferMainUiUntilReady) {
-            logStartupCheckpoint("start(): mixed-DPI startup mode active (direct main-UI path)", t0);
+            logStartupCheckpoint("start(): direct main-UI startup path active", t0);
             advanceStartupStep(STARTUP_STEP_WINDOW_LAYOUT, STARTUP_WINDOW_READY_MESSAGE);
             setStartupStatus(STARTUP_BUILDING_UI_MESSAGE, -1, true);
             warmUpFxControlsForStartup();
@@ -680,7 +698,7 @@ public class Client extends Application {
             closeEarlyStartupSplash();
             logStartupCheckpoint("start(): after closeEarlyStartupSplash", t0);
             startDeferredSetupAnalysisLogging();
-            logStartupCheckpoint("Startup shell skipped for mixed-DPI startup mode", t0);
+            logStartupCheckpoint("Startup shell skipped for direct main-UI startup path", t0);
             if (!prewarmBeforeShow) {
                 startStartupResourcePrewarm();
                 logStartupCheckpoint("start(): startup resource prewarm queued (post-show)", t0);
@@ -805,7 +823,8 @@ public class Client extends Application {
         logStartupCheckpoint("Main window composition start", STARTUP_T0_NANOS);
         setMainWindow(combineAllElementsIntoOnePane(), createMenuBar(), !deferMainUiUntilReady);
         if (!deferMainUiUntilReady) {
-            forceStartupRelayoutAfterSceneSwap();
+            startupMainPanesRevealed = true;
+            hideStartupOverlayIfReady();
         } else {
             logStartupCheckpoint("Main window reveal deferred until startup UI is composed", STARTUP_T0_NANOS);
             tryRevealPreparedMainWindow(false);
@@ -942,12 +961,14 @@ public class Client extends Application {
         VBox createScenarioBox = getScenarioBuilder().getvBoxCreateScenario();
         VBox runBox = getScenarioBuilder().getvBoxRun();
 
-        // Keep panes visually hidden until all controls are assembled; leave them managed so
-        // width/height bindings still compute against the real stage size before reveal.
-        deferMainPaneDisplayUntilReady(componentLibraryBox);
-        deferMainPaneDisplayUntilReady(arrowBox);
-        deferMainPaneDisplayUntilReady(createScenarioBox);
-        deferMainPaneDisplayUntilReady(runBox);
+        // Keep panes visually hidden until all controls are assembled on the shell-swap path;
+        // leave them managed so width/height bindings still compute against the real stage size before reveal.
+        if (deferMainUiUntilReady) {
+            deferMainPaneDisplayUntilReady(componentLibraryBox);
+            deferMainPaneDisplayUntilReady(arrowBox);
+            deferMainPaneDisplayUntilReady(createScenarioBox);
+            deferMainPaneDisplayUntilReady(runBox);
+        }
 
         // Set max sizes to allow proper resizing behavior
         componentLibraryBox.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
@@ -1233,7 +1254,9 @@ public class Client extends Application {
         VBox.setVgrow(centerStack, Priority.ALWAYS);
         final VBox root = new VBox(menuBar, centerStack, sb);
         root.setFillWidth(true);
-        final Scene scene = new Scene(root, MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT);
+        double sceneWidth = showImmediately ? resolveInitialWindowWidth() : MIN_WINDOW_WIDTH;
+        double sceneHeight = showImmediately ? resolveInitialWindowHeight() : MIN_WINDOW_HEIGHT;
+        final Scene scene = new Scene(root, sceneWidth, sceneHeight);
 
         applyModernCss(scene);
 
@@ -1259,15 +1282,17 @@ public class Client extends Application {
 
         applyStartupStatus(sb.getText(), calculateStartupProgress(), startupBusyState);
         if (showImmediately) {
-            Platform.runLater(() -> {
-                try {
-                    revealMainPanesIfReady();
-                    root.applyCss();
-                    root.layout();
-                    markMainPanesRevealedThenHideOverlayNextPulse();
-                } catch (Exception ignored) {
+            try {
+                revealMainPanesIfReady();
+                root.applyCss();
+                root.layout();
+                startupMainPanesRevealed = true;
+                if (startupOverlayBox != null) {
+                    startupOverlayVisible.set(false);
+                    startupOverlayBox.setVisible(false);
                 }
-            });
+            } catch (Exception ignored) {
+            }
         }
         mainWindowDisplayed = true;
 
@@ -1354,28 +1379,33 @@ public class Client extends Application {
         }
         monitorScaleRelayoutListenersInstalled = true;
 
-        javafx.beans.value.ChangeListener<Number> relayoutListener = (obs, oldValue, newValue) ->
-                requestMonitorScaleRelayout(stage, root);
+        javafx.beans.value.ChangeListener<Number> layoutOnlyListener = (obs, oldValue, newValue) ->
+                requestMonitorScaleRelayout(stage, root, false);
+        javafx.beans.value.ChangeListener<Number> scaleChangeListener = (obs, oldValue, newValue) -> {
+            if (oldValue == null || newValue == null || Math.abs(newValue.doubleValue() - oldValue.doubleValue()) > 0.01) {
+                requestMonitorScaleRelayout(stage, root, true);
+            }
+        };
         javafx.beans.value.ChangeListener<Boolean> showingListener = (obs, oldValue, newValue) -> {
             if (Boolean.TRUE.equals(newValue)) {
-                requestMonitorScaleRelayout(stage, root);
+                requestMonitorScaleRelayout(stage, root, false);
             }
         };
 
-        stage.xProperty().addListener(relayoutListener);
-        stage.yProperty().addListener(relayoutListener);
-        stage.widthProperty().addListener(relayoutListener);
-        stage.heightProperty().addListener(relayoutListener);
-        stage.outputScaleXProperty().addListener(relayoutListener);
-        stage.outputScaleYProperty().addListener(relayoutListener);
+        stage.xProperty().addListener(layoutOnlyListener);
+        stage.yProperty().addListener(layoutOnlyListener);
+        stage.widthProperty().addListener(layoutOnlyListener);
+        stage.heightProperty().addListener(layoutOnlyListener);
+        stage.outputScaleXProperty().addListener(scaleChangeListener);
+        stage.outputScaleYProperty().addListener(scaleChangeListener);
         stage.showingProperty().addListener(showingListener);
 
         if (stage.isShowing()) {
-            requestMonitorScaleRelayout(stage, root);
+            requestMonitorScaleRelayout(stage, root, false);
         }
     }
 
-    private void requestMonitorScaleRelayout(Stage stage, Parent root) {
+    private void requestMonitorScaleRelayout(Stage stage, Parent root, boolean nudgeStageSize) {
         if (stage == null || root == null || !monitorScaleRelayoutPending.compareAndSet(false, true)) {
             return;
         }
@@ -1385,7 +1415,7 @@ public class Client extends Application {
                 root.requestLayout();
                 root.layout();
 
-                if (stage.isShowing()) {
+                if (nudgeStageSize && stage.isShowing()) {
                     final double currentWidth = stage.getWidth();
                     final double currentHeight = stage.getHeight();
                     if (Double.isFinite(currentWidth) && currentWidth > 0.0
@@ -3444,53 +3474,71 @@ public class Client extends Application {
     }
 
     private static void showEarlyStartupSplash(String message) {
-        if (!earlySplashVisible.compareAndSet(false, true)) {
-            updateEarlyStartupSplashMessage(message);
+        earlySplashPendingMessage = (message == null || message.trim().isEmpty())
+                ? EARLY_SPLASH_INITIAL_MESSAGE
+                : message.trim();
+        if (!earlySplashScheduled.compareAndSet(false, true)) {
+            updateEarlyStartupSplashMessage(earlySplashPendingMessage);
             return;
         }
         SwingUtilities.invokeLater(() -> {
-            try {
-                javax.swing.JWindow window = new javax.swing.JWindow();
-                window.setAlwaysOnTop(true);
-
-                javax.swing.JPanel content = new javax.swing.JPanel(new java.awt.BorderLayout(10, 10));
-                content.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 16, 12, 16));
-
-                javax.swing.JLabel heading = new javax.swing.JLabel("GLIMPSE startup:");
-                heading.setFont(heading.getFont().deriveFont(java.awt.Font.BOLD, 14f));
-
-                javax.swing.JLabel messageLabel = new javax.swing.JLabel(
-                        (message == null || message.trim().isEmpty()) ? EARLY_SPLASH_INITIAL_MESSAGE : message.trim());
-                javax.swing.JProgressBar bar = new javax.swing.JProgressBar();
-                bar.setIndeterminate(true);
-                bar.setStringPainted(false);
-
-                javax.swing.JPanel textPanel = new javax.swing.JPanel(new java.awt.GridLayout(2, 1, 0, 4));
-                textPanel.add(heading);
-                textPanel.add(messageLabel);
-                content.add(textPanel, java.awt.BorderLayout.CENTER);
-                content.add(bar, java.awt.BorderLayout.SOUTH);
-
-                window.setContentPane(content);
-                window.setSize(430, 110);
-                window.setLocationRelativeTo(null);
-                earlySplashWindow = window;
-                earlySplashLabel = messageLabel;
-                earlySplashProgressBar = bar;
-                window.setVisible(true);
-            } catch (Throwable t) {
-                earlySplashVisible.set(false);
+            if (!earlySplashScheduled.get()) {
+                return;
             }
+            javax.swing.Timer timer = new javax.swing.Timer(EARLY_SPLASH_DELAY_MS, e -> displayEarlyStartupSplashNow());
+            timer.setRepeats(false);
+            earlySplashTimer = timer;
+            timer.start();
         });
     }
 
-    private static void updateEarlyStartupSplashMessage(String message) {
-        if (!earlySplashVisible.get()) {
+    private static void displayEarlyStartupSplashNow() {
+        if (!earlySplashScheduled.get() || !earlySplashVisible.compareAndSet(false, true)) {
             return;
         }
+        try {
+            javax.swing.JWindow window = new javax.swing.JWindow();
+            window.setAlwaysOnTop(true);
+
+            javax.swing.JPanel content = new javax.swing.JPanel(new java.awt.BorderLayout(10, 10));
+            content.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 16, 12, 16));
+
+            javax.swing.JLabel heading = new javax.swing.JLabel("GLIMPSE startup:");
+            heading.setFont(heading.getFont().deriveFont(java.awt.Font.BOLD, 14f));
+
+            String initialMessage = earlySplashPendingMessage;
+            javax.swing.JLabel messageLabel = new javax.swing.JLabel(
+                    (initialMessage == null || initialMessage.trim().isEmpty()) ? EARLY_SPLASH_INITIAL_MESSAGE : initialMessage.trim());
+            javax.swing.JProgressBar bar = new javax.swing.JProgressBar();
+            bar.setIndeterminate(true);
+            bar.setStringPainted(false);
+
+            javax.swing.JPanel textPanel = new javax.swing.JPanel(new java.awt.GridLayout(2, 1, 0, 4));
+            textPanel.add(heading);
+            textPanel.add(messageLabel);
+            content.add(textPanel, java.awt.BorderLayout.CENTER);
+            content.add(bar, java.awt.BorderLayout.SOUTH);
+
+            window.setContentPane(content);
+            window.setSize(430, 110);
+            window.setLocationRelativeTo(null);
+            earlySplashWindow = window;
+            earlySplashLabel = messageLabel;
+            earlySplashProgressBar = bar;
+            window.setVisible(true);
+        } catch (Throwable t) {
+            earlySplashVisible.set(false);
+        }
+    }
+
+    private static void updateEarlyStartupSplashMessage(String message) {
         final String safeMessage = (message == null || message.trim().isEmpty())
                 ? EARLY_SPLASH_INITIAL_MESSAGE
                 : message.trim();
+        earlySplashPendingMessage = safeMessage;
+        if (!earlySplashVisible.get()) {
+            return;
+        }
         SwingUtilities.invokeLater(() -> {
             try {
                 if (earlySplashLabel != null) {
@@ -3501,27 +3549,16 @@ public class Client extends Application {
         });
     }
 
-    private static String buildEarlySplashStepText() {
-        int completed = Math.max(0, Math.min(STARTUP_TOTAL_STEPS, startupStepsCompleted));
-        if (completed <= 0) {
-            return "Preparing startup...";
-        }
-        return "Step " + completed + " of " + STARTUP_TOTAL_STEPS;
-    }
-
-    private static String buildEarlySplashProgressText() {
-        int completed = Math.max(0, Math.min(STARTUP_TOTAL_STEPS, startupStepsCompleted));
-        int percent = (int) Math.round((completed * 100.0) / STARTUP_TOTAL_STEPS);
-        return percent + "%";
-    }
-
     private static void closeEarlyStartupSplash() {
-        if (!earlySplashVisible.compareAndSet(true, false)) {
-            return;
-        }
+        earlySplashScheduled.set(false);
+        boolean wasVisible = earlySplashVisible.compareAndSet(true, false);
         SwingUtilities.invokeLater(() -> {
             try {
-                if (earlySplashWindow != null) {
+                if (earlySplashTimer != null) {
+                    earlySplashTimer.stop();
+                    earlySplashTimer = null;
+                }
+                if (wasVisible && earlySplashWindow != null) {
                     earlySplashWindow.setVisible(false);
                     earlySplashWindow.dispose();
                 }
