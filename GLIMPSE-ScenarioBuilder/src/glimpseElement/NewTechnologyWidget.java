@@ -51,6 +51,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -73,6 +74,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TitledPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
@@ -125,6 +127,11 @@ public class NewTechnologyWidget {
 
     private static final String TYPE_CONVERSION = "Conversion";
     private static final String TYPE_END_USE = "End-Use";
+    private static final String METRIC_EFFICIENCY = "Efficiency:";
+    private static final String METRIC_COEFFICIENT = "Coefficient:";
+    public static final String FAMILY_GENERAL = "General / Industrial";
+    public static final String FAMILY_ELECTRICITY = "Electricity Generation";
+    public static final String FAMILY_TRANSPORTATION = "Transportation";
     private static final String PLACEMENT_GLOBAL_DB = "Global Tech Database (all regions)";
     private static final String PLACEMENT_REGION = "Selected Regions (full definition)";
 
@@ -136,6 +143,29 @@ public class NewTechnologyWidget {
     private Stage stage;
     private boolean dirty;
     private boolean suppressDirtyTracking;
+    private final Map<Integer, TitledPane> sectionPanes = new LinkedHashMap<>();
+    private TechnologySpec loadedSpec;
+    private File editingFile;
+    private Runnable onSaved;
+
+    private ComboBox<String> sectorClassCombo;
+    private ComboBox<String> technologyClassCombo;
+    private ComboBox<String> technologyFamilyCombo;
+    private ComboBox<String> transportServiceCombo;
+    private CheckBox intermittentCheckBox;
+    private CheckBox valueFactorCheckBox;
+    private CheckBox overrideTechnologyClassCheckBox;
+    private VBox electricitySettingsPane;
+    private VBox intermittentSettingsPane;
+    private VBox transportationSettingsPane;
+    private VBox valueFactorSettingsPane;
+    private VBox financingSettingsPane;
+    private Label resolvedClassLabel;
+    private Label loadFactorHint;
+    private CheckBox capitalCostCheckBox;
+    private CheckBox resourceInputCheckBox;
+    private CheckBox regionalInputMarketCheckBox;
+    private final Map<String, TextField> performanceFields = new LinkedHashMap<>();
 
     // Runtime options loaded from tech_bnd_list via GLIMPSEVariables.getTechInfo()
     private final Set<String> techBoundSectors = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -163,11 +193,12 @@ public class NewTechnologyWidget {
     private Label regionCountLabel;
 
     // Inputs
-    private Label inputValueLabel;
+    private ComboBox<String> inputMetricCombo;
     private TableColumn<InputRow, String> inputValueCol;
     private TableView<InputRow> inputsTable;
     private final ObservableList<InputRow> inputRows = FXCollections.observableArrayList();
     private ComboBox<String> inputNameCombo;
+    private TextField inputYearField;
     private TextField inputValueField;
 
     // Costs (Year, Cost) - editable & clipboard pasteable
@@ -206,6 +237,13 @@ public class NewTechnologyWidget {
     private TextArea validationArea;
     private Label statusLabel;
 
+    public void showEdit(File file, TechnologySpec spec, Runnable onSaved) {
+        this.editingFile = file;
+        this.loadedSpec = spec;
+        this.onSaved = onSaved;
+        createAndShow();
+    }
+
     public void createAndShow() {
         stage = new Stage();
         stage.setTitle(BASE_WINDOW_TITLE);
@@ -224,8 +262,13 @@ public class NewTechnologyWidget {
         suppressDirtyTracking = true;
         loadTechBoundOptions();
         BorderPane root = buildRoot();
+        if (loadedSpec != null) {
+            restoreSettings(loadedSpec);
+        }
         applyTypeAndPlacementUiState();
-        updatePrimaryOutputUnitsState();
+        if (loadedSpec == null) {
+            updatePrimaryOutputUnitsState();
+        }
         refreshPreview();
         dirty = false;
         suppressDirtyTracking = false;
@@ -252,6 +295,75 @@ public class NewTechnologyWidget {
         stage.show();
     }
 
+    private void restoreSettings(TechnologySpec s) {
+        updatingTechBoundCombos = true;
+        try {
+            placementCombo.setValue(s.globalDb ? PLACEMENT_GLOBAL_DB : PLACEMENT_REGION);
+            techTypeCombo.setValue(s.endUse ? TYPE_END_USE : TYPE_CONVERSION);
+            inputMetricCombo.setValue("efficiency".equals(getInputMetric(s)) ? METRIC_EFFICIENCY : METRIC_COEFFICIENT);
+            setComboText(sectorCombo, s.sectorName);
+            Set<String> matching = subsectorsBySector.get(safeTrim(s.sectorName).toLowerCase(Locale.ROOT));
+            subsectorCombo.getItems().setAll(matching == null ? techBoundSubsectors : matching);
+            setComboText(subsectorCombo, s.subsectorName);
+            subsectorExistsCheckBox.setSelected(s.subsectorExists);
+            techNameField.setText(s.techName);
+            setComboText(primaryOutputCombo, s.primaryOutput);
+            updatePrimaryOutputUnitsState();
+            outputUnitsField.setText(s.outputUnits);
+            nonEnergyInputNameField.setText(s.nonEnergyInputName);
+            firstAvailableYearField.setText(String.valueOf(s.firstAvailYear));
+            vintagedCheckBox.setSelected(s.vintaged);
+            lifetimeField.setText(s.lifetime);
+            halfLifeField.setText(s.halfLife);
+            steepnessField.setText(s.steepness);
+            startYearField.setText(String.valueOf(s.startYear));
+            startValueField.setText(s.startShareWeight);
+            endYearField.setText(String.valueOf(s.endYear));
+            endValueField.setText(s.endShareWeight);
+            interpolationCombo.setValue(s.interpolationFunction);
+            includeCo2CheckBox.setSelected(s.includeCo2);
+            inputRows.setAll(s.inputRows);
+            costRows.setAll(s.costRows);
+            emissionRows.setAll(s.emissionRows);
+            secondaryOutputRows.setAll(s.secondaryOutputRows);
+            sectorClassCombo.setValue(s.sectorClass);
+            technologyClassCombo.setValue(s.technologyClass);
+            StructureSettings structure = getStructureSettings(s);
+            technologyFamilyCombo.setValue(structure.family());
+            intermittentCheckBox.setSelected(structure.intermittentRequested());
+            valueFactorCheckBox.setSelected(structure.valueFactorRequested());
+            overrideTechnologyClassCheckBox.setSelected(s.overrideTechnologyClass);
+            transportServiceCombo.setValue(s.transportService);
+            capitalCostCheckBox.setSelected(s.capitalCost);
+            resourceInputCheckBox.setSelected(s.resourceInput);
+            regionalInputMarketCheckBox.setSelected(s.regionalInputMarket);
+            performanceFields.forEach((key, field) -> field.setText(s.performance.getOrDefault(key, "")));
+            updateStructureUiState();
+            TreeItem<String> root = regionTreePane.getTree().getRoot();
+            if (root instanceof CheckBoxTreeItem<?> checkRoot) {
+                checkRoot.setSelected(false);
+            }
+            restoreRegionSelection(root, new HashSet<>(s.selectedRegions));
+        } finally {
+            updatingTechBoundCombos = false;
+        }
+    }
+
+    private static void setComboText(ComboBox<String> combo, String value) {
+        combo.setValue(value);
+        combo.getEditor().setText(value);
+    }
+
+    private void restoreRegionSelection(TreeItem<String> node, Set<String> selected) {
+        if (node == null) return;
+        if (selected.contains(node.getValue()) && node instanceof CheckBoxTreeItem<?> checkNode) {
+            checkNode.setSelected(true);
+        }
+        for (TreeItem<String> child : node.getChildren()) {
+            restoreRegionSelection(child, selected);
+        }
+    }
+
     private BorderPane buildRoot() {
         BorderPane root = new BorderPane();
         root.setTop(buildTopSection());
@@ -272,13 +384,23 @@ public class NewTechnologyWidget {
         Label titleLabel = new Label("Specify New Technology (GCAM 9.1 XML)");
         titleLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold;");
 
+        Button toggleSectionsButton = new Button("+/-");
+        toggleSectionsButton.setTooltip(new Tooltip("Expand all sections; collapse all when all are expanded."));
+        toggleSectionsButton.setAccessibleText("Expand or collapse all sections");
+        toggleSectionsButton.setOnAction(e -> {
+            boolean expand = sectionPanes.values().stream().anyMatch(pane -> !pane.isExpanded());
+            sectionPanes.values().forEach(pane -> pane.setExpanded(expand));
+        });
+        HBox titleRow = new HBox(10, titleLabel, toggleSectionsButton);
+        titleRow.setAlignment(Pos.CENTER_LEFT);
+
         Label descLabel = new Label(
                 "Define a conversion or end-use technology and save a GCAM 9.1 add-on XML file. "
-                        + "Costs, Emissions, and Secondary Outputs tables support Excel/CSV paste (Ctrl+V) and inline editing.");
+                        + "Inputs, Costs, Emissions, and Secondary Outputs tables support Excel/CSV paste (Ctrl+V) and inline editing.");
         descLabel.setStyle("-fx-font-size: 11; -fx-text-fill: #666;");
         descLabel.setWrapText(true);
 
-        vbox.getChildren().addAll(titleLabel, descLabel, new Separator());
+        vbox.getChildren().addAll(titleRow, descLabel, new Separator());
         return vbox;
     }
 
@@ -294,7 +416,8 @@ public class NewTechnologyWidget {
                 buildAvailabilityAndVintageSection(),
                 buildShareWeightSection(),
                 buildEmissionsSection(),
-                buildSecondaryOutputsSection()
+                buildSecondaryOutputsSection(),
+                buildGcamStructureSection()
         );
 
         ScrollPane scrollPane = new ScrollPane(form);
@@ -359,10 +482,20 @@ public class NewTechnologyWidget {
         techTypeCombo.setValue(TYPE_CONVERSION);
         techTypeCombo.setMaxWidth(Double.MAX_VALUE);
         techTypeCombo.setTooltip(new Tooltip(
-                "Conversion uses <coefficient> (input per unit output). "
-                        + "End-Use uses <efficiency> (output per unit input)."));
+                "Classify the technology as Conversion or End-Use. "
+                        + "Choose Coefficient (input per unit output) or Efficiency (output per unit input) independently in Energy Inputs."));
         techTypeCombo.setOnAction(e -> {
             applyTypeAndPlacementUiState();
+            markDirtyAndRefresh();
+        });
+
+        technologyFamilyCombo = new ComboBox<>(FXCollections.observableArrayList(
+                FAMILY_GENERAL, FAMILY_ELECTRICITY, FAMILY_TRANSPORTATION));
+        technologyFamilyCombo.setValue(FAMILY_GENERAL);
+        technologyFamilyCombo.setMaxWidth(Double.MAX_VALUE);
+        technologyFamilyCombo.setTooltip(new Tooltip("Controls applicable performance settings and the default technology XML class. Changing family retains entered values; inactive values are not emitted."));
+        technologyFamilyCombo.setOnAction(e -> {
+            updateStructureUiState();
             markDirtyAndRefresh();
         });
 
@@ -401,6 +534,7 @@ public class NewTechnologyWidget {
         addGridRow(grid, row++, new Label("Subsector *:"), subsectorCombo);
         addGridRow(grid, row++, new Label(""), subsectorExistsCheckBox);
         addGridRow(grid, row++, new Label("Technology Name *:"), techNameField);
+        addGridRow(grid, row++, new Label("Technology Family *:"), technologyFamilyCombo);
         addGridRow(grid, row++, new Label("Technology Type *:"), techTypeCombo);
         addGridRow(grid, row++, new Label("Primary Output:"), outputRow);
 
@@ -649,8 +783,17 @@ public class NewTechnologyWidget {
         inputsTable = new TableView<>(inputRows);
         inputsTable.setPrefHeight(115);
         inputsTable.setEditable(true);
+        inputsTable.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         inputsTable.setPlaceholder(new Label("Add at least one input below (press Enter or click Add Input)."));
         inputsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+        TableColumn<InputRow, String> yearCol = new TableColumn<>("Year");
+        yearCol.setCellValueFactory(cell -> cell.getValue().yearProperty());
+        yearCol.setCellFactory(TextFieldTableCell.forTableColumn());
+        yearCol.setOnEditCommit(e -> {
+            e.getRowValue().setYear(safeTrim(e.getNewValue()));
+            markDirtyAndRefresh();
+        });
 
         TableColumn<InputRow, String> inputNameCol = new TableColumn<>("Energy Input Name");
         inputNameCol.setCellValueFactory(cell -> cell.getValue().nameProperty());
@@ -668,9 +811,19 @@ public class NewTechnologyWidget {
             markDirtyAndRefresh();
         });
 
+        inputsTable.getColumns().add(yearCol);
         inputsTable.getColumns().add(inputNameCol);
         inputsTable.getColumns().add(inputValueCol);
         inputRows.addListener((ListChangeListener<InputRow>) c -> markDirtyAndRefresh());
+        inputsTable.setOnKeyPressed(e -> {
+            if (PASTE_KEY.match(e)) {
+                pasteInputRowsFromClipboard();
+                e.consume();
+            } else if (e.getCode() == KeyCode.DELETE || e.getCode() == KeyCode.BACK_SPACE) {
+                removeSelectedRows(inputsTable, inputRows);
+                e.consume();
+            }
+        });
 
         inputNameCombo = createEditableComboBox("Select or type input (e.g., regional natural gas)", techBoundInputs);
         inputNameCombo.setTooltip(new Tooltip("Loaded from tech_bnd_list at runtime; type a custom input name if needed."));
@@ -682,12 +835,22 @@ public class NewTechnologyWidget {
         HBox inputRow1 = new HBox(6, inputLabel, inputNameCombo);
         inputRow1.setAlignment(Pos.CENTER_LEFT);
 
-        inputValueLabel = new Label("Coefficient:");
-        inputValueLabel.setMinWidth(Region.USE_PREF_SIZE);
+        Label yearLabel = new Label("Year:");
+        inputYearField = new TextField("2025");
+        inputYearField.setPrefWidth(75);
+        inputYearField.setOnAction(e -> addInput());
+        inputMetricCombo = new ComboBox<>(FXCollections.observableArrayList(METRIC_EFFICIENCY, METRIC_COEFFICIENT));
+        inputMetricCombo.setValue(TYPE_END_USE.equals(techTypeCombo.getValue()) ? METRIC_EFFICIENCY : METRIC_COEFFICIENT);
+        inputMetricCombo.setTooltip(new Tooltip("Applies to all energy input rows. Efficiency is output per unit input; coefficient is input per unit output. Changing this choice does not convert the entered values."));
+        inputMetricCombo.setAccessibleText("Energy input metric");
         inputValueField = new TextField();
         inputValueField.setPromptText("e.g., 1.8");
         inputValueField.setPrefWidth(85);
         inputValueField.setOnAction(e -> addInput());
+        inputMetricCombo.setOnAction(e -> {
+            updateInputMetricUiState();
+            markDirtyAndRefresh();
+        });
 
         Button addBtn = new Button("Add");
         addBtn.setTooltip(new Tooltip("Add energy input row"));
@@ -697,12 +860,21 @@ public class NewTechnologyWidget {
         removeBtn.setTooltip(new Tooltip("Remove selected energy input row"));
         removeBtn.setOnAction(e -> removeSelectedInput());
 
-        FlowPane inputRow2 = new FlowPane(6, 6, inputValueLabel, inputValueField, addBtn, removeBtn);
+        Button pasteBtn = new Button("Paste");
+        pasteBtn.setTooltip(new Tooltip("Paste Year, Input Name, Coefficient/Efficiency rows (Ctrl+V)."));
+        pasteBtn.setOnAction(e -> pasteInputRowsFromClipboard());
+        Button clearBtn = new Button("Clear");
+        clearBtn.setOnAction(e -> inputRows.clear());
+        FlowPane inputRow2 = new FlowPane(6, 6, yearLabel, inputYearField,
+                inputMetricCombo, inputValueField, addBtn, pasteBtn, removeBtn, clearBtn);
         inputRow2.setAlignment(Pos.CENTER_LEFT);
 
         Label inputsHeader = new Label("Energy Inputs * (double-click cell to edit):");
         inputsHeader.setWrapText(true);
-        box.getChildren().addAll(inputsHeader, inputRow1, inputRow2, inputsTable);
+        Label hint = new Label("Enter Year, Input Name, Coefficient/Efficiency. Each input's last specified value is used in subsequent model periods until another value is specified; no interpolation. The earliest value also supplies calibration periods.");
+        hint.setWrapText(true);
+        hint.setStyle("-fx-font-size: 10.5; -fx-text-fill: #666;");
+        box.getChildren().addAll(inputsHeader, inputRow1, inputRow2, inputsTable, hint);
         return wrapSection("3. Energy Inputs", box);
     }
 
@@ -730,7 +902,7 @@ public class NewTechnologyWidget {
             markDirtyAndRefresh();
         });
 
-        TableColumn<CostRow, String> costCol = new TableColumn<>("Non-Energy Cost");
+        TableColumn<CostRow, String> costCol = new TableColumn<>("Cost (non-energy or capital)");
         costCol.setCellValueFactory(cell -> cell.getValue().costProperty());
         costCol.setCellFactory(TextFieldTableCell.forTableColumn());
         costCol.setOnEditCommit(e -> {
@@ -787,7 +959,7 @@ public class NewTechnologyWidget {
         FlowPane toolbar = new FlowPane(6, 6, addBtn, pasteBtn, removeBtn, clearBtn);
         toolbar.setAlignment(Pos.CENTER_LEFT);
 
-        Label hint = new Label("Paste 2–4 columns (Year, Cost, optional OM-fixed, optional OM-var). GCAM typically uses 1975$/GJ (or $/unit output).");
+        Label hint = new Label("Paste Year, Cost[, OM-fixed[, OM-var]]. The last specified cost row is used in subsequent model periods until another row is specified; no interpolation. Default: non-energy cost in 1975$/GJ (or $/unit output). Section 9 can instead interpret Cost as capital-overnight ($/kW); O&M retains GCAM's corresponding units.");
         hint.setWrapText(true);
         hint.setStyle("-fx-font-size: 10.5; -fx-text-fill: #666;");
 
@@ -887,7 +1059,7 @@ public class NewTechnologyWidget {
     private VBox buildEmissionsSection() {
         VBox box = new VBox(8);
 
-        includeCo2CheckBox = new CheckBox("Include <CO2 name=\"CO2\"/> tag in share-weight periods");
+        includeCo2CheckBox = new CheckBox("Include <CO2 name=\"CO2\"/> tag in every period");
         includeCo2CheckBox.setSelected(false);
         includeCo2CheckBox.setOnAction(e -> markDirtyAndRefresh());
 
@@ -1045,6 +1217,48 @@ public class NewTechnologyWidget {
         Label previewTitle = new Label("Live GCAM 9.1 XML Preview");
         previewTitle.setStyle("-fx-font-weight: bold;");
 
+        Button findButton = new Button("Find");
+        findButton.setTooltip(new Tooltip("Find text in the XML preview (Ctrl+F)."));
+        HBox previewHeader = new HBox(8, previewTitle, findButton);
+        previewHeader.setAlignment(Pos.CENTER_LEFT);
+
+        TextField searchField = new TextField();
+        searchField.setPromptText("Find text in preview");
+        CheckBox matchCase = new CheckBox("Match case");
+        Button findNextButton = new Button("Find Next");
+        Button closeSearchButton = new Button("Close");
+        Label searchStatus = new Label();
+        FlowPane searchBar = new FlowPane(6, 6,
+                searchField, findNextButton, matchCase, closeSearchButton, searchStatus);
+        searchBar.setVisible(false);
+        searchBar.setManaged(false);
+        Runnable showSearch = () -> {
+            searchBar.setManaged(true);
+            searchBar.setVisible(true);
+            searchField.requestFocus();
+            searchField.selectAll();
+        };
+        findButton.setOnAction(e -> showSearch.run());
+        closeSearchButton.setOnAction(e -> {
+            searchBar.setVisible(false);
+            searchBar.setManaged(false);
+            xmlPreviewArea.requestFocus();
+        });
+        findNextButton.setOnAction(e -> findInPreview(
+                searchField.getText(), matchCase.isSelected(), searchStatus));
+        searchField.setOnAction(e -> findNextButton.fire());
+        searchField.textProperty().addListener((obs, oldValue, newValue) -> searchStatus.setText(""));
+        matchCase.setOnAction(e -> searchStatus.setText(""));
+        box.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            if (new KeyCodeCombination(KeyCode.F, KeyCombination.SHORTCUT_DOWN).match(e)) {
+                showSearch.run();
+                e.consume();
+            } else if (e.getCode() == KeyCode.ESCAPE && searchBar.isVisible()) {
+                closeSearchButton.fire();
+                e.consume();
+            }
+        });
+
         validationArea = new TextArea();
         validationArea.setEditable(false);
         validationArea.setWrapText(true);
@@ -1059,8 +1273,154 @@ public class NewTechnologyWidget {
         xmlPreviewArea.setStyle("-fx-font-family: 'Consolas', 'Courier New', monospace; -fx-font-size: 11;");
         VBox.setVgrow(xmlPreviewArea, Priority.ALWAYS);
 
-        box.getChildren().addAll(previewTitle, validationArea, xmlPreviewArea);
+        xmlPreviewArea.textProperty().addListener((obs, oldValue, newValue) -> searchStatus.setText(""));
+        box.getChildren().addAll(previewHeader, searchBar, validationArea, xmlPreviewArea);
         return box;
+    }
+
+    private void findInPreview(String query, boolean matchCase, Label searchStatus) {
+        if (query == null || query.isEmpty()) {
+            searchStatus.setText("Enter text to find.");
+            return;
+        }
+        String text = xmlPreviewArea.getText();
+        int start = xmlPreviewArea.getSelection().getEnd();
+        int match = -1;
+        boolean wrapped = false;
+        for (int pass = 0; pass < 2 && match < 0; pass++) {
+            int from = pass == 0 ? start : 0;
+            int to = pass == 0 ? text.length() - query.length()
+                    : Math.min(start - 1, text.length() - query.length());
+            for (int i = from; i <= to; i++) {
+                if (text.regionMatches(!matchCase, i, query, 0, query.length())) {
+                    match = i;
+                    wrapped = pass == 1;
+                    break;
+                }
+            }
+        }
+        if (match < 0) {
+            searchStatus.setText("No matches found.");
+        } else {
+            xmlPreviewArea.requestFocus();
+            xmlPreviewArea.selectRange(match, match + query.length());
+            searchStatus.setText(wrapped ? "Match found (wrapped to start)." : "Match found.");
+        }
+    }
+
+    private VBox buildGcamStructureSection() {
+        sectorClassCombo = new ComboBox<>(FXCollections.observableArrayList("supplysector", "pass-through-sector"));
+        sectorClassCombo.setValue("supplysector");
+        technologyClassCombo = new ComboBox<>(FXCollections.observableArrayList(
+                "technology", "tranTechnology", "intermittent-technology"));
+        technologyClassCombo.setValue("technology");
+        sectorClassCombo.setOnAction(e -> markDirtyAndRefresh());
+        technologyClassCombo.setOnAction(e -> structureSettingChanged());
+        overrideTechnologyClassCheckBox = new CheckBox("Override family-based technology XML class");
+        overrideTechnologyClassCheckBox.setWrapText(true);
+        overrideTechnologyClassCheckBox.setTooltip(new Tooltip("Explicit override determines which specialized fields apply, even if different from the selected family. Sector class is always selected manually."));
+        overrideTechnologyClassCheckBox.setOnAction(e -> structureSettingChanged());
+        intermittentCheckBox = new CheckBox("Intermittent generation");
+        intermittentCheckBox.setOnAction(e -> structureSettingChanged());
+        valueFactorCheckBox = new CheckBox("Include value-factor calculator");
+        valueFactorCheckBox.setOnAction(e -> structureSettingChanged());
+        transportServiceCombo = new ComboBox<>(FXCollections.observableArrayList("Freight", "Passenger"));
+        transportServiceCombo.setValue("Freight");
+        transportServiceCombo.setOnAction(e -> structureSettingChanged());
+        capitalCostCheckBox = new CheckBox("Cost table contains capital-overnight, not non-energy cost");
+        resourceInputCheckBox = new CheckBox("Energy inputs are resources (emit Resource flag)");
+        regionalInputMarketCheckBox = new CheckBox("Use each selected region as energy input market");
+        for (CheckBox check : List.of(capitalCostCheckBox, resourceInputCheckBox, regionalInputMarketCheckBox)) {
+            check.setWrapText(true);
+            check.setOnAction(e -> structureSettingChanged());
+        }
+
+        VBox common = new VBox(8, new Label("Common settings"), capitalCostCheckBox,
+                resourceInputCheckBox, regionalInputMarketCheckBox);
+        electricitySettingsPane = buildPerformancePanel("Electricity generation", new String[][] {
+                { "capacity-factor", "Capacity factor (0–1):" }
+        });
+        electricitySettingsPane.getChildren().add(intermittentCheckBox);
+        intermittentSettingsPane = buildPerformancePanel("Intermittent generation markets", new String[][] {
+                { "electric-sector-name", "Electric sector name:" },
+                { "trial-market-name", "Trial market name:" },
+                { "electric-sector-market", "Electric grid market:" }
+        });
+        intermittentSettingsPane.getChildren().add(valueFactorCheckBox);
+        valueFactorSettingsPane = buildPerformancePanel("Value-factor calculator", new String[][] {
+                { "value-factor-intercept", "Intercept:" }, { "value-factor-slope", "Slope:" }
+        });
+        transportationSettingsPane = buildPerformancePanel("Transportation", new String[][] {
+                { "loadFactor", "Load factor *:" }
+        });
+        GridPane serviceGrid = createFormGrid();
+        addGridRow(serviceGrid, 0, new Label("Transport service:"), transportServiceCombo);
+        transportationSettingsPane.getChildren().add(1, serviceGrid);
+        loadFactorHint = new Label();
+        loadFactorHint.setWrapText(true);
+        transportationSettingsPane.getChildren().add(loadFactorHint);
+        financingSettingsPane = buildPerformancePanel("Capital financing", new String[][] {
+                { "interest-rate", "Interest rate *:" }, { "payback-years", "Payback years *:" }
+        });
+        GridPane advancedGrid = createFormGrid();
+        addGridRow(advancedGrid, 0, new Label("Sector XML class:"), sectorClassCombo);
+        addGridRow(advancedGrid, 1, new Label("Technology XML class:"), technologyClassCombo);
+        TitledPane advanced = new TitledPane("Advanced GCAM Structure",
+                new VBox(8, overrideTechnologyClassCheckBox, advancedGrid));
+        advanced.setExpanded(false);
+        advanced.setAnimated(false);
+        resolvedClassLabel = new Label();
+        resolvedClassLabel.setWrapText(true);
+        Label hint = new Label("Inactive settings are retained for switching back and in metadata, but are not validated or emitted. Performance values apply to every period. Electricity grid market applies to every selected region; use separate components for different grids. Select the actual sector XML class; no sector class or numeric benchmark is guessed.");
+        hint.setWrapText(true);
+        updateStructureUiState();
+        return wrapSection("9. GCAM Structure & Performance", new VBox(10, common, resolvedClassLabel,
+                electricitySettingsPane, intermittentSettingsPane, valueFactorSettingsPane,
+                transportationSettingsPane, financingSettingsPane, advanced, hint));
+    }
+
+    private VBox buildPerformancePanel(String title, String[][] settings) {
+        GridPane grid = createFormGrid();
+        for (int i = 0; i < settings.length; i++) {
+            TextField field = new TextField();
+            field.setPromptText("Enter the value appropriate to this GCAM technology");
+            performanceFields.put(settings[i][0], field);
+            attachRefreshListeners(field);
+            addGridRow(grid, i, new Label(settings[i][1]), field);
+        }
+        Label heading = new Label(title);
+        heading.setStyle("-fx-font-weight: bold;");
+        return new VBox(8, heading, grid);
+    }
+
+    private void structureSettingChanged() {
+        updateStructureUiState();
+        markDirtyAndRefresh();
+    }
+
+    private void updateStructureUiState() {
+        if (financingSettingsPane == null || resolvedClassLabel == null) return;
+        TechnologySpec spec = new TechnologySpec();
+        captureStructureSettings(spec);
+        StructureSettings settings = getStructureSettings(spec);
+        setSettingsPaneActive(electricitySettingsPane, settings.capacityFactor());
+        setSettingsPaneActive(intermittentSettingsPane, settings.intermittent());
+        setSettingsPaneActive(valueFactorSettingsPane, settings.valueFactor());
+        setSettingsPaneActive(transportationSettingsPane, settings.transportation());
+        setSettingsPaneActive(financingSettingsPane, settings.capitalCost());
+        intermittentCheckBox.setDisable(spec.overrideTechnologyClass);
+        technologyClassCombo.setDisable(!spec.overrideTechnologyClass);
+        resolvedClassLabel.setText("Resolved technology XML class: " + settings.technologyClass()
+                + (spec.overrideTechnologyClass ? " (advanced override)" : " (family default)"));
+        loadFactorHint.setText("Passenger".equals(transportServiceCombo.getValue())
+                ? "Load factor represents passenger occupancy (passengers per vehicle); use the model's transport units. Must be positive; may exceed 1."
+                : "Load factor represents freight carried per vehicle (typically tonnes per vehicle); match the model's freight units. Must be positive; may exceed 1.");
+    }
+
+    private static void setSettingsPaneActive(VBox pane, boolean active) {
+        pane.setVisible(active);
+        pane.setManaged(active);
+        pane.setDisable(!active);
     }
 
     private HBox buildBottomSection() {
@@ -1076,6 +1436,7 @@ public class NewTechnologyWidget {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button saveButton = new Button("Save XML...");
+        saveButton.setTooltip(new Tooltip("Choose a filename to save this component or a new copy."));
         saveButton.setOnAction(e -> saveXmlFile());
 
         Button closeButton = new Button("Close");
@@ -1090,16 +1451,23 @@ public class NewTechnologyWidget {
     }
 
     private VBox wrapSection(String title, javafx.scene.Node content) {
-        VBox section = new VBox(6);
-        section.setPadding(new Insets(8));
-        section.setStyle("-fx-border-color: #d0d0d0; -fx-border-radius: 4; -fx-background-radius: 4;");
+        VBox body = new VBox(content);
+        body.setPadding(new Insets(8));
+        TitledPane pane = new TitledPane(title, body);
+        pane.setCollapsible(true);
+        pane.setExpanded(title.startsWith("1."));
+        pane.setAnimated(false);
+        pane.setMaxWidth(Double.MAX_VALUE);
+        pane.setUserData(title);
+        sectionPanes.put(Integer.parseInt(title.substring(0, title.indexOf('.'))), pane);
+        return new VBox(pane);
+    }
 
-        Label header = new Label(title);
-        header.setWrapText(true);
-        header.setStyle("-fx-font-weight: bold;");
-
-        section.getChildren().addAll(header, content);
-        return section;
+    private void updateSectionCompletion(int section, boolean complete) {
+        TitledPane pane = sectionPanes.get(section);
+        if (pane != null) {
+            pane.setText((complete ? "\u2713 " : "") + pane.getUserData());
+        }
     }
 
     private GridPane createFormGrid() {
@@ -1141,15 +1509,17 @@ public class NewTechnologyWidget {
                 : "Required: check one or more regions to define the technology in.");
         updateRegionCountLabel();
 
-        boolean isEndUse = TYPE_END_USE.equals(techTypeCombo.getValue());
-        String metric = isEndUse ? "Efficiency" : "Coefficient";
-        inputValueLabel.setText(metric + ":");
-        inputValueCol.setText(metric);
-        inputValueField.setPromptText(isEndUse ? "e.g., 0.85" : "e.g., 1.8");
+        updateInputMetricUiState();
 
         boolean vintaged = vintagedCheckBox.isSelected();
         lifetimeLabel.setDisable(!vintaged);
         lifetimeField.setDisable(!vintaged);
+    }
+
+    private void updateInputMetricUiState() {
+        boolean efficiency = METRIC_EFFICIENCY.equals(inputMetricCombo.getValue());
+        inputValueCol.setText(efficiency ? "Efficiency" : "Coefficient");
+        inputValueField.setPromptText(efficiency ? "e.g., 0.85" : "e.g., 1.8");
     }
 
     private List<String> getSelectedRegions() {
@@ -1190,23 +1560,31 @@ public class NewTechnologyWidget {
 
     private void updateWindowTitle() {
         if (stage != null) {
-            stage.setTitle(dirty ? BASE_WINDOW_TITLE + " *" : BASE_WINDOW_TITLE);
+            String title = BASE_WINDOW_TITLE + (editingFile == null ? "" : " - " + editingFile.getName());
+            stage.setTitle(dirty ? title + " *" : title);
         }
     }
 
     private void addInput() {
         String name = getComboText(inputNameCombo);
+        String yearText = safeTrim(inputYearField.getText());
+        Integer year = parseInteger(yearText);
         String valueText = safeTrim(inputValueField.getText());
-        String metric = TYPE_END_USE.equals(techTypeCombo.getValue()) ? "efficiency" : "coefficient";
+        String metric = METRIC_EFFICIENCY.equals(inputMetricCombo.getValue()) ? "efficiency" : "coefficient";
 
         if (name.isEmpty()) {
             utils.warningMessage("Please enter or select an energy input name.");
             inputNameCombo.requestFocus();
             return;
         }
+        if (year == null) {
+            utils.warningMessage("Input year must be a valid integer.");
+            inputYearField.requestFocus();
+            return;
+        }
         for (InputRow existing : inputRows) {
-            if (existing.getName().equalsIgnoreCase(name)) {
-                utils.warningMessage("Input \"" + name + "\" is already listed.");
+            if (safeTrim(existing.getName()).equalsIgnoreCase(name) && year.equals(parseInteger(existing.getYear()))) {
+                utils.warningMessage("Input \"" + name + "\" is already listed for year " + year + ".");
                 inputNameCombo.requestFocus();
                 return;
             }
@@ -1218,7 +1596,7 @@ public class NewTechnologyWidget {
             return;
         }
 
-        inputRows.add(new InputRow(name, valueText));
+        inputRows.add(new InputRow(yearText, name, valueText));
         inputNameCombo.getEditor().clear();
         inputNameCombo.setValue(null);
         inputValueField.clear();
@@ -1226,10 +1604,30 @@ public class NewTechnologyWidget {
     }
 
     private void removeSelectedInput() {
-        int idx = inputsTable.getSelectionModel().getSelectedIndex();
-        if (idx >= 0) {
-            inputRows.remove(idx);
+        removeSelectedRows(inputsTable, inputRows);
+    }
+
+    private void pasteInputRowsFromClipboard() {
+        String text = readClipboardText();
+        if (text == null || text.isEmpty()) {
+            utils.warningMessage("Clipboard is empty. Copy Year, Input Name, Value rows first.");
+            return;
         }
+        int added = 0;
+        int skipped = 0;
+        for (String line : text.split("\\r?\\n")) {
+            if (line.trim().isEmpty()) continue;
+            String[] parts = splitClipboardLine(line.trim());
+            if (added == 0 && parts.length >= 3 && "year".equalsIgnoreCase(parts[0].trim())) continue;
+            if (parts.length != 3) {
+                skipped++;
+                continue;
+            }
+            inputRows.add(new InputRow(parts[0].trim(), parts[1].trim(), parts[2].trim()));
+            added++;
+        }
+        if (added == 0) utils.warningMessage("No Year, Input Name, Value rows found in clipboard.");
+        else statusLabel.setText("Pasted " + added + " input row(s)" + (skipped > 0 ? " (" + skipped + " skipped)" : ""));
     }
 
     private <T> void removeSelectedRows(TableView<T> table, ObservableList<T> backingList) {
@@ -1401,6 +1799,8 @@ public class NewTechnologyWidget {
         if (isRegionMode && getSelectedRegions().isEmpty()) {
             errors.add("Select at least one region in the Regions tree.");
         }
+        updateSectionCompletion(2, errors.isEmpty());
+        int sectionStart = errors.size();
         if (getComboText(sectorCombo).isEmpty()) {
             errors.add("Supplysector is required.");
         }
@@ -1416,22 +1816,17 @@ public class NewTechnologyWidget {
         if (safeTrim(techNameField.getText()).isEmpty()) {
             errors.add("Technology Name is required.");
         }
+        updateSectionCompletion(1, errors.size() == sectionStart);
+        sectionStart = errors.size();
         if (inputRows.isEmpty()) {
             errors.add("At least one energy input is required.");
         }
 
-        Set<String> seenInputs = new HashSet<>();
-        for (InputRow row : inputRows) {
-            String key = safeTrim(row.getName()).toLowerCase(Locale.ROOT);
-            if (key.isEmpty() || !seenInputs.add(key)) {
-                errors.add("Duplicate or blank energy input: " + row.getName());
-            }
-            if (parsePositiveDouble(row.getValue()) == null) {
-                errors.add("Input \"" + row.getName() + "\" must have a positive numeric value.");
-            }
-        }
+        errors.addAll(validateInputRows(inputRows));
 
-        if (safeTrim(nonEnergyInputNameField.getText()).isEmpty()) {
+        updateSectionCompletion(3, errors.size() == sectionStart);
+        sectionStart = errors.size();
+        if (!capitalCostCheckBox.isSelected() && safeTrim(nonEnergyInputNameField.getText()).isEmpty()) {
             errors.add("Non-energy input name is required.");
         }
         if (costRows.isEmpty()) {
@@ -1465,10 +1860,14 @@ public class NewTechnologyWidget {
             }
         }
 
+        updateSectionCompletion(4, errors.size() == sectionStart);
+        sectionStart = errors.size();
         Integer firstAvailYear = parseInteger(firstAvailableYearField.getText());
         if (firstAvailYear == null) {
             errors.add("First Available Year must be a valid integer.");
         }
+        boolean availabilityComplete = errors.size() == sectionStart;
+        sectionStart = errors.size();
 
         Integer startYear = parseInteger(startYearField.getText());
         Integer endYear = parseInteger(endYearField.getText());
@@ -1493,6 +1892,8 @@ public class NewTechnologyWidget {
             errors.add("End share-weight value must be a valid number (or left blank for 0).");
         }
 
+        updateSectionCompletion(6, errors.size() == sectionStart);
+        sectionStart = errors.size();
         if (vintagedCheckBox.isSelected()) {
             Integer lifetime = parseInteger(lifetimeField.getText());
             if (lifetime == null || lifetime <= 0) {
@@ -1506,6 +1907,8 @@ public class NewTechnologyWidget {
             }
         }
 
+        updateSectionCompletion(5, availabilityComplete && errors.size() == sectionStart);
+        sectionStart = errors.size();
         Set<String> seenPollutantsByYear = new HashSet<>();
         for (EmissionFactorRow row : emissionRows) {
             Integer yr = parseInteger(row.getYear());
@@ -1528,6 +1931,8 @@ public class NewTechnologyWidget {
             }
         }
 
+        updateSectionCompletion(7, errors.size() == sectionStart);
+        sectionStart = errors.size();
         Set<String> seenSecondaryByYear = new HashSet<>();
         for (SecondaryOutputRow row : secondaryOutputRows) {
             Integer yr = parseInteger(row.getYear());
@@ -1550,77 +1955,283 @@ public class NewTechnologyWidget {
             }
         }
 
+        updateSectionCompletion(8, errors.size() == sectionStart);
+        sectionStart = errors.size();
+        TechnologySpec structure = new TechnologySpec();
+        captureStructureSettings(structure);
+        errors.addAll(validateStructureSettings(structure));
+        updateSectionCompletion(9, errors.size() == sectionStart);
         return errors;
     }
 
+    /**
+     * Pure, UI-independent specification used by {@link #generateXml(TechnologySpec)}
+     * so automated tests can exercise the exact same XML generation code path as the GUI.
+     */
+    public static class TechnologySpec {
+        public boolean globalDb = true;
+        public boolean endUse = false;
+        // Blank infers the metric from endUse for existing specifications/metadata.
+        public String inputMetric = "";
+        public boolean subsectorExists = true;
+        public boolean includeCo2 = false;
+        public boolean vintaged = true;
+        public String sectorName = "";
+        public String subsectorName = "";
+        public String techName = "";
+        public String primaryOutput = "";
+        public String outputUnits = "";
+        public String nonEnergyInputName = "non-energy";
+        public int firstAvailYear = 2025;
+        public int startYear = 2025;
+        public int endYear = 2050;
+        public String startShareWeight = "0";
+        public String endShareWeight = "1";
+        public String interpolationFunction = "linear";
+        public String lifetime = "30";
+        public String halfLife = "15";
+        public String steepness = "0.1";
+        public String sectorClass = "supplysector";
+        public String technologyClass = "technology";
+        // Blank/null values infer settings for older specifications.
+        public String technologyFamily = "";
+        public Boolean intermittent;
+        public Boolean valueFactor;
+        public boolean overrideTechnologyClass;
+        public String transportService = "Freight";
+        public boolean capitalCost;
+        public boolean resourceInput;
+        public boolean regionalInputMarket;
+        public Map<String, String> performance = new LinkedHashMap<>();
+        public List<String> selectedRegions = new ArrayList<>();
+        public List<Integer> historicalYears = new ArrayList<>();
+        public List<InputRow> inputRows = new ArrayList<>();
+        public List<CostRow> costRows = new ArrayList<>();
+        public List<EmissionFactorRow> emissionRows = new ArrayList<>();
+        public List<SecondaryOutputRow> secondaryOutputRows = new ArrayList<>();
+    }
+
     private String generateXml() throws Exception {
+        TechnologySpec spec = new TechnologySpec();
+        spec.globalDb = PLACEMENT_GLOBAL_DB.equals(placementCombo.getValue());
+        spec.endUse = TYPE_END_USE.equals(techTypeCombo.getValue());
+        spec.inputMetric = METRIC_EFFICIENCY.equals(inputMetricCombo.getValue()) ? "efficiency" : "coefficient";
+        spec.subsectorExists = subsectorExistsCheckBox.isSelected();
+        spec.includeCo2 = includeCo2CheckBox.isSelected();
+        spec.vintaged = vintagedCheckBox.isSelected();
+        spec.sectorName = getComboText(sectorCombo);
+        spec.subsectorName = getComboText(subsectorCombo);
+        spec.techName = safeTrim(techNameField.getText());
+        spec.primaryOutput = getComboText(primaryOutputCombo);
+        spec.outputUnits = safeTrim(outputUnitsField.getText());
+        spec.nonEnergyInputName = safeTrim(nonEnergyInputNameField.getText());
+        spec.firstAvailYear = parseInteger(firstAvailableYearField.getText());
+        spec.startYear = parseInteger(startYearField.getText());
+        spec.endYear = parseInteger(endYearField.getText());
+        spec.startShareWeight = safeTrim(startValueField.getText());
+        spec.endShareWeight = safeTrim(endValueField.getText());
+        spec.interpolationFunction = interpolationCombo.getValue();
+        spec.lifetime = safeTrim(lifetimeField.getText());
+        spec.halfLife = safeTrim(halfLifeField.getText());
+        spec.steepness = safeTrim(steepnessField.getText());
+        spec.selectedRegions = getSelectedRegions();
+        List<Integer> configuredYears = vars.getAllYears();
+        if ((configuredYears == null || configuredYears.isEmpty()) && loadedSpec != null) {
+            configuredYears = loadedSpec.historicalYears;
+        }
+        if (configuredYears != null) {
+            spec.historicalYears = new ArrayList<>(configuredYears);
+        }
+        spec.inputRows = new ArrayList<>(inputRows);
+        spec.costRows = new ArrayList<>(costRows);
+        spec.emissionRows = new ArrayList<>(emissionRows);
+        spec.secondaryOutputRows = new ArrayList<>(secondaryOutputRows);
+        captureStructureSettings(spec);
+        return generateXml(spec);
+    }
+
+    private void captureStructureSettings(TechnologySpec spec) {
+        spec.sectorClass = sectorClassCombo.getValue();
+        spec.technologyClass = technologyClassCombo.getValue();
+        spec.technologyFamily = technologyFamilyCombo.getValue();
+        spec.intermittent = intermittentCheckBox.isSelected();
+        spec.valueFactor = valueFactorCheckBox.isSelected();
+        spec.overrideTechnologyClass = overrideTechnologyClassCheckBox.isSelected();
+        spec.transportService = transportServiceCombo.getValue();
+        spec.capitalCost = capitalCostCheckBox.isSelected();
+        spec.resourceInput = resourceInputCheckBox.isSelected();
+        spec.regionalInputMarket = regionalInputMarketCheckBox.isSelected();
+        performanceFields.forEach((key, field) -> spec.performance.put(key, safeTrim(field.getText())));
+    }
+
+    /** Shared applicability used by GUI visibility, validation, metadata, and XML generation. */
+    public record StructureSettings(String family, String technologyClass, boolean intermittentRequested,
+            boolean valueFactorRequested, boolean capacityFactor, boolean intermittent,
+            boolean transportation, boolean valueFactor, boolean capitalCost) { }
+
+    public static StructureSettings getStructureSettings(TechnologySpec spec) {
+        String family = safeTrim(spec.technologyFamily);
+        if (family.isEmpty()) {
+            if ("tranTechnology".equals(spec.technologyClass)) family = FAMILY_TRANSPORTATION;
+            else if ("intermittent-technology".equals(spec.technologyClass)
+                    || !safeTrim(spec.performance.get("capacity-factor")).isEmpty()) family = FAMILY_ELECTRICITY;
+            else family = FAMILY_GENERAL;
+        }
+        boolean intermittentRequested = spec.intermittent != null ? spec.intermittent
+                : "intermittent-technology".equals(spec.technologyClass);
+        boolean valueFactorRequested = spec.valueFactor != null ? spec.valueFactor
+                : !safeTrim(spec.performance.get("value-factor-intercept")).isEmpty()
+                        || !safeTrim(spec.performance.get("value-factor-slope")).isEmpty();
+        String technologyClass = spec.overrideTechnologyClass ? safeTrim(spec.technologyClass)
+                : FAMILY_TRANSPORTATION.equals(family) ? "tranTechnology"
+                : FAMILY_ELECTRICITY.equals(family) && intermittentRequested ? "intermittent-technology" : "technology";
+        boolean transportation = "tranTechnology".equals(technologyClass);
+        boolean intermittent = "intermittent-technology".equals(technologyClass);
+        boolean capacityFactor = intermittent || FAMILY_ELECTRICITY.equals(family) && !transportation;
+        return new StructureSettings(family, technologyClass, intermittentRequested, valueFactorRequested,
+                capacityFactor, intermittent, transportation, intermittent && valueFactorRequested, spec.capitalCost);
+    }
+
+    public static List<String> validateStructureSettings(TechnologySpec spec) {
+        List<String> errors = new ArrayList<>();
+        StructureSettings settings = getStructureSettings(spec);
+        if (!List.of(FAMILY_GENERAL, FAMILY_ELECTRICITY, FAMILY_TRANSPORTATION).contains(settings.family()))
+            errors.add("Select a supported Technology Family.");
+        if (!List.of("supplysector", "pass-through-sector").contains(safeTrim(spec.sectorClass))) {
+            errors.add("Select a supported Sector XML class.");
+        }
+        if (!List.of("technology", "tranTechnology", "intermittent-technology").contains(settings.technologyClass())) {
+            errors.add("Select a supported Technology XML class.");
+        }
+        if (settings.transportation() && parsePositiveDouble(spec.performance.get("loadFactor")) == null) {
+            errors.add("Transportation requires a positive load factor in section 9.");
+        }
+        if (settings.transportation() && !List.of("Freight", "Passenger").contains(spec.transportService))
+            errors.add("Select Freight or Passenger transport service.");
+        String cfText = safeTrim(spec.performance.get("capacity-factor"));
+        Double cf = parseDouble(cfText);
+        if (settings.capacityFactor() && (!cfText.isEmpty() || settings.intermittent())
+                && (cf == null || cf <= 0 || cf > 1)) {
+            errors.add("Capacity factor must be greater than 0 and at most 1.");
+        }
+        if (settings.intermittent()) {
+            for (String key : List.of("electric-sector-name", "trial-market-name", "electric-sector-market")) {
+                if (safeTrim(spec.performance.get(key)).isEmpty()) errors.add("PV/intermittent technology requires " + key + " in section 9.");
+            }
+        }
+        if (settings.valueFactor()) {
+            for (String key : List.of("value-factor-intercept", "value-factor-slope")) {
+                if (parseDouble(spec.performance.get(key)) == null) errors.add("Value-factor calculator requires numeric " + key + ".");
+            }
+        }
+        if (settings.capitalCost()) {
+            Double rate = parseDouble(spec.performance.get("interest-rate"));
+            if (rate == null || rate < 0) errors.add("Capital cost requires a non-negative interest rate.");
+            if (parsePositiveDouble(spec.performance.get("payback-years")) == null) errors.add("Capital cost requires positive payback years.");
+        }
+        return errors;
+    }
+
+    private static List<String> validateInputRows(List<InputRow> rows) {
+        List<String> errors = new ArrayList<>();
+        Map<String, Set<Integer>> seen = new LinkedHashMap<>();
+        for (InputRow row : rows) {
+            String name = safeTrim(row.getName());
+            Integer year = parseInteger(row.getYear());
+            if (name.isEmpty()) errors.add("Energy input name is required.");
+            if (year == null) errors.add("Input \"" + name + "\" has invalid year: \"" + row.getYear() + "\".");
+            else if (!seen.computeIfAbsent(name.toLowerCase(Locale.ROOT), k -> new HashSet<>()).add(year))
+                errors.add("Duplicate energy input \"" + name + "\" for year " + year + ".");
+            if (parsePositiveDouble(row.getValue()) == null)
+                errors.add("Input \"" + name + "\" (" + row.getYear() + ") must have a positive numeric value.");
+        }
+        return errors;
+    }
+
+    public static String generateXml(TechnologySpec spec) throws Exception {
+        List<String> structureErrors = validateStructureSettings(spec);
+        structureErrors.addAll(validateInputRows(spec.inputRows));
+        if (!structureErrors.isEmpty()) throw new IllegalArgumentException(String.join("\n", structureErrors));
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         DocumentBuilder builder = factory.newDocumentBuilder();
         Document doc = builder.newDocument();
 
+        doc.appendChild(doc.createComment(NewTechnologyMetadata.encode(spec)));
         Element scenario = doc.createElement("scenario");
         doc.appendChild(scenario);
 
         Element world = doc.createElement("world");
         scenario.appendChild(world);
 
-        List<String> selectedRegions = getSelectedRegions();
-        String sectorName = getComboText(sectorCombo);
-        String subsectorName = getComboText(subsectorCombo);
-        String techName = safeTrim(techNameField.getText());
-        String outputNote = getComboText(primaryOutputCombo);
-        String outputUnits = safeTrim(outputUnitsField.getText());
-        boolean isGlobal = PLACEMENT_GLOBAL_DB.equals(placementCombo.getValue());
+        List<String> selectedRegions = spec.selectedRegions != null ? spec.selectedRegions : new ArrayList<>();
+        String sectorName = safeTrim(spec.sectorName);
+        String subsectorName = safeTrim(spec.subsectorName);
+        String techName = safeTrim(spec.techName);
+        String outputNote = safeTrim(spec.primaryOutput);
+        String outputUnits = safeTrim(spec.outputUnits);
+        boolean isGlobal = spec.globalDb;
 
         if (!outputNote.isEmpty()) {
             String unitSuffix = outputUnits.isEmpty() ? "" : " [" + outputUnits + "]";
             if (!outputNote.equals(sectorName)) {
                 world.appendChild(doc.createComment(
                         " Primary output: " + outputNote + unitSuffix
-                                + " (GCAM output market is governed by supplysector \"" + sectorName + "\") "));
+                                + " (GCAM output market is governed by sector \"" + sectorName + "\") "));
             } else if (!outputUnits.isEmpty()) {
                 world.appendChild(doc.createComment(" Primary output units: " + outputUnits + " "));
             }
         }
 
-        int firstAvailYear = parseInteger(firstAvailableYearField.getText());
-        int startYear = parseInteger(startYearField.getText());
-        int endYear = parseInteger(endYearField.getText());
-        String startShareWeight = safeTrim(startValueField.getText());
-        String endShareWeight = safeTrim(endValueField.getText()).isEmpty() ? "0" : safeTrim(endValueField.getText());
+        int firstAvailYear = spec.firstAvailYear;
+        int startYear = spec.startYear;
+        int endYear = spec.endYear;
+        String startShareWeight = safeTrim(spec.startShareWeight);
+        String endShareWeight = safeTrim(spec.endShareWeight).isEmpty() ? "0" : safeTrim(spec.endShareWeight);
 
         // Index costs and emission factors by year
         Map<Integer, CostRow> costByYear = new LinkedHashMap<>();
-        for (CostRow row : costRows) {
+        for (CostRow row : spec.costRows) {
             costByYear.put(parseInteger(row.getYear()), row);
         }
 
         Map<Integer, List<EmissionFactorRow>> emissionsByYear = new LinkedHashMap<>();
-        for (EmissionFactorRow row : emissionRows) {
+        for (EmissionFactorRow row : spec.emissionRows) {
             int yr = parseInteger(row.getYear());
             emissionsByYear.computeIfAbsent(yr, k -> new ArrayList<>()).add(row);
         }
 
         Map<Integer, List<SecondaryOutputRow>> secondaryOutputsByYear = new LinkedHashMap<>();
-        for (SecondaryOutputRow row : secondaryOutputRows) {
+        for (SecondaryOutputRow row : spec.secondaryOutputRows) {
             int yr = parseInteger(row.getYear());
             secondaryOutputsByYear.computeIfAbsent(yr, k -> new ArrayList<>()).add(row);
         }
 
-        // Collect all post-calibration modeled years (5-year steps from firstAvailYear through 2100)
-        // plus any explicitly entered years.
+        // Use configured model years, with a five-year fallback when no future schedule is available.
+        // Calibration periods exist with zero share-weight before availability.
         TreeSet<Integer> allYears = new TreeSet<>();
+        allYears.add(1975);
+        if (spec.historicalYears != null) {
+            for (Integer yr : spec.historicalYears) {
+                if (yr != null) {
+                    allYears.add(yr);
+                }
+            }
+        }
         int stepStart = firstAvailYear;
-        int endHorizon = Math.max(2100, endYear);
-        for (int yr = stepStart; yr <= endHorizon; yr += 5) {
-            allYears.add(yr);
+        int endHorizon = Math.max(Math.max(2100, endYear), allYears.last());
+        if (allYears.ceiling(firstAvailYear) == null) {
+            for (int yr = stepStart; yr <= endHorizon; yr += 5) {
+                allYears.add(yr);
+            }
         }
         allYears.add(firstAvailYear);
         allYears.add(startYear);
         allYears.add(endYear);
+        for (InputRow row : spec.inputRows) allYears.add(parseInteger(row.getYear()));
         allYears.addAll(costByYear.keySet());
         allYears.addAll(emissionsByYear.keySet());
         allYears.addAll(secondaryOutputsByYear.keySet());
+        allYears.removeIf(yr -> yr > endHorizon);
 
         String[] subsectorParts = splitNestedSubsector(subsectorName);
         String globalSubsectorName = subsectorParts[subsectorParts.length - 1];
@@ -1639,7 +2250,7 @@ public class NewTechnologyWidget {
             globalDb.appendChild(locationInfo);
 
             locationInfo.appendChild(buildTechnologyElement(
-                    doc, techName, startYear, endYear, startShareWeight, endShareWeight,
+                    doc, spec, techName, firstAvailYear, startYear, endYear, startShareWeight, endShareWeight,
                     allYears, costByYear, emissionsByYear, secondaryOutputsByYear));
 
             // Emit <stub-technology> pointers for each checked region
@@ -1648,17 +2259,26 @@ public class NewTechnologyWidget {
                 region.setAttribute("name", regionName);
                 world.appendChild(region);
 
-                Element sector = doc.createElement("supplysector");
+                Element sector = doc.createElement(spec.sectorClass);
                 sector.setAttribute("name", sectorName);
                 sector.setAttribute("nocreate", "1");
                 region.appendChild(sector);
 
                 Element leafSubsector = appendSubsectorChain(
-                        doc, sector, subsectorParts, subsectorExistsCheckBox.isSelected());
+                        doc, sector, subsectorParts, spec.subsectorExists, getStructureSettings(spec).technologyClass());
 
                 Element stubTech = doc.createElement("stub-technology");
                 stubTech.setAttribute("name", techName);
                 leafSubsector.appendChild(stubTech);
+                if (spec.regionalInputMarket || getStructureSettings(spec).intermittent()
+                        && !safeTrim(spec.performance.get("electric-sector-market")).isEmpty()) {
+                    for (int year : allYears) {
+                        Element period = doc.createElement("period");
+                        period.setAttribute("year", String.valueOf(year));
+                        appendRegionalMarkets(doc, spec, period, regionName);
+                        stubTech.appendChild(period);
+                    }
+                }
             }
         } else {
             // Emit full <technology> definition under each checked region
@@ -1667,16 +2287,23 @@ public class NewTechnologyWidget {
                 region.setAttribute("name", regionName);
                 world.appendChild(region);
 
-                Element sector = doc.createElement("supplysector");
+                Element sector = doc.createElement(spec.sectorClass);
                 sector.setAttribute("name", sectorName);
+                sector.setAttribute("nocreate", "1");
                 region.appendChild(sector);
 
                 Element leafSubsector = appendSubsectorChain(
-                        doc, sector, subsectorParts, false);
+                        doc, sector, subsectorParts, spec.subsectorExists, getStructureSettings(spec).technologyClass());
 
-                leafSubsector.appendChild(buildTechnologyElement(
-                        doc, techName, startYear, endYear, startShareWeight, endShareWeight,
-                        allYears, costByYear, emissionsByYear, secondaryOutputsByYear));
+                Element technology = buildTechnologyElement(
+                        doc, spec, techName, firstAvailYear, startYear, endYear, startShareWeight, endShareWeight,
+                        allYears, costByYear, emissionsByYear, secondaryOutputsByYear);
+                for (org.w3c.dom.Node node = technology.getFirstChild(); node != null; node = node.getNextSibling()) {
+                    if (node instanceof Element period && "period".equals(period.getTagName())) {
+                        appendRegionalMarkets(doc, spec, period, regionName);
+                    }
+                }
+                leafSubsector.appendChild(technology);
             }
         }
 
@@ -1710,18 +2337,19 @@ public class NewTechnologyWidget {
             Document doc,
             Element sectorElem,
             String[] subsectorParts,
-            boolean noCreateLeaf) {
+            boolean noCreateLeaf,
+            String technologyClass) {
         Element parent = sectorElem;
         for (int i = 0; i < subsectorParts.length; i++) {
-            String tag = (i == 0) ? "subsector" : "nesting-subsector";
+            boolean isLeaf = (i == subsectorParts.length - 1);
+            String tag = isLeaf
+                    ? ("tranTechnology".equals(technologyClass) ? "tranSubsector" : "subsector")
+                    : "nesting-subsector";
             Element node = doc.createElement(tag);
             node.setAttribute("name", subsectorParts[i]);
-            boolean isLeaf = (i == subsectorParts.length - 1);
             if (!isLeaf || noCreateLeaf) {
-                // Keep nocreate="1" on parent/existing subsectors when requested
-                if (isLeaf) {
-                    node.setAttribute("nocreate", "1");
-                }
+                // Parent nests must already exist; only the leaf may be new.
+                node.setAttribute("nocreate", "1");
             }
             parent.appendChild(node);
             parent = node;
@@ -1729,9 +2357,11 @@ public class NewTechnologyWidget {
         return parent;
     }
 
-    private Element buildTechnologyElement(
+    private static Element buildTechnologyElement(
             Document doc,
+            TechnologySpec spec,
             String techName,
+            int firstAvailYear,
             int startYear,
             int endYear,
             String startShareWeight,
@@ -1740,7 +2370,7 @@ public class NewTechnologyWidget {
             Map<Integer, CostRow> costByYear,
             Map<Integer, List<EmissionFactorRow>> emissionsByYear,
             Map<Integer, List<SecondaryOutputRow>> secondaryOutputsByYear) {
-        Element tech = doc.createElement("technology");
+        Element tech = doc.createElement(getStructureSettings(spec).technologyClass());
         tech.setAttribute("name", techName);
 
         Element interpRule = doc.createElement("interpolation-rule");
@@ -1748,62 +2378,107 @@ public class NewTechnologyWidget {
         interpRule.setAttribute("from-year", String.valueOf(startYear));
         interpRule.setAttribute("to-year", String.valueOf(endYear));
         Element interpFn = doc.createElement("interpolation-function");
-        interpFn.setAttribute("name", interpolationCombo.getValue());
+        interpFn.setAttribute("name", spec.interpolationFunction);
         interpRule.appendChild(interpFn);
         tech.appendChild(interpRule);
 
-        CostRow lastKnownCost = null;
+        CostRow earliestCost = null;
+        Integer earliestCostYear = null;
+        for (Map.Entry<Integer, CostRow> entry : costByYear.entrySet()) {
+            if (earliestCostYear == null || entry.getKey() < earliestCostYear) {
+                earliestCostYear = entry.getKey();
+                earliestCost = entry.getValue();
+            }
+        }
+
+        CostRow lastKnownCost = earliestCost;
+        Map<String, TreeMap<Integer, InputRow>> inputsByName = new LinkedHashMap<>();
+        for (InputRow row : spec.inputRows) {
+            inputsByName.computeIfAbsent(safeTrim(row.getName()).toLowerCase(Locale.ROOT), k -> new TreeMap<>())
+                    .put(parseInteger(row.getYear()), row);
+        }
         for (int yr : allYears) {
             if (costByYear.containsKey(yr)) {
                 lastKnownCost = costByYear.get(yr);
             }
             String swForYear;
-            if (yr == startYear) {
+            if (yr < firstAvailYear || yr < startYear) {
+                swForYear = "0";
+            } else if (yr == startYear) {
                 swForYear = startShareWeight;
             } else if (yr == endYear) {
                 swForYear = endShareWeight;
             } else if (yr > endYear) {
-                swForYear = "1";
+                swForYear = endShareWeight;
             } else {
                 swForYear = null; // interpolated between startYear and endYear
             }
             List<EmissionFactorRow> efForYear = emissionsByYear.get(yr);
             List<SecondaryOutputRow> soForYear = secondaryOutputsByYear.get(yr);
-            tech.appendChild(buildPeriodElement(doc, yr, swForYear, lastKnownCost, efForYear, soForYear));
+            List<InputRow> inputsForYear = new ArrayList<>();
+            for (TreeMap<Integer, InputRow> schedule : inputsByName.values()) {
+                Map.Entry<Integer, InputRow> entry = schedule.floorEntry(yr);
+                inputsForYear.add(entry == null ? schedule.firstEntry().getValue() : entry.getValue());
+            }
+            tech.appendChild(buildPeriodElement(doc, spec, yr, swForYear, inputsForYear, lastKnownCost, efForYear, soForYear));
         }
 
         return tech;
     }
 
-    private Element buildPeriodElement(
+    private static Element buildPeriodElement(
             Document doc,
+            TechnologySpec spec,
             int year,
             String shareWeight,
+            List<InputRow> periodInputs,
             CostRow costRow,
             List<EmissionFactorRow> periodEmissions,
             List<SecondaryOutputRow> periodSecondaryOutputs) {
         Element period = doc.createElement("period");
         period.setAttribute("year", String.valueOf(year));
 
-        boolean isEndUse = TYPE_END_USE.equals(techTypeCombo.getValue());
-        String inputParamTag = isEndUse ? "efficiency" : "coefficient";
+        StructureSettings settings = getStructureSettings(spec);
+        if (settings.transportation()) {
+            appendText(doc, period, "loadFactor", spec.performance.get("loadFactor"));
+        }
+        if (settings.intermittent()) {
+            appendText(doc, period, "electric-sector-name", spec.performance.get("electric-sector-name"));
+            appendText(doc, period, "trial-market-name", spec.performance.get("trial-market-name"));
+            if (settings.valueFactor()) {
+                Element calculator = doc.createElement("value-factor-calculator");
+                appendText(doc, calculator, "value-factor-intercept", spec.performance.get("value-factor-intercept"));
+                appendText(doc, calculator, "value-factor-slope", spec.performance.get("value-factor-slope"));
+                period.appendChild(calculator);
+            }
+        }
 
-        for (InputRow row : inputRows) {
+        String inputParamTag = getInputMetric(spec);
+
+        for (InputRow row : periodInputs) {
             Element energyInput = doc.createElement("minicam-energy-input");
             energyInput.setAttribute("name", safeTrim(row.getName()));
             Element param = doc.createElement(inputParamTag);
             param.setTextContent(safeTrim(row.getValue()));
             energyInput.appendChild(param);
+            if (spec.resourceInput) appendText(doc, energyInput, "flag", "Resource");
             period.appendChild(energyInput);
         }
 
         if (costRow != null) {
-            Element nonEnergyInput = doc.createElement("minicam-non-energy-input");
-            nonEnergyInput.setAttribute("name", safeTrim(nonEnergyInputNameField.getText()));
-            Element inputCost = doc.createElement("input-cost");
-            inputCost.setTextContent(safeTrim(costRow.getCost()));
-            nonEnergyInput.appendChild(inputCost);
-            period.appendChild(nonEnergyInput);
+            if (spec.capitalCost) {
+                Element capital = doc.createElement("input-capital");
+                capital.setAttribute("name", "capital");
+                appendText(doc, capital, "capital-overnight", costRow.getCost());
+                appendText(doc, capital, "interest-rate", spec.performance.get("interest-rate"));
+                appendText(doc, capital, "payback-years", spec.performance.get("payback-years"));
+                period.appendChild(capital);
+            } else {
+                Element nonEnergyInput = doc.createElement("minicam-non-energy-input");
+                nonEnergyInput.setAttribute("name", safeTrim(spec.nonEnergyInputName));
+                appendText(doc, nonEnergyInput, "input-cost", costRow.getCost());
+                period.appendChild(nonEnergyInput);
+            }
 
             String omFixed = safeTrim(costRow.getOmFixed());
             if (!omFixed.isEmpty()) {
@@ -1831,24 +2506,25 @@ public class NewTechnologyWidget {
             sw.setTextContent(shareWeight);
             period.appendChild(sw);
 
-            if (includeCo2CheckBox.isSelected()) {
-                Element co2 = doc.createElement("CO2");
-                co2.setAttribute("name", "CO2");
-                period.appendChild(co2);
-            }
         }
+        if (spec.includeCo2) {
+            Element co2 = doc.createElement("CO2");
+            co2.setAttribute("name", "CO2");
+            period.appendChild(co2);
+        }
+        if (settings.capacityFactor()) appendText(doc, period, "capacity-factor", spec.performance.get("capacity-factor"));
 
-        if (vintagedCheckBox.isSelected()) {
+        if (spec.vintaged) {
             Element lifetime = doc.createElement("lifetime");
-            lifetime.setTextContent(safeTrim(lifetimeField.getText()));
+            lifetime.setTextContent(safeTrim(spec.lifetime));
             period.appendChild(lifetime);
 
             Element shutdown = doc.createElement("s-curve-shutdown-decider");
             shutdown.setAttribute("name", "s-curve");
             Element steepness = doc.createElement("steepness");
-            steepness.setTextContent(safeTrim(steepnessField.getText()));
+            steepness.setTextContent(safeTrim(spec.steepness));
             Element halfLife = doc.createElement("half-life");
-            halfLife.setTextContent(safeTrim(halfLifeField.getText()));
+            halfLife.setTextContent(safeTrim(spec.halfLife));
             shutdown.appendChild(steepness);
             shutdown.appendChild(halfLife);
             period.appendChild(shutdown);
@@ -1880,6 +2556,39 @@ public class NewTechnologyWidget {
         return period;
     }
 
+    private static void appendText(Document doc, Element parent, String tag, String text) {
+        if (!safeTrim(text).isEmpty()) {
+            Element child = doc.createElement(tag);
+            child.setTextContent(safeTrim(text));
+            parent.appendChild(child);
+        }
+    }
+
+    private static void appendRegionalMarkets(Document doc, TechnologySpec spec, Element period, String region) {
+        if (spec.regionalInputMarket) {
+            Set<String> seenInputs = new HashSet<>();
+            for (InputRow row : spec.inputRows) {
+                if (!seenInputs.add(safeTrim(row.getName()).toLowerCase(Locale.ROOT))) continue;
+                Element input = null;
+                for (org.w3c.dom.Node node = period.getFirstChild(); node != null; node = node.getNextSibling()) {
+                    if (node instanceof Element element && "minicam-energy-input".equals(element.getTagName())
+                            && safeTrim(row.getName()).equalsIgnoreCase(element.getAttribute("name"))) {
+                        input = element;
+                        break;
+                    }
+                }
+                if (input == null) {
+                    input = doc.createElement("minicam-energy-input");
+                    input.setAttribute("name", safeTrim(row.getName()));
+                    period.appendChild(input);
+                }
+                appendText(doc, input, "market-name", region);
+            }
+        }
+        if (getStructureSettings(spec).intermittent())
+            appendText(doc, period, "electric-sector-market", spec.performance.get("electric-sector-market"));
+    }
+
     private void saveXmlFile() {
         List<String> errors = validateInputs();
         if (!errors.isEmpty()) {
@@ -1892,22 +2601,27 @@ public class NewTechnologyWidget {
             String xml = generateXml();
             String safeBase = safeTrim(techNameField.getText()).replaceAll("[^A-Za-z0-9_-]+", "_");
             String suggestedFilename = (safeBase.isEmpty() ? "new" : safeBase) + "_technology.xml";
-            File initialDir = resolveDefaultSaveDir();
+            File initialDir = editingFile == null ? resolveDefaultSaveDir() : editingFile.getAbsoluteFile().getParentFile();
 
             File file = FileChooserPlus.showSaveDialog(
                     stage,
                     "Save GCAM 9.1 Technology XML",
                     initialDir,
-                    suggestedFilename,
+                    editingFile == null ? suggestedFilename : editingFile.getName(),
                     new FileChooser.ExtensionFilter("XML Files", "*.xml")
             );
 
             if (file != null) {
-                files.saveFile(xml, file);
+                if (file.equals(editingFile) && !utils.confirmAction("Replace technology component " + file.getName() + "?")) {
+                    return;
+                }
+                java.nio.file.Files.writeString(file.toPath(), xml, java.nio.charset.StandardCharsets.UTF_8);
+                editingFile = file;
                 dirty = false;
                 updateWindowTitle();
                 statusLabel.setText("Saved: " + file.getName());
                 statusLabel.setStyle("-fx-text-fill: #008800;");
+                if (onSaved != null) onSaved.run();
 
                 boolean openNow = utils.selectYesOrNoDialog(
                         "Saved GCAM 9.1 technology XML to:\n" + file.getAbsolutePath() + "\n\nOpen file in editor now?");
@@ -1940,6 +2654,15 @@ public class NewTechnologyWidget {
         return null;
     }
 
+    /** Resolves the explicit input metric, falling back to the earlier technology-type convention. */
+    public static String getInputMetric(TechnologySpec spec) {
+        String metric = safeTrim(spec.inputMetric);
+        if (metric.isEmpty()) return spec.endUse ? "efficiency" : "coefficient";
+        if (!List.of("efficiency", "coefficient").contains(metric))
+            throw new IllegalArgumentException("Energy input metric must be efficiency or coefficient.");
+        return metric;
+    }
+
     private static String safeTrim(String s) {
         return s == null ? "" : s.trim();
     }
@@ -1954,7 +2677,8 @@ public class NewTechnologyWidget {
 
     private static Double parseDouble(String text) {
         try {
-            return Double.parseDouble(safeTrim(text));
+            double value = Double.parseDouble(safeTrim(text));
+            return Double.isFinite(value) ? value : null;
         } catch (NumberFormatException ex) {
             return null;
         }
@@ -1969,12 +2693,30 @@ public class NewTechnologyWidget {
      * Data model for energy input rows.
      */
     public static class InputRow {
+        private final StringProperty year;
         private final StringProperty name;
         private final StringProperty value;
 
         public InputRow(String name, String value) {
+            this("2025", name, value);
+        }
+
+        public InputRow(String year, String name, String value) {
+            this.year = new SimpleStringProperty(year);
             this.name = new SimpleStringProperty(name);
             this.value = new SimpleStringProperty(value);
+        }
+
+        public String getYear() {
+            return year.get();
+        }
+
+        public void setYear(String value) {
+            year.set(value);
+        }
+
+        public StringProperty yearProperty() {
+            return year;
         }
 
         public String getName() {

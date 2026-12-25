@@ -47,6 +47,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import glimpseElement.ComponentLibraryTable;
 import glimpseElement.ComponentRow;
+import glimpseElement.NewTechnologyMetadata;
+import glimpseElement.NewTechnologyWidget;
 import glimpseElement.ScenarioRow;
 import glimpseElement.ScenarioTable;
 import javafx.application.Platform;
@@ -210,6 +212,25 @@ public class PaneComponentLibrary extends gui.ScenarioBuilder {
 		String componentFilePath = selectedComponentRows.get(0).getAddress();
 		System.out.println("Editing component " + componentFilePath);
 		if (componentFilePath.toLowerCase().endsWith(".xml")) {
+			try {
+				String xml = Files.readString(Paths.get(componentFilePath), java.nio.charset.StandardCharsets.UTF_8);
+				List<String> metadataWarnings = new ArrayList<>();
+				NewTechnologyWidget.TechnologySpec spec = NewTechnologyMetadata.decode(xml, metadataWarnings);
+				if (spec != null) {
+					if (!metadataWarnings.isEmpty()) {
+						List<String> details = metadataWarnings.stream().distinct().toList();
+						utils.warningMessage("Technology component settings were loaded on a best-effort basis. "
+								+ "Some metadata may be incompatible, missing, or unreadable; settings may have been skipped or defaulted. "
+								+ "Review all settings before saving.\n\n• " + String.join("\n• ", details.stream().limit(12).toList())
+								+ (details.size() > 12 ? "\n... and " + (details.size() - 12) + " additional recovery warning(s)." : ""));
+					}
+					new NewTechnologyWidget().showEdit(new File(componentFilePath), spec, this::refreshComponentLibraryTable);
+					return;
+				}
+			} catch (Exception ex) {
+				utils.warningMessage("Unable to load technology component settings: " + ex.getMessage());
+				return;
+			}
 			ArrayList<String> xmlMetadataLines = extractLeadingXmlMetadataLines(componentFilePath);
 			String tabType = findTabTypeFromMetadata(xmlMetadataLines);
 			if (tabType != null) {
