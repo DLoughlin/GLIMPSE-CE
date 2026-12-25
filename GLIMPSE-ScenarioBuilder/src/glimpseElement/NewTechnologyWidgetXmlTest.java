@@ -88,14 +88,14 @@ public class NewTechnologyWidgetXmlTest {
         TechnologySpec spec = baseSpec();
         spec.globalDb = true;
         spec.endUse = false;
-        spec.sectorName = "intermediate load";
+        spec.sectorName = "intermediate generation";
         spec.sectorClass = "pass-through-sector";
         spec.technologyClass = "intermittent-technology";
         spec.endUse = true;
         spec.resourceInput = true;
         spec.regionalInputMarket = true;
         spec.capitalCost = true;
-        spec.performance.put("electric-sector-name", "intermediate load");
+        spec.performance.put("electric-sector-name", "electricity");
         spec.performance.put("trial-market-name", "solar");
         spec.performance.put("electric-sector-market", "California grid");
         spec.performance.put("capacity-factor", "0.3301");
@@ -104,12 +104,12 @@ public class NewTechnologyWidgetXmlTest {
         spec.performance.put("interest-rate", "0.127");
         spec.performance.put("payback-years", "30");
         spec.startShareWeight = "1";
-        spec.subsectorName = "solar";
+        spec.subsectorName = "solar => PV_int";
         spec.techName = "PV (advanced)";
         spec.primaryOutput = "electricity";
         spec.outputUnits = "EJ";
         spec.selectedRegions = Arrays.asList("CA");
-        spec.inputRows = Arrays.asList(new InputRow("global solar resource", "1.0"));
+        spec.inputRows = Arrays.asList(new InputRow("PV_resource", "1.0"));
         spec.costRows = Arrays.asList(
                 new CostRow("2025", "312", "4.95", "0"),
                 new CostRow("2030", "246", "4.24", "0")
@@ -172,9 +172,13 @@ public class NewTechnologyWidgetXmlTest {
         TechnologySpec pv = buildAdvancedSolarPvSpec();
         doc = generate(pv);
         expect(doc, "count(//location-info/intermittent-technology)", "1");
-        expect(doc, "count(//region/pass-through-sector/subsector/stub-technology)", "1");
+        expect(doc, "string(//location-info/@sector-name)", "intermediate generation");
+        expect(doc, "string(//location-info/@subsector-name)", "PV_int");
+        expect(doc, "count(//region/pass-through-sector/nesting-subsector[@name='solar']/subsector[@name='PV_int']/stub-technology)", "1");
+        expect(doc, "string(//intermittent-technology/period[@year='2025']/electric-sector-name)", "electricity");
         expect(doc, "string(//intermittent-technology/period[@year='2025']/input-capital/capital-overnight)", "312");
         expect(doc, "count(//intermittent-technology/period/minicam-non-energy-input)", "0");
+        expect(doc, "string(//intermittent-technology/period[@year='2025']/minicam-energy-input/@name)", "PV_resource");
         expect(doc, "string(//intermittent-technology/period[@year='2025']/minicam-energy-input/flag)", "Resource");
         expect(doc, "string(//stub-technology/period[@year='2025']/electric-sector-market)", "California grid");
         expect(doc, "string(//intermittent-technology/period[@year='2025']/value-factor-calculator/value-factor-slope)", "-1.443");
@@ -184,9 +188,27 @@ public class NewTechnologyWidgetXmlTest {
         expect(doc, "string(//stub-technology/period[@year='2025']/electric-sector-market)", "California grid");
         pv.globalDb = false;
         doc = generate(pv);
-        expect(doc, "count(//region/pass-through-sector/subsector/intermittent-technology)", "1");
+        expect(doc, "count(//region/pass-through-sector/nesting-subsector[@name='solar']/subsector[@name='PV_int']/intermittent-technology)", "1");
         expect(doc, "string(//intermittent-technology/period[@year='2025']/minicam-energy-input/market-name)", "CA");
         expect(doc, "count(//intermittent-technology/period[@year='2025']/minicam-energy-input)", "1");
+
+        // Multi-region automatic GCAM-USA grid market resolution (blank and "auto")
+        for (String gridSetting : List.of("", "auto")) {
+            TechnologySpec multiPv = buildAdvancedSolarPvSpec();
+            multiPv.selectedRegions = List.of("AL", "AZ", "CA");
+            multiPv.performance.put("electric-sector-market", gridSetting);
+            doc = generate(multiPv);
+            expect(doc, "string(//region[@name='AL']//stub-technology/period[@year='2025']/electric-sector-market)", "Southeast grid");
+            expect(doc, "string(//region[@name='AZ']//stub-technology/period[@year='2025']/electric-sector-market)", "Southwest grid");
+            expect(doc, "string(//region[@name='CA']//stub-technology/period[@year='2025']/electric-sector-market)", "California grid");
+            expect(doc, "string(//region[@name='AL']//stub-technology/period[@year='2025']/minicam-energy-input/market-name)", "AL");
+            expect(doc, "string(//region[@name='AZ']//stub-technology/period[@year='2025']/minicam-energy-input/market-name)", "AZ");
+            expect(doc, "string(//region[@name='CA']//stub-technology/period[@year='2025']/minicam-energy-input/market-name)", "CA");
+        }
+        TechnologySpec unmappedPv = buildAdvancedSolarPvSpec();
+        unmappedPv.selectedRegions = List.of("USA");
+        unmappedPv.performance.put("electric-sector-market", "");
+        expectStructureInvalid(unmappedPv, "grid market");
 
         TechnologySpec standard = buildAdvancedBiofuelsSpec();
         standard.endShareWeight = "0.25";
@@ -251,8 +273,8 @@ public class NewTechnologyWidgetXmlTest {
         expect(doc, "count(//technology/period[@year='2030'])", "0");
 
         TechnologySpec pv = buildAdvancedSolarPvSpec();
-        pv.inputRows = List.of(new InputRow("2025", "global solar resource", "0.8"),
-                new InputRow("2035", "global solar resource", "1"));
+        pv.inputRows = List.of(new InputRow("2025", "PV_resource", "0.8"),
+                new InputRow("2035", "PV_resource", "1"));
         doc = generate(pv);
         expect(doc, "string(//intermittent-technology/period[@year='2100']/input-capital/capital-overnight)", "246");
         expect(doc, "string(//intermittent-technology/period[@year='2100']/minicam-energy-input/efficiency)", "1");
@@ -336,7 +358,7 @@ public class NewTechnologyWidgetXmlTest {
             doc = generate(spec);
             expect(doc, "string(//tranTechnology/period[@year='2025']/loadFactor)", "1.83");
             expect(doc, "count(//capacity-factor | //electric-sector-market | //value-factor-calculator)", "0");
-            expect(doc, "count(//region/pass-through-sector/tranSubsector)", "1");
+            expect(doc, "count(//region/pass-through-sector/nesting-subsector[@name='solar']/tranSubsector[@name='PV_int'])", "1");
             restored = NewTechnologyMetadata.decode(NewTechnologyWidget.generateXml(spec));
             if (!"Passenger".equals(restored.transportService) || !NewTechnologyWidget.FAMILY_TRANSPORTATION.equals(restored.technologyFamily))
                 throw new AssertionError("Transport family/service not persisted");

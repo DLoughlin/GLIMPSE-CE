@@ -107,8 +107,11 @@ public class NewTechnologyMetadataSelfTest {
         TechnologySpec restored = NewTechnologyMetadata.decode(NewTechnologyWidget.generateXml(nullable));
         check(restored.selectedRegions.isEmpty() && restored.historicalYears.isEmpty(), "Nullable lists not handled");
         String comment = NewTechnologyMetadata.encode(nullable);
-        restored = expectRecovery("<!--" + comment.replace("#Tech name: \n", "#Tech name: broken\\\n")
-                .replace("#Sector name: \n", "#Sector name: electricity\n#Sector name: ignored\n#Future option: value\n") + "-->");
+        check(!comment.contains("#Performance ") && !comment.contains("#Tech name:")
+                && !comment.contains("#Regions:") && !comment.contains("#Historical years:"),
+                "Empty metadata lines should be omitted");
+        restored = expectRecovery("<!--" + comment.replace("#Vintaged: true\n",
+                "#Vintaged: true\n#Tech name: broken\\\n#Sector name: electricity\n#Sector name: ignored\n#Future option: value\n") + "-->");
         check(restored.techName.equals("") && restored.sectorName.equals("electricity"), "Malformed escape or duplicate lost readable data");
         for (boolean endUse : new boolean[] { false, true }) {
             TechnologySpec spec = new TechnologySpec();
