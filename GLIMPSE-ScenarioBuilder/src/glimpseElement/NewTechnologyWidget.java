@@ -135,6 +135,61 @@ public class NewTechnologyWidget {
     private static final String PLACEMENT_GLOBAL_DB = "Global Tech Database (all regions)";
     private static final String PLACEMENT_REGION = "Selected Regions (full definition)";
 
+    // Exact GCAM-USA state/DC -> <electric-sector-market> mapping from elec_segments_water_USA.xml.
+    private static final Map<String, String> GCAM_USA_GRID_MARKET_BY_STATE = Map.ofEntries(
+            Map.entry("AK", "Alaska grid"),
+            Map.entry("AL", "Southeast grid"),
+            Map.entry("AR", "Southeast grid"),
+            Map.entry("AZ", "Southwest grid"),
+            Map.entry("CA", "California grid"),
+            Map.entry("CO", "Southwest grid"),
+            Map.entry("CT", "New England grid"),
+            Map.entry("DC", "Mid-Atlantic grid"),
+            Map.entry("DE", "Mid-Atlantic grid"),
+            Map.entry("FL", "Florida grid"),
+            Map.entry("GA", "Southeast grid"),
+            Map.entry("HI", "Hawaii grid"),
+            Map.entry("IA", "Central Northwest grid"),
+            Map.entry("ID", "Northwest grid"),
+            Map.entry("IL", "Central Northeast grid"),
+            Map.entry("IN", "Central East grid"),
+            Map.entry("KS", "Central Southwest grid"),
+            Map.entry("KY", "Central East grid"),
+            Map.entry("LA", "Southeast grid"),
+            Map.entry("MA", "New England grid"),
+            Map.entry("MD", "Mid-Atlantic grid"),
+            Map.entry("ME", "New England grid"),
+            Map.entry("MI", "Central East grid"),
+            Map.entry("MN", "Central Northwest grid"),
+            Map.entry("MO", "Central Northeast grid"),
+            Map.entry("MS", "Southeast grid"),
+            Map.entry("MT", "Northwest grid"),
+            Map.entry("NC", "Southeast grid"),
+            Map.entry("ND", "Central Northwest grid"),
+            Map.entry("NE", "Central Northwest grid"),
+            Map.entry("NH", "New England grid"),
+            Map.entry("NJ", "Mid-Atlantic grid"),
+            Map.entry("NM", "Southwest grid"),
+            Map.entry("NV", "Northwest grid"),
+            Map.entry("NY", "New York grid"),
+            Map.entry("OH", "Central East grid"),
+            Map.entry("OK", "Central Southwest grid"),
+            Map.entry("OR", "Northwest grid"),
+            Map.entry("PA", "Mid-Atlantic grid"),
+            Map.entry("RI", "New England grid"),
+            Map.entry("SC", "Southeast grid"),
+            Map.entry("SD", "Central Northwest grid"),
+            Map.entry("TN", "Southeast grid"),
+            Map.entry("TX", "Texas grid"),
+            Map.entry("UT", "Northwest grid"),
+            Map.entry("VA", "Southeast grid"),
+            Map.entry("VT", "New England grid"),
+            Map.entry("WA", "Northwest grid"),
+            Map.entry("WI", "Central Northeast grid"),
+            Map.entry("WV", "Central East grid"),
+            Map.entry("WY", "Southwest grid")
+    );
+
     private final GLIMPSEVariables vars = GLIMPSEVariables.getInstance();
     private final GLIMPSEFiles files = GLIMPSEFiles.getInstance();
     private final GLIMPSEStyles styles = GLIMPSEStyles.getInstance();
@@ -450,8 +505,8 @@ public class NewTechnologyWidget {
             }
         });
 
-        subsectorCombo = createEditableComboBox("Select or type subsector (e.g., gas)", techBoundSubsectors);
-        subsectorCombo.setTooltip(new Tooltip("Filtered by selected supplysector from tech_bnd_list; type a custom name if needed."));
+        subsectorCombo = createEditableComboBox("Select or type subsector (e.g., solar => PV_int)", techBoundSubsectors);
+        subsectorCombo.setTooltip(new Tooltip("Filtered by selected supplysector from tech_bnd_list; use 'nesting => leaf' for nested subsectors (e.g., solar => PV_int for GCAM-USA electricity segments)."));
         subsectorCombo.setOnAction(e -> {
             if (!updatingTechBoundCombos) {
                 syncSubsectorExistsCheckbox();
@@ -825,8 +880,8 @@ public class NewTechnologyWidget {
             }
         });
 
-        inputNameCombo = createEditableComboBox("Select or type input (e.g., regional natural gas)", techBoundInputs);
-        inputNameCombo.setTooltip(new Tooltip("Loaded from tech_bnd_list at runtime; type a custom input name if needed."));
+        inputNameCombo = createEditableComboBox("Select or type input (e.g., regional natural gas, PV_resource)", techBoundInputs);
+        inputNameCombo.setTooltip(new Tooltip("Loaded from tech_bnd_list at runtime; type a custom input name if needed. For GCAM-USA utility PV (solar_reeds_USA.xml), use 'PV_resource' instead of 'global solar resource'."));
         inputNameCombo.getEditor().setOnAction(e -> addInput());
         HBox.setHgrow(inputNameCombo, Priority.ALWAYS);
 
@@ -1346,6 +1401,11 @@ public class NewTechnologyWidget {
                 { "trial-market-name", "Trial market name:" },
                 { "electric-sector-market", "Electric grid market:" }
         });
+        performanceFields.get("electric-sector-name").setPromptText("e.g., electricity (not segment name)");
+        performanceFields.get("electric-sector-name").setTooltip(new Tooltip("GCAM-USA elec_segments_water_USA.xml uses 'electricity', not 'intermediate generation'."));
+        performanceFields.get("trial-market-name").setPromptText("e.g., solar");
+        performanceFields.get("electric-sector-market").setPromptText("Blank/auto = per-state GCAM-USA grid");
+        performanceFields.get("electric-sector-market").setTooltip(new Tooltip("Leave blank (or enter 'auto') to map each checked US state/DC to its own grid region automatically (e.g., AL->Southeast grid, AZ->Southwest grid, CA->California grid). Enter an explicit name to override."));
         intermittentSettingsPane.getChildren().add(valueFactorCheckBox);
         valueFactorSettingsPane = buildPerformancePanel("Value-factor calculator", new String[][] {
                 { "value-factor-intercept", "Intercept:" }, { "value-factor-slope", "Slope:" }
@@ -1371,7 +1431,7 @@ public class NewTechnologyWidget {
         advanced.setAnimated(false);
         resolvedClassLabel = new Label();
         resolvedClassLabel.setWrapText(true);
-        Label hint = new Label("Inactive settings are retained for switching back and in metadata, but are not validated or emitted. Performance values apply to every period. Electricity grid market applies to every selected region; use separate components for different grids. Select the actual sector XML class; no sector class or numeric benchmark is guessed.");
+        Label hint = new Label("Inactive settings are retained for switching back and in metadata, but are not validated or emitted. Performance values apply to every period. Leave Electric grid market blank (or 'auto') to resolve each GCAM-USA state/DC to its own grid region automatically. For GCAM-USA utility PV, use sector 'intermediate generation' (pass-through-sector), nested subsector 'solar => PV_int', input 'PV_resource', and electric-sector-name 'electricity'. Select the actual sector XML class; no numeric benchmark is guessed.");
         hint.setWrapText(true);
         updateStructureUiState();
         return wrapSection("9. GCAM Structure & Performance", new VBox(10, common, resolvedClassLabel,
@@ -1958,6 +2018,7 @@ public class NewTechnologyWidget {
         updateSectionCompletion(8, errors.size() == sectionStart);
         sectionStart = errors.size();
         TechnologySpec structure = new TechnologySpec();
+        structure.selectedRegions = getSelectedRegions();
         captureStructureSettings(structure);
         errors.addAll(validateStructureSettings(structure));
         updateSectionCompletion(9, errors.size() == sectionStart);
@@ -2115,8 +2176,26 @@ public class NewTechnologyWidget {
             errors.add("Capacity factor must be greater than 0 and at most 1.");
         }
         if (settings.intermittent()) {
-            for (String key : List.of("electric-sector-name", "trial-market-name", "electric-sector-market")) {
+            for (String key : List.of("electric-sector-name", "trial-market-name")) {
                 if (safeTrim(spec.performance.get(key)).isEmpty()) errors.add("PV/intermittent technology requires " + key + " in section 9.");
+            }
+            String marketSetting = safeTrim(spec.performance.get("electric-sector-market"));
+            if (marketSetting.isEmpty() || "auto".equalsIgnoreCase(marketSetting)) {
+                List<String> regions = spec.selectedRegions != null ? spec.selectedRegions : List.of();
+                if (regions.isEmpty()) {
+                    errors.add("PV/intermittent technology requires electric-sector-market (or select US states/DC for automatic GCAM-USA grid mapping).");
+                } else {
+                    List<String> unmapped = new ArrayList<>();
+                    for (String r : regions) {
+                        if (resolveElectricSectorMarket(spec, r).isEmpty()) {
+                            unmapped.add(r);
+                        }
+                    }
+                    if (!unmapped.isEmpty()) {
+                        errors.add("No built-in GCAM-USA grid market for region(s): " + String.join(", ", unmapped)
+                                + ". Enter an explicit electric-sector-market in section 9.");
+                    }
+                }
             }
         }
         if (settings.valueFactor()) {
@@ -2270,8 +2349,8 @@ public class NewTechnologyWidget {
                 Element stubTech = doc.createElement("stub-technology");
                 stubTech.setAttribute("name", techName);
                 leafSubsector.appendChild(stubTech);
-                if (spec.regionalInputMarket || getStructureSettings(spec).intermittent()
-                        && !safeTrim(spec.performance.get("electric-sector-market")).isEmpty()) {
+                if (spec.regionalInputMarket || (getStructureSettings(spec).intermittent()
+                        && !resolveElectricSectorMarket(spec, regionName).isEmpty())) {
                     for (int year : allYears) {
                         Element period = doc.createElement("period");
                         period.setAttribute("year", String.valueOf(year));
@@ -2586,7 +2665,19 @@ public class NewTechnologyWidget {
             }
         }
         if (getStructureSettings(spec).intermittent())
-            appendText(doc, period, "electric-sector-market", spec.performance.get("electric-sector-market"));
+            appendText(doc, period, "electric-sector-market", resolveElectricSectorMarket(spec, region));
+    }
+
+    /**
+     * Returns the explicit electric-sector-market if provided, or resolves US states/DC
+     * to their GCAM-USA grid market when blank or set to "auto".
+     */
+    public static String resolveElectricSectorMarket(TechnologySpec spec, String region) {
+        String explicit = safeTrim(spec.performance.get("electric-sector-market"));
+        if (!explicit.isEmpty() && !"auto".equalsIgnoreCase(explicit)) {
+            return explicit;
+        }
+        return GCAM_USA_GRID_MARKET_BY_STATE.getOrDefault(safeTrim(region).toUpperCase(Locale.ROOT), "");
     }
 
     private void saveXmlFile() {

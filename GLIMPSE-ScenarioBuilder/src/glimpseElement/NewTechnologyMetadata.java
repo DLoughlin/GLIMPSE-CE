@@ -97,12 +97,19 @@ public final class NewTechnologyMetadata {
         StringBuilder text = new StringBuilder("\n" + HEADER + "\n#" + MARKER + " v4\n"
                 + "#Scenario component type: New Technology\n");
         for (String key : new TreeSet<>(p.stringPropertyNames())) {
-            if (!key.contains(".") && !key.equals("version"))
-                text.append('#').append(label(key)).append(": ").append(escape(p.getProperty(key))).append('\n');
+            if (!key.contains(".") && !key.equals("version")) {
+                String value = p.getProperty(key);
+                if (value.isEmpty() && OPTIONAL_EMPTY_KEYS.contains(key)) continue;
+                text.append('#').append(label(key)).append(": ").append(escape(value)).append('\n');
+            }
         }
-        for (String key : performanceKeys())
-            text.append("#Performance ").append(key).append(": ")
-                    .append(escape(p.getProperty("performance." + key))).append('\n');
+        for (String key : performanceKeys()) {
+            String value = p.getProperty("performance." + key);
+            if (!value.isEmpty()) {
+                text.append("#Performance ").append(key).append(": ")
+                        .append(escape(value)).append('\n');
+            }
+        }
         appendRows(text, p, "regions", "Regions", "");
         appendRows(text, p, "years", "Historical years", "");
         appendRows(text, p, "inputs", "Input data (Year, Name, Value)", ".year", ".name", ".value");
@@ -150,6 +157,7 @@ public final class NewTechnologyMetadata {
 
     private static void appendRows(StringBuilder text, Properties p, String group, String label, String... suffixes) {
         int n = count(p, group);
+        if (n == 0) return;
         if (suffixes.length == 1) {
             List<String> values = new ArrayList<>();
             for (int i = 0; i < n; i++) values.add(escape(get(p, group + "." + i)));
@@ -249,11 +257,16 @@ public final class NewTechnologyMetadata {
         TechnologySpec s = new TechnologySpec();
         // Seed only scalar settings, leaving absent table rows absent rather than inventing data.
         Properties defaults = readReadable(encode(s), new ArrayList<>());
+        for (String key : OPTIONAL_EMPTY_KEYS) put(defaults, key, "");
+        for (String key : performanceKeys()) put(defaults, "performance." + key, "");
         for (String key : defaults.stringPropertyNames()) {
             if (key.endsWith(".count") || List.of("version", "inputMetric", "technologyFamily", "intermittent",
                     "valueFactor", "overrideTechnologyClass", "transportService").contains(key)) continue;
             if (!p.containsKey(key)) {
-                warnings.add("Missing setting " + labelForWarning(key) + "; used the dialog default.");
+                boolean omittedEmpty = key.startsWith("performance.") || OPTIONAL_EMPTY_KEYS.contains(key);
+                if (!omittedEmpty) {
+                    warnings.add("Missing setting " + labelForWarning(key) + "; used the dialog default.");
+                }
                 put(p, key, defaults.getProperty(key));
             }
         }
@@ -423,6 +436,9 @@ public final class NewTechnologyMetadata {
     private static void put(Properties p, String key, Object value) {
         p.setProperty(key, value == null ? "" : value.toString());
     }
+
+    private static final List<String> OPTIONAL_EMPTY_KEYS = List.of(
+            "sectorName", "subsectorName", "techName", "primaryOutput", "outputUnits");
 
     private static List<String> performanceKeys() {
         return List.of("loadFactor", "capacity-factor", "electric-sector-name", "trial-market-name",
