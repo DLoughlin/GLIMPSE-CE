@@ -51,6 +51,8 @@ import glimpseElement.NewTechnologyMetadata;
 import glimpseElement.NewTechnologyWidget;
 import glimpseElement.ScenarioRow;
 import glimpseElement.ScenarioTable;
+import glimpseElement.ShareWeightMetadata;
+import glimpseElement.ShareWeightSpecifierWidget;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Button;
@@ -225,6 +227,19 @@ public class PaneComponentLibrary extends gui.ScenarioBuilder {
 								+ (details.size() > 12 ? "\n... and " + (details.size() - 12) + " additional recovery warning(s)." : ""));
 					}
 					new NewTechnologyWidget().showEdit(new File(componentFilePath), spec, this::refreshComponentLibraryTable);
+					return;
+				}
+				List<String> swWarnings = new ArrayList<>();
+				ShareWeightSpecifierWidget.ShareWeightSpec swSpec = ShareWeightMetadata.decode(xml, swWarnings);
+				if (swSpec != null) {
+					if (!swWarnings.isEmpty()) {
+						List<String> details = swWarnings.stream().distinct().toList();
+						utils.warningMessage("Share weight component settings were loaded on a best-effort basis. "
+								+ "Some metadata may be incompatible, missing, or unreadable; settings may have been skipped or defaulted. "
+								+ "Review all settings before saving.\n\n• " + String.join("\n• ", details.stream().limit(12).toList())
+								+ (details.size() > 12 ? "\n... and " + (details.size() - 12) + " additional recovery warning(s)." : ""));
+					}
+					new ShareWeightSpecifierWidget().showEdit(new File(componentFilePath), swSpec, this::refreshComponentLibraryTable);
 					return;
 				}
 			} catch (Exception ex) {

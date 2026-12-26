@@ -35,7 +35,7 @@
  */
 package gui;
 
-import static javafx.stage.Modality.APPLICATION_MODAL;
+import static javafx.stage.Modality.NONE;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -228,7 +228,7 @@ public class ScenarioComponentCreatorDialog extends gui.ScenarioBuilder {
 				stageWithTabs.initOwner(dialogOwner);
 			} catch (Exception ignored) {}
 		}
-		stageWithTabs.initModality(APPLICATION_MODAL);
+		stageWithTabs.initModality(NONE);
 		Scene scene = new Scene(dialogPane, dialogWidth, dialogHeight);
 		try {
 			String css = CSSResourceManager.getModernCssUrl();

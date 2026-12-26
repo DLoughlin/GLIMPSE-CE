@@ -149,10 +149,8 @@ public class ConversionFactorsWidget {
             Window owner = UtilsDialogs.getPrimaryOwnerWindow();
             if (owner != null) {
                 stage.initOwner(owner);
-                stage.initModality(Modality.WINDOW_MODAL);
-            } else {
-                stage.initModality(Modality.NONE);
             }
+            stage.initModality(Modality.NONE);
         } catch (Exception ignored) {
             stage.initModality(Modality.NONE);
         }

@@ -306,10 +306,8 @@ public class NewTechnologyWidget {
             Window owner = UtilsDialogs.getPrimaryOwnerWindow();
             if (owner != null) {
                 stage.initOwner(owner);
-                stage.initModality(Modality.WINDOW_MODAL);
-            } else {
-                stage.initModality(Modality.NONE);
             }
+            stage.initModality(Modality.NONE);
         } catch (Exception ignored) {
             stage.initModality(Modality.NONE);
         }
@@ -436,7 +434,7 @@ public class NewTechnologyWidget {
         VBox vbox = new VBox(4);
         vbox.setPadding(new Insets(8, 10, 4, 10));
 
-        Label titleLabel = new Label("Specify New Technology (GCAM 9.1 XML)");
+        Label titleLabel = new Label("New Technology Specifier (GCAM 9.1 XML)");
         titleLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold;");
 
         Button toggleSectionsButton = new Button("+/-");
@@ -1501,7 +1499,7 @@ public class NewTechnologyWidget {
 
         Button closeButton = new Button("Close");
         closeButton.setOnAction(e -> {
-            if (!dirty || utils.confirmAction("Close Specify New Technology and discard unsaved changes?")) {
+            if (!dirty || utils.confirmAction("Close New Technology Specifier and discard unsaved changes?")) {
                 stage.close();
             }
         });

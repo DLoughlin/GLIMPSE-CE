@@ -39,6 +39,7 @@ import glimpseElement.ConversionFactorsWidget;
 import glimpseElement.CsvToXmlWidget;
 import glimpseElement.LogConfigEditorWidget;
 import glimpseElement.NewTechnologyWidget;
+import glimpseElement.ShareWeightSpecifierWidget;
 import glimpseElement.XmlHeaderInspectorWidget;
 import glimpseUtil.GLIMPSEFiles;
 import glimpseUtil.GLIMPSEUtils;
@@ -111,11 +112,13 @@ public final class SetupMenuTools {
 
         // --- Additional Tools Submenu ---
         menuAdditionalTools.getItems().addAll(
-            createMenuItem("Specify New Technology", () -> new NewTechnologyWidget().createAndShow()),
-            createMenuItem("GCAM Conversion Factors", () -> new ConversionFactorsWidget().createAndShow()),
-            createMenuItem("Edit Log Configuration", () -> new LogConfigEditorWidget().createAndShow()),
+            createMenuItem("New Technology Specifier", () -> new NewTechnologyWidget().createAndShow()),
+            createMenuItem("Tech Share Weight Specifier", () -> new ShareWeightSpecifierWidget().createAndShow()),
+            createMenuItem("XML Header Inspector", () -> new XmlHeaderInspectorWidget().createAndShow()),
+            createMenuItem("Log Configurator", () -> new LogConfigEditorWidget().createAndShow()),
+            new SeparatorMenuItem(),
             createMenuItem("CSV to XML Tool", () -> new CsvToXmlWidget().createAndShow()),
-            createMenuItem("XML Header Inspector", () -> new XmlHeaderInspectorWidget().createAndShow())
+            createMenuItem("GCAM Conversion Factors", () -> new ConversionFactorsWidget().createAndShow())
         );
         
         menuTools.getItems().add(menuAdditionalTools);
