@@ -1,8 +1,8 @@
-# Edit Log Configuration - Quick Start Guide
+# Log Configurator - Quick Start Guide
 
 ## Launch
 
-- **From ScenarioBuilder:** **Tools** → **Edit Log Configuration**
+- **From ScenarioBuilder:** **Tools** → **Additional Tools** → **Log Configurator**
 - **Standalone JAR:**
   ```powershell
   java -jar LogConfigEditor.jar

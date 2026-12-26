@@ -1,9 +1,9 @@
-# Specify New Technology - Quick Start Guide
+# New Technology Specifier - Quick Start Guide
 
 ## Launch
 
 1. Open **GLIMPSE-CE ScenarioBuilder**.
-2. Click **Tools** → **Specify New Technology**.
+2. Click **Tools** → **Additional Tools** → **New Technology Specifier**.
 3. The window opens as a split pane:
    - **Left pane:** 9 collapsible form sections (use the **+/-** button in the header to expand or collapse all sections at once).
    - **Right pane:** **Live GCAM 9.1 XML Preview** with a **Find** bar (**Ctrl+F**, **Find Next**, **Match case**, **Esc** to close).

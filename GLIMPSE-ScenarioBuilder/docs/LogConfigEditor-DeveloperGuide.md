@@ -1,10 +1,10 @@
-# Edit Log Configuration - Developer Guide
+# Log Configurator - Developer Guide
 
 ## Architecture & File Locations
 
 - **Widget / Editor:** `GLIMPSE-ScenarioBuilder/src/glimpseElement/LogConfigEditorWidget.java` (~1,616 lines)
 - **Standalone Launcher:** `GLIMPSE-ScenarioBuilder/src/glimpseElement/LogConfigEditorLauncher.java` (~126 lines)
-- **Menu Integration:** `GLIMPSE-ScenarioBuilder/src/glimpseBuilder/SetupMenuTools.java` (`Tools` → `Edit Log Configuration`)
+- **Menu Integration:** `GLIMPSE-ScenarioBuilder/src/glimpseBuilder/SetupMenuTools.java` (`Tools` → `Additional Tools` → `Log Configurator`)
 
 ### Key Classes
 

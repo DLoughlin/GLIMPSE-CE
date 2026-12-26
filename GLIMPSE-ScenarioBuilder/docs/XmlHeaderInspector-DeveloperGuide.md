@@ -4,7 +4,7 @@
 
 - **Widget / Editor:** `GLIMPSE-ScenarioBuilder/src/glimpseElement/XmlHeaderInspectorWidget.java` (~1,827 lines)
 - **Standalone Launcher:** `GLIMPSE-ScenarioBuilder/src/glimpseElement/XmlHeaderInspectorLauncher.java` (~226 lines)
-- **Menu Integration:** `GLIMPSE-ScenarioBuilder/src/glimpseBuilder/SetupMenuTools.java` (`Tools` → `XML Header Inspector`)
+- **Menu Integration:** `GLIMPSE-ScenarioBuilder/src/glimpseBuilder/SetupMenuTools.java` (`Tools` → `Additional Tools` → `XML Header Inspector`)
 
 ### Key Classes
 

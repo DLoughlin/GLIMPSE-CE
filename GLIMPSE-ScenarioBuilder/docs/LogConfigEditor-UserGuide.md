@@ -1,11 +1,11 @@
-# Edit Log Configuration - User Guide
+# Log Configurator - User Guide
 
-The **Edit Log Configuration** tool (`LogConfigEditorWidget`) lets you view, search, edit, validate, compare, and save GCAM `log_conf.xml` logger settings from a graphical interface instead of editing raw XML.
+The **Log Configurator** tool (`LogConfigEditorWidget`) lets you view, search, edit, validate, compare, and save GCAM `log_conf.xml` logger settings from a graphical interface instead of editing raw XML.
 
 ## 1) Starting the Tool
 
 ### From GLIMPSE-CE ScenarioBuilder
-- Click **Tools** → **Edit Log Configuration**.
+- Click **Tools** → **Additional Tools** → **Log Configurator**.
 
 ### Standalone Launcher (JAR)
 ```powershell

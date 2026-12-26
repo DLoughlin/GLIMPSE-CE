@@ -1,8 +1,8 @@
-# Edit Log Configuration - Implementation Summary
+# Log Configurator - Implementation Summary
 
 ## Overview
 
-The **Edit Log Configuration** tool provides a GUI editor and standalone launcher for GCAM `log_conf.xml` files, allowing users to search loggers, adjust warning/console verbosity levels, apply presets, validate settings, compare against defaults, preview XML output, and save changes safely.
+The **Log Configurator** tool provides a GUI editor and standalone launcher for GCAM `log_conf.xml` files, allowing users to search loggers, adjust warning/console verbosity levels, apply presets, validate settings, compare against defaults, preview XML output, and save changes safely.
 
 ## Components
 
@@ -25,7 +25,7 @@ The **Edit Log Configuration** tool provides a GUI editor and standalone launche
 
 ### 3. Menu Integration
 - **File:** `GLIMPSE-ScenarioBuilder/src/glimpseBuilder/SetupMenuTools.java`
-- **Entry:** **Tools** → **Edit Log Configuration**.
+- **Entry:** **Tools** → **Additional Tools** → **Log Configurator**.
 
 ### 4. Documentation
 - `LogConfigEditor-QuickStart.md`

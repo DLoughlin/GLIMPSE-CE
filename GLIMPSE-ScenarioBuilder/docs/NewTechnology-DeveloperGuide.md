@@ -1,13 +1,13 @@
-# Specify New Technology - Developer Guide
+# New Technology Specifier - Developer Guide
 
 ## Architecture & Design
 
-The **Specify New Technology** tool follows the established GLIMPSE-CE JavaFX widget pattern and separates UI, XML generation, metadata serialization, and automated testing.
+The **New Technology Specifier** tool follows the established GLIMPSE-CE JavaFX widget pattern and separates UI, XML generation, metadata serialization, and automated testing.
 
 ### File Locations
 - **Widget & XML generator:** `GLIMPSE-ScenarioBuilder/src/glimpseElement/NewTechnologyWidget.java`
 - **Metadata codec (v4):** `GLIMPSE-ScenarioBuilder/src/glimpseElement/NewTechnologyMetadata.java`
-- **Menu integration:** `GLIMPSE-ScenarioBuilder/src/glimpseBuilder/SetupMenuTools.java` (`Tools` → `Specify New Technology`)
+- **Menu integration:** `GLIMPSE-ScenarioBuilder/src/glimpseBuilder/SetupMenuTools.java` (`Tools` → `Additional Tools` → `New Technology Specifier`)
 - **Automated tests:**
   - `GLIMPSE-ScenarioBuilder/src/glimpseElement/NewTechnologyWidgetXmlTest.java`
   - `GLIMPSE-ScenarioBuilder/utilities/NewTechnologyMetadataSelfTest.java`
@@ -47,7 +47,7 @@ Stateless encoder/decoder for the leading XML comment (`#GLIMPSE NewTechnologyWi
 
 ## UI Structure
 
-- **Top bar:** Title (`Specify New Technology (GCAM 9.1 XML)`), **+/-** button (expand all sections; collapse all when all are expanded), and summary description.
+- **Top bar:** Title (`New Technology Specifier (GCAM 9.1 XML)`), **+/-** button (expand all sections; collapse all when all are expanded), and summary description.
 - **Left pane (`ScrollPane` inside `SplitPane`, divider `0.56`):** Nine collapsible `TitledPane` sections tracked in `sectionPanes`:
   1. `1. Placement & Identity`
   2. `2. Regions`
@@ -94,7 +94,7 @@ Live Preview (with Find)  /  Save XML... (FileChooserPlus)
 
 In `SetupMenuTools.java`:
 ```java
-createMenuItem("Specify New Technology", () -> new NewTechnologyWidget().createAndShow()),
+createMenuItem("New Technology Specifier", () -> new NewTechnologyWidget().createAndShow()),
 ```
 
 ## Dependencies

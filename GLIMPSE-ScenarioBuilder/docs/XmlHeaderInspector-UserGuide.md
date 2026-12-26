@@ -5,7 +5,7 @@ The **XML Header Inspector** is a GLIMPSE-CE tool for browsing, filtering, editi
 ## 1) Starting the Tool
 
 ### From GLIMPSE-CE ScenarioBuilder
-- Click **Tools** → **XML Header Inspector**.
+- Click **Tools** → **Additional Tools** → **XML Header Inspector**.
 
 ### Standalone Launcher (JAR)
 ```powershell

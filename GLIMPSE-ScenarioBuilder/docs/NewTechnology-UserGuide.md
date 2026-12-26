@@ -1,13 +1,13 @@
-# Specify New Technology - User Guide
+# New Technology Specifier - User Guide
 
 ## Overview
 
-**Specify New Technology** is a GLIMPSE-CE ScenarioBuilder tool for defining new GCAM 9.1 technologies and generating XML add-on files. It supports conversion and end-use technologies across general/industrial, electricity generation, and transportation sectors, with live XML preview and round-trip metadata so saved components can be reopened and edited later.
+**New Technology Specifier** is a GLIMPSE-CE ScenarioBuilder tool for defining new GCAM 9.1 technologies and generating XML add-on files. It supports conversion and end-use technologies across general/industrial, electricity generation, and transportation sectors, with live XML preview and round-trip metadata so saved components can be reopened and edited later.
 
 ## Accessing the Tool
 
 1. Open **GLIMPSE-CE ScenarioBuilder**.
-2. Click **Tools** → **Specify New Technology**.
+2. Click **Tools** → **Additional Tools** → **New Technology Specifier**.
 3. The dialog opens as a split pane:
    - **Header:** Title, **+/-** button to expand all sections (or collapse all when all are expanded), and a brief description.
    - **Left pane (scrollable):** Nine collapsible sections numbered **1** through **9**.

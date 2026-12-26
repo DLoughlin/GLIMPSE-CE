@@ -26,7 +26,7 @@ The **XML Header Inspector** enables users to inspect, filter, create, duplicate
 
 ### 3. Menu Integration
 - **File:** `GLIMPSE-ScenarioBuilder/src/glimpseBuilder/SetupMenuTools.java`
-- **Entry:** **Tools** → **XML Header Inspector**.
+- **Entry:** **Tools** → **Additional Tools** → **XML Header Inspector**.
 
 ### 4. Documentation
 - `XmlHeaderInspector-QuickStart.md`

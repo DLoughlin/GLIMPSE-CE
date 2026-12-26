@@ -1,8 +1,8 @@
-# Specify New Technology - Implementation Summary
+# New Technology Specifier - Implementation Summary
 
 ## Overview
 
-The **Specify New Technology** tool in GLIMPSE-CE ScenarioBuilder provides a full JavaFX wizard for defining GCAM 9.1 technologies, previewing generated XML live, saving add-on XML files with embedded **v4** metadata, and reopening saved components for editing.
+The **New Technology Specifier** tool in GLIMPSE-CE ScenarioBuilder provides a full JavaFX wizard for defining GCAM 9.1 technologies, previewing generated XML live, saving add-on XML files with embedded **v4** metadata, and reopening saved components for editing.
 
 ## Current Components
 
@@ -30,7 +30,7 @@ The **Specify New Technology** tool in GLIMPSE-CE ScenarioBuilder provides a ful
 
 ### 3. Menu Integration
 - **File:** `GLIMPSE-ScenarioBuilder/src/glimpseBuilder/SetupMenuTools.java`
-- **Entry:** **Tools** → **Specify New Technology** (`new NewTechnologyWidget().createAndShow()`).
+- **Entry:** **Tools** → **Additional Tools** → **New Technology Specifier** (`new NewTechnologyWidget().createAndShow()`).
 
 ### 4. Automated Tests
 - `GLIMPSE-ScenarioBuilder/src/glimpseElement/NewTechnologyWidgetXmlTest.java` — XML generation, validation, and grid market resolution.

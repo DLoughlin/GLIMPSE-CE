@@ -2,7 +2,7 @@
 
 ## Launch
 
-- **From ScenarioBuilder:** **Tools** → **XML Header Inspector**
+- **From ScenarioBuilder:** **Tools** → **Additional Tools** → **XML Header Inspector**
 - **Standalone JAR:**
   ```powershell
   java -jar XmlHeaderInspector.jar
