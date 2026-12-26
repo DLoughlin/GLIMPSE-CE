@@ -1473,8 +1473,8 @@ public class NewTechnologyWidget {
         resolvedClassLabel.setText("Resolved technology XML class: " + settings.technologyClass()
                 + (spec.overrideTechnologyClass ? " (advanced override)" : " (family default)"));
         loadFactorHint.setText("Passenger".equals(transportServiceCombo.getValue())
-                ? "Load factor represents passenger occupancy (passengers per vehicle); use the model's transport units. Must be positive; may exceed 1."
-                : "Load factor represents freight carried per vehicle (typically tonnes per vehicle); match the model's freight units. Must be positive; may exceed 1.");
+                ? "Load factor represents passenger occupancy (passengers per vehicle); for vehicles, units are EJ/billion-service-km. Must be positive; may exceed 1."
+                : "Load factor represents freight carried per vehicle (typically tonnes per vehicle); for vehicles, units are EJ/billion-service-km. Must be positive; may exceed 1.");
     }
 
     private static void setSettingsPaneActive(VBox pane, boolean active) {
