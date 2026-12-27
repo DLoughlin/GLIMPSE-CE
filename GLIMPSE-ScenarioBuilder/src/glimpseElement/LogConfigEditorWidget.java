@@ -44,6 +44,8 @@ import glimpseUtil.UtilsDialogs;
 import gui.Client;
 import java.io.File;
 import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.net.URI;
 import java.net.URL;
@@ -192,13 +194,16 @@ public class LogConfigEditorWidget {
             "5 (SEVERE) - Critical problems; run may not continue",
             "6 (NONE)");
 
+    private static final String DEFAULT_SETTINGS_FILENAME = "default_log_configurator_settings.txt";
     private static final Map<String, LoggerDefaults> HARD_DEFAULTS = buildHardDefaults();
+    private Map<String, LoggerDefaults> activeDefaults = HARD_DEFAULTS;
 
     public void createAndShow() {
         createAndShow(null);
     }
 
     public void createAndShow(File initialFile) {
+        activeDefaults = loadDefaults();
         stage = new Stage();
         stage.setTitle("Log Configurator");
         try {
@@ -756,7 +761,7 @@ public class LogConfigEditorWidget {
             return;
         }
         for (LoggerModel current : allLoggers) {
-            LoggerDefaults defaults = HARD_DEFAULTS.get(current.name);
+            LoggerDefaults defaults = activeDefaults.get(current.name);
             if (defaults != null) {
                 defaults.applyTo(current);
             }
@@ -770,9 +775,9 @@ public class LogConfigEditorWidget {
         applyCurrentSelectionToModel();
         StringBuilder diff = new StringBuilder();
         for (LoggerModel logger : allLoggers) {
-            LoggerDefaults defaults = HARD_DEFAULTS.get(logger.name);
+            LoggerDefaults defaults = activeDefaults.get(logger.name);
             if (defaults == null) {
-                diff.append("No hard default exists for logger: ").append(logger.name).append("\n");
+                diff.append("No default exists for logger: ").append(logger.name).append("\n");
                 continue;
             }
             appendFieldDiff(diff, logger.name, "Type", defaults.type, logger.type);
@@ -788,7 +793,7 @@ public class LogConfigEditorWidget {
         UtilsDialogs.applyDialogTheme(alert);
         applyAppFontStyle(alert.getDialogPane());
         alert.setTitle("Compare to Default");
-        alert.setHeaderText("Differences from hard-coded defaults");
+        alert.setHeaderText("Differences from default settings");
         alert.getDialogPane().setExpandableContent(new TextArea(diff.length() == 0 ? "No differences." : diff.toString()));
         alert.getDialogPane().setExpanded(true);
         alert.showAndWait();
@@ -1053,6 +1058,73 @@ public class LogConfigEditorWidget {
         return value == 0 || value == 1;
     }
 
+    private Map<String, LoggerDefaults> loadDefaults() {
+        Map<String, LoggerDefaults> merged = new HashMap<String, LoggerDefaults>(HARD_DEFAULTS);
+        File settingsFile = resolveDefaultSettingsFile();
+        if (settingsFile == null || !settingsFile.isFile()) {
+            return Collections.unmodifiableMap(merged);
+        }
+        int loadedCount = 0;
+        try {
+            List<String> lines = Files.readAllLines(settingsFile.toPath(), StandardCharsets.UTF_8);
+            for (String rawLine : lines) {
+                String line = rawLine == null ? "" : rawLine.trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+                String[] parts = line.split(",", 7);
+                if (parts.length < 7) {
+                    System.err.println("LogConfigEditorWidget: skipping malformed default line in "
+                            + settingsFile.getName() + ": " + line);
+                    continue;
+                }
+                String name = parts[0].trim();
+                if ("name".equalsIgnoreCase(name)) {
+                    continue; // header row
+                }
+                if (name.isEmpty()) {
+                    continue;
+                }
+                putHardDefault(merged,
+                        name,
+                        parts[1].trim(),
+                        parts[2].trim(),
+                        parts[3].trim(),
+                        parts[4].trim(),
+                        parts[5].trim(),
+                        parts[6].trim());
+                loadedCount++;
+            }
+            System.out.println("LogConfigEditorWidget: loaded " + loadedCount
+                    + " default logger setting(s) from " + settingsFile.getAbsolutePath());
+        } catch (Exception ex) {
+            System.err.println("LogConfigEditorWidget: unable to read " + settingsFile.getAbsolutePath()
+                    + "; using built-in defaults: " + ex.getMessage());
+            return HARD_DEFAULTS;
+        }
+        return Collections.unmodifiableMap(merged);
+    }
+
+    private File resolveDefaultSettingsFile() {
+        List<File> candidates = new ArrayList<File>();
+        candidates.add(new File("config", DEFAULT_SETTINGS_FILENAME));
+        candidates.add(new File("GLIMPSE-ScenarioBuilder" + File.separator + "config", DEFAULT_SETTINGS_FILENAME));
+        try {
+            String glimpseDir = vars.getGlimpseDir();
+            if (glimpseDir != null && !glimpseDir.trim().isEmpty()) {
+                candidates.add(new File(glimpseDir, "GLIMPSE-ScenarioBuilder" + File.separator + "config" + File.separator + DEFAULT_SETTINGS_FILENAME));
+                candidates.add(new File(glimpseDir, "config" + File.separator + DEFAULT_SETTINGS_FILENAME));
+            }
+        } catch (Exception ignored) {
+        }
+        for (File candidate : candidates) {
+            if (candidate.isFile()) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
     private static Map<String, LoggerDefaults> buildHardDefaults() {
         Map<String, LoggerDefaults> defaults = new HashMap<String, LoggerDefaults>();
         putHardDefault(defaults, "main_log", "PlainTextLogger", "logs/main_log.txt", "0", "1", "2", "{date}:{time}");
@@ -1263,7 +1335,7 @@ public class LogConfigEditorWidget {
         if (model == null || model.name == null) {
             return;
         }
-        LoggerDefaults defaults = HARD_DEFAULTS.get(model.name);
+        LoggerDefaults defaults = activeDefaults.get(model.name);
         if (defaults == null) {
             return;
         }
@@ -1294,7 +1366,7 @@ public class LogConfigEditorWidget {
         if (model == null || model.name == null) {
             return false;
         }
-        LoggerDefaults defaults = HARD_DEFAULTS.get(model.name);
+        LoggerDefaults defaults = activeDefaults.get(model.name);
         if (defaults == null) {
             return false;
         }
