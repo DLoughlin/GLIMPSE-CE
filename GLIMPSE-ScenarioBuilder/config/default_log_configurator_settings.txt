@@ -1,0 +1,14 @@
+# Default logger settings for Log Configurator
+# Format: name,type,fileName,printLevel,minLogLevel,minScreenLevel,headerMessage
+name,type,fileName,printLevel,minLogLevel,minScreenLevel,headerMessage
+main_log,PlainTextLogger,logs/main_log.txt,0,1,2,{date}:{time}
+worst_market_log,PlainTextLogger,logs/worst_market_log.txt,0,1,6,{date}:{time}
+single_market_log,PlainTextLogger,logs/single_market_log.txt,0,1,4,{date}:{time}
+solver_log,PlainTextLogger,logs/solver_log.csv,0,3,4,{date}:{time}
+calibration_log,PlainTextLogger,logs/calibration_log.txt,0,1,4,{date}:{time}
+dependency_finder_log,PlainTextLogger,logs/dependency_finder_log.txt,0,1,4,{date}:{time}
+parallel-grain-log,PlainTextLogger,logs/parallel-grain-log.txt,0,1,4,{date}:{time}
+solver-data-log,PlainTextLogger,logs/solver-data-log.txt,0,6,6,{date}:{time}
+solver-data-key,PlainTextLogger,logs/solver-data-key.txt,0,6,6,{date}:{time}
+climate-log,PlainTextLogger,logs/climate-log.txt,0,1,4,{date}:{time}
+target_finder_log,PlainTextLogger,logs/target_finder_log.txt,0,1,4,{date}:{time}

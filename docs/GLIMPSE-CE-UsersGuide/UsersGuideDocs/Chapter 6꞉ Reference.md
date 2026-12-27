@@ -158,7 +158,7 @@ The menu bar for the *Scenario Builder* includes the following menus: "File", "E
 | GCAM-USA Docs (web)                   | Opens a web browser to the GCAM-USA documentation on PNNL's GCAM GitHub site.                                                                                                                        |
 | GLIMPSE-CE GitHub site (web)          | Opens a web browser to the GLIMPSE-CE GitHub page                                                                                                                                                    |
 | GLIMPSE-CE GitHub documentation (web) | Opens a web browser to the latest version of the GLIMPSE-CE documentation                                                                                                                            |
-| About GLIMPSE-CE 2.2                  | Dates are provided listing when the *Scenario Builder*, *ModelInterface*, and GCAM were last compiled. Clicking on "About" produces an information dialog with additional information about GLIMPSE. |
+| About GLIMPSE-CE                  | Dates are provided listing when the *Scenario Builder*, *ModelInterface*, and GCAM were last compiled. Clicking on "About" produces an information dialog with additional information about GLIMPSE. |
 
 ## 6.2 Scenario components
 
