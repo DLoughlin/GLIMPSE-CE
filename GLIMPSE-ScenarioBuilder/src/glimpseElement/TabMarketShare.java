@@ -85,7 +85,7 @@ public class TabMarketShare extends PolicyTab implements Runnable {
             "Sector:EGU (EGU)", "Sector:Industry (IND)", "Sector:Industry-fuels (Fuels)","Sector:Buildings (BLD)", 
             "Sector:Trn-Onroad (Onroad)", "Sector:Trn-ALM (ALM)", "Sector:Other (OTH)" };
     private static final String[] APPLIED_TO_OPTIONS = { "All Stock", "Sales" };
-    private static final String[] CONSTRAINT_OPTIONS = { "Lower", "Fixed" };
+    private static final String[] CONSTRAINT_OPTIONS = { "Lower", "Upper", "Fixed" };
     private static final String[] TREATMENT_OPTIONS = { "Each Selected Region", "Across Selected Regions" };
     private static final String[] MODIFICATION_TYPE_OPTIONS = { "Initial and Final %", "Initial w/% Growth/yr",
              "Initial w/% Growth/pd", "Initial w/Delta/yr", "Initial w/Delta/pd" };
@@ -652,7 +652,7 @@ public class TabMarketShare extends PolicyTab implements Runnable {
                     if (s != null && s.contains("Lo")) {
                         constraint = "_Lo";
                     }
-                    if (s != null && s.contains("Hi")) {
+                    if (s != null && (s.contains("Hi") || s.contains("Up"))) {
                         constraint = "_Hi";
                     }
                     if (s != null && s.contains("Fix")) {
@@ -744,6 +744,33 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 		
 		ObservableList<String> subset_list = checkComboBoxSubset.getCheckModel().getCheckedItems();
 		ObservableList<String> superset_list = checkComboBoxSuperset.getCheckModel().getCheckedItems();
+		boolean isUpperBound = which.equals("upper");
+		List<String> effectiveSubsetList = new ArrayList<>();
+		if (isUpperBound) {
+			java.util.Set<String> subsetKeys = new java.util.HashSet<>();
+			for (String item : subset_list) {
+				if (item != null) {
+					subsetKeys.add(item.trim());
+				}
+			}
+			for (String item : superset_list) {
+				if (item != null && !subsetKeys.contains(item.trim())) {
+					effectiveSubsetList.add(item);
+				}
+			}
+			if (effectiveSubsetList.isEmpty()) {
+				try {
+					files.closeBufferedFile(bw0);
+					files.closeBufferedFile(bw1);
+					files.closeBufferedFile(bw2);
+				} catch (Exception ignored) {}
+				fileContent = null;
+				utils.warningMessage("Upper bound requires at least one technology in the Superset that is not in the Subset.");
+				return;
+			}
+		} else {
+			effectiveSubsetList.addAll(subset_list);
+		}
 		
 		String applied_to = comboBoxAppliedTo.getSelectionModel().getSelectedItem().toLowerCase().trim();
 		
@@ -758,7 +785,10 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 			String str = dataArrayList.get(i).replaceAll(" ", "").trim();
 			year_list[i] = utils.splitString(str, ",")[0];
 			value_list[i] = utils.splitString(str, ",")[1];
-			valuef_list[i] = Double.parseDouble(value_list[i]);
+			double rawVal = Double.parseDouble(value_list[i]);
+			// For an Upper bound (subset/superset <= f), enforce the equivalent RES lower bound
+			// on the complement set: (superset \ subset)/superset >= 1 - f.
+			valuef_list[i] = isUpperBound ? (1.0 - rawVal) : rawVal;
 		}
 		
 		int start_year = vars.getCalibrationYear();
@@ -776,7 +806,7 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 						start_year,
 						year_list,
 						valuef_list,
-						subset_list,
+						effectiveSubsetList,
 						superset_list,
 						utils::getUnscaledTrnOutputRatio)
 				: java.util.Collections.emptyMap();
@@ -900,9 +930,9 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 				if (((t <= max_year) && (applied_to.equals("all stock")) && ( t >= start_year))
 						|| ((t <= max_year) && (t >= min_year) && (applied_to.equals("sales")))) {
 					
-					for (int j = 0; j < subset_list.size(); j++) {
+					for (int j = 0; j < effectiveSubsetList.size(); j++) {
 						
-						String temp = subset_list.get(j);
+						String temp = effectiveSubsetList.get(j);
 						if (temp.indexOf(":") >= 0) {
 							String sector_name = utils.splitString(temp, ":")[0].trim();
 							String subsector_name = utils.splitString(temp, ":")[1].trim();
