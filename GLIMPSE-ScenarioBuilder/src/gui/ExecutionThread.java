@@ -96,6 +96,7 @@ public class ExecutionThread implements AutoCloseable {
     private final List<Future<?>> jobs = Collections.synchronizedList(new ArrayList<>());
     private final StatusChecker status = new StatusChecker();
     private final AtomicBoolean isCheckingStatus = new AtomicBoolean(false);
+    private final AtomicBoolean isShuttingDown = new AtomicBoolean(false);
     private int numDone = 0;
 
     /**
@@ -229,6 +230,7 @@ public class ExecutionThread implements AutoCloseable {
      */
     public void startUpExecutorSingle() {
         if (executorService == null) {
+            isShuttingDown.set(false);
             executorService = Executors.newSingleThreadExecutor();
         } else {
             System.err.println("ExecutorService already started.");
@@ -244,6 +246,7 @@ public class ExecutionThread implements AutoCloseable {
      */
     public void startUpExecutorMulti() {
         if (executorService == null) {
+            isShuttingDown.set(false);
             executorService = Executors.newCachedThreadPool();
         } else {
             System.err.println("ExecutorService already started.");
@@ -730,6 +733,7 @@ public class ExecutionThread implements AutoCloseable {
      * <b>Thread safety:</b> This method is thread-safe. It synchronizes on the jobs list and executor state.
      */
     public void shutdownNow() {
+        isShuttingDown.set(true);
         System.out.println("Attempting to shut down all model threads.");
         try {
             status.terminate();
@@ -911,6 +915,14 @@ public class ExecutionThread implements AutoCloseable {
                 T result = delegate.call();
                 System.out.println("[ExecutorService] COMPLETED: " + jobLabel);
                 return result;
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                if (isShuttingDown.get()) {
+                    System.out.println("[ExecutorService] INTERRUPTED during shutdown: " + jobLabel);
+                } else {
+                    System.out.println("[ExecutorService] INTERRUPTED: " + jobLabel);
+                }
+                throw ex;
             } catch (Exception ex) {
                 System.err.println("[ExecutorService] FAILED: " + jobLabel + " - " + ex.getMessage());
                 ex.printStackTrace(System.err);
