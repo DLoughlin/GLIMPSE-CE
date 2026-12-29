@@ -44,6 +44,8 @@ import java.util.Date;
 import java.util.List;
 
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
 import glimpseBuilder.XMLModifier;
 import glimpseElement.ComponentRow;
@@ -538,10 +540,9 @@ class PaneCreateScenario extends ScenarioBuilder {
                     num++;
                     String filename = temp.replace('\\', '/');
                     String relativePathname = files.getRelativePath(gcamexepath.toString(), filename);
-                    if (isPolicyTargetRunnerXml(new File(filename))) {
-                        XMLModifier.updateElementValue(xmlDoc, "Files", "Value", "policy-target-file", relativePathname);
-                        XMLModifier.updateElementValue(xmlDoc, "Bools", "Value", "find-path", "1");
-                        System.out.println("Configured policy-target-file=" + relativePathname + " and find-path=1");
+                    Document policyTargetDoc = openPolicyTargetRunnerXml(new File(filename));
+                    if (policyTargetDoc != null) {
+                        configurePolicyTargetRunner(xmlDoc, policyTargetDoc, relativePathname);
                     } else {
                         String identifier = f.getFileName();
                         if (fileList.size() > 1) identifier += "-" + num;
@@ -552,10 +553,9 @@ class PaneCreateScenario extends ScenarioBuilder {
                 // Handle direct XML component
                 String filename = vars.getScenarioComponentsDir() + File.separator + f.getFileName().replace('\\', '/');
                 String relativePathname = files.getRelativePath(gcamexepath.toString(), filename);
-                if (isPolicyTargetRunnerXml(new File(filename))) {
-                    XMLModifier.updateElementValue(xmlDoc, "Files", "Value", "policy-target-file", relativePathname);
-                    XMLModifier.updateElementValue(xmlDoc, "Bools", "Value", "find-path", "1");
-                    System.out.println("Configured policy-target-file=" + relativePathname + " and find-path=1");
+                Document policyTargetDoc = openPolicyTargetRunnerXml(new File(filename));
+                if (policyTargetDoc != null) {
+                    configurePolicyTargetRunner(xmlDoc, policyTargetDoc, relativePathname);
                 } else {
                     XMLModifier.addElement(xmlDoc, "ScenarioComponents", "Value", f.getFileName(), relativePathname);
                 }
@@ -616,20 +616,85 @@ class PaneCreateScenario extends ScenarioBuilder {
     }
 
     /**
-     * Returns true if the given XML file has a root {@code <policy-target-runner>} element.
+     * Opens the given XML file and returns its {@link Document} if its root element is
+     * {@code <policy-target-runner>}; otherwise returns {@code null}.
      */
-    private boolean isPolicyTargetRunnerXml(File xmlFile) {
+    private Document openPolicyTargetRunnerXml(File xmlFile) {
         if (xmlFile == null || !xmlFile.isFile()) {
-            return false;
+            return null;
         }
         try {
             Document doc = XMLModifier.openXmlDocument(xmlFile);
-            return doc != null
+            if (doc != null
                     && doc.getDocumentElement() != null
-                    && "policy-target-runner".equalsIgnoreCase(doc.getDocumentElement().getTagName());
+                    && "policy-target-runner".equalsIgnoreCase(doc.getDocumentElement().getTagName())) {
+                return doc;
+            }
         } catch (Exception ignored) {
-            return false;
+            return null;
         }
+        return null;
+    }
+
+    /**
+     * Configures GCAM configuration XML for a {@code <policy-target-runner>} file:
+     * sets {@code Files/Value[@name='policy-target-file']}, {@code Bools/Value[@name='find-path']=1},
+     * and sets or adds {@code Strings/Value[@name='tax-name']} if {@code <tax-name>} is present.
+     */
+    private void configurePolicyTargetRunner(Document configDoc, Document policyTargetDoc, String relativePathname) {
+        XMLModifier.updateElementValue(configDoc, "Files", "Value", "policy-target-file", relativePathname);
+        XMLModifier.updateElementValue(configDoc, "Bools", "Value", "find-path", "1");
+
+        String taxName = readTaxName(policyTargetDoc);
+        if (taxName != null && !taxName.isEmpty()) {
+            setOrAddConfigValue(configDoc, "Strings", "Value", "tax-name", taxName);
+            System.out.println("Configured policy-target-file=" + relativePathname
+                    + ", find-path=1, and tax-name=" + taxName);
+        } else {
+            System.out.println("Configured policy-target-file=" + relativePathname + " and find-path=1");
+        }
+    }
+
+    /**
+     * Reads the trimmed text content of the first {@code <tax-name>} element in a policy-target-runner document.
+     */
+    private String readTaxName(Document policyTargetDoc) {
+        if (policyTargetDoc == null) {
+            return null;
+        }
+        NodeList nodes = policyTargetDoc.getElementsByTagName("tax-name");
+        if (nodes.getLength() == 0) {
+            return null;
+        }
+        String text = nodes.item(0).getTextContent();
+        return text == null ? null : text.trim();
+    }
+
+    /**
+     * Updates an existing {@code <section>/<tag name="name">} element if present,
+     * otherwise appends a new element under the first matching {@code <section>}.
+     */
+    private void setOrAddConfigValue(Document doc, String sectionTag, String valueTag, String name, String value) {
+        NodeList sections = doc.getElementsByTagName(sectionTag);
+        if (sections.getLength() == 0) {
+            return;
+        }
+        for (int i = 0; i < sections.getLength(); i++) {
+            Element section = (Element) sections.item(i);
+            NodeList children = section.getElementsByTagName(valueTag);
+            for (int j = 0; j < children.getLength(); j++) {
+                Element child = (Element) children.item(j);
+                if (name.equals(child.getAttribute("name"))) {
+                    child.setTextContent(value);
+                    return;
+                }
+            }
+        }
+        Element firstSection = (Element) sections.item(0);
+        Element newElement = doc.createElement(valueTag);
+        newElement.setAttribute("name", name);
+        newElement.appendChild(doc.createTextNode(value));
+        firstSection.appendChild(newElement);
     }
 
     /**
