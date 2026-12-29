@@ -79,6 +79,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.Separator;
@@ -930,6 +931,8 @@ public class Client extends Application {
         new SetupMenuHelp().setup(menuHelp);
         // Add all menus to the menu bar
         menuBar.getMenus().addAll(menuFile, menuEdit, menuView, menuTools, menuHelp);
+        menuBar.setMinHeight(Region.USE_PREF_SIZE);
+        menuBar.setMaxWidth(Double.MAX_VALUE);
         return menuBar;
     }
 
@@ -1412,6 +1415,7 @@ public class Client extends Application {
         Platform.runLater(() -> {
             try {
                 root.applyCss();
+                refreshMenuBarSizingInSubtree(root);
                 root.requestLayout();
                 root.layout();
 
@@ -3184,6 +3188,17 @@ public class Client extends Application {
             node.setStyle(mergeFontStyle(node.getStyle(), fontSize));
         } catch (Exception ignored) {
         }
+        if (node instanceof MenuBar) {
+            MenuBar menuBar = (MenuBar) node;
+            try {
+                menuBar.setMinHeight(Region.USE_PREF_SIZE);
+                menuBar.setMaxWidth(Double.MAX_VALUE);
+                refreshMenuBarSizing(menuBar);
+                Platform.runLater(() -> refreshMenuBarSizing(menuBar));
+            } catch (Exception ignored) {
+            }
+            return;
+        }
         if (node instanceof Button) {
             try {
                 glimpseUtil.GLIMPSEUtils.getInstance().refreshManagedButtonSizing((Button) node);
@@ -3195,6 +3210,100 @@ public class Client extends Application {
                 applyFontSizeRecursively(child, fontSize);
             }
         }
+    }
+
+    private static void refreshMenuBarSizingInSubtree(Node node) {
+        if (node == null) {
+            return;
+        }
+        if (node instanceof MenuBar) {
+            refreshMenuBarSizing((MenuBar) node);
+            return;
+        }
+        if (node instanceof Parent) {
+            for (Node child : ((Parent) node).getChildrenUnmodifiable()) {
+                refreshMenuBarSizingInSubtree(child);
+            }
+        }
+    }
+
+    private static void refreshMenuBarSizing(MenuBar menuBar) {
+        if (menuBar == null) {
+            return;
+        }
+        try {
+            menuBar.setMinHeight(Region.USE_PREF_SIZE);
+            menuBar.setMaxWidth(Double.MAX_VALUE);
+            menuBar.applyCss();
+            ensureMenuBarButtonsFit(menuBar, getRuntimeFontSize());
+            menuBar.autosize();
+            menuBar.requestLayout();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void ensureMenuBarButtonsFit(Node node, int fallbackFontSize) {
+        if (node == null) {
+            return;
+        }
+        if (node instanceof MenuButton) {
+            MenuButton button = (MenuButton) node;
+            button.setTextOverrun(javafx.scene.control.OverrunStyle.CLIP);
+            button.setMinHeight(Region.USE_PREF_SIZE);
+            button.setMaxWidth(Double.MAX_VALUE);
+            button.applyCss();
+
+            double textWidth = measureMenuButtonTextWidth(button, fallbackFontSize);
+            // Region.getInsets() already includes padding; avoid double-counting.
+            double horizInsets = 0.0;
+            if (button.getInsets() != null) {
+                horizInsets = button.getInsets().getLeft() + button.getInsets().getRight();
+            }
+            double computedPref = button.prefWidth(-1);
+            // Add only a tiny 2px guard for subpixel rounding on scaled Windows displays.
+            double requiredWidth = Math.max(computedPref, textWidth + horizInsets + 2.0);
+            if (Double.isFinite(requiredWidth) && requiredWidth > 0.0) {
+                button.setMinWidth(Math.ceil(requiredWidth));
+                button.setPrefWidth(Region.USE_COMPUTED_SIZE);
+            } else {
+                button.setMinWidth(Region.USE_PREF_SIZE);
+            }
+            button.autosize();
+            button.requestLayout();
+        }
+        if (node instanceof Parent) {
+            for (Node child : ((Parent) node).getChildrenUnmodifiable()) {
+                ensureMenuBarButtonsFit(child, fallbackFontSize);
+            }
+        }
+    }
+
+    private static double measureMenuButtonTextWidth(MenuButton button, int fallbackFontSize) {
+        String text = button.getText();
+        javafx.scene.text.Font font = null;
+        for (Node child : button.lookupAll(".label")) {
+            if (child instanceof javafx.scene.control.Label) {
+                javafx.scene.control.Label lbl = (javafx.scene.control.Label) child;
+                lbl.setTextOverrun(javafx.scene.control.OverrunStyle.CLIP);
+                lbl.setMinWidth(Region.USE_PREF_SIZE);
+                if (lbl.getText() != null && !lbl.getText().isEmpty()) {
+                    text = lbl.getText();
+                }
+                if (lbl.getFont() != null) {
+                    font = lbl.getFont();
+                }
+            }
+        }
+        if (text == null || text.isEmpty()) {
+            return 0.0;
+        }
+        javafx.scene.text.Text helper = new javafx.scene.text.Text(text);
+        if (font != null) {
+            helper.setFont(font);
+        } else {
+            helper.setFont(javafx.scene.text.Font.font("Segoe UI", Math.max(10, fallbackFontSize)));
+        }
+        return helper.getLayoutBounds().getWidth();
     }
 
     /**

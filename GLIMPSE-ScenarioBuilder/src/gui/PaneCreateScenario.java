@@ -538,15 +538,27 @@ class PaneCreateScenario extends ScenarioBuilder {
                     num++;
                     String filename = temp.replace('\\', '/');
                     String relativePathname = files.getRelativePath(gcamexepath.toString(), filename);
-                    String identifier = f.getFileName();
-                    if (fileList.size() > 1) identifier += "-" + num;
-                    XMLModifier.addElement(xmlDoc, "ScenarioComponents", "Value", identifier, relativePathname);
+                    if (isPolicyTargetRunnerXml(new File(filename))) {
+                        XMLModifier.updateElementValue(xmlDoc, "Files", "Value", "policy-target-file", relativePathname);
+                        XMLModifier.updateElementValue(xmlDoc, "Bools", "Value", "find-path", "1");
+                        System.out.println("Configured policy-target-file=" + relativePathname + " and find-path=1");
+                    } else {
+                        String identifier = f.getFileName();
+                        if (fileList.size() > 1) identifier += "-" + num;
+                        XMLModifier.addElement(xmlDoc, "ScenarioComponents", "Value", identifier, relativePathname);
+                    }
                 }
             } else if (fileType.equals("xml")) {
                 // Handle direct XML component
-                String filename = vars.getScenarioComponentsDir() + File.separator + f.getFileName().replace('\\', '/');;
+                String filename = vars.getScenarioComponentsDir() + File.separator + f.getFileName().replace('\\', '/');
                 String relativePathname = files.getRelativePath(gcamexepath.toString(), filename);
-                XMLModifier.addElement(xmlDoc, "ScenarioComponents", "Value", f.getFileName(), relativePathname);
+                if (isPolicyTargetRunnerXml(new File(filename))) {
+                    XMLModifier.updateElementValue(xmlDoc, "Files", "Value", "policy-target-file", relativePathname);
+                    XMLModifier.updateElementValue(xmlDoc, "Bools", "Value", "find-path", "1");
+                    System.out.println("Configured policy-target-file=" + relativePathname + " and find-path=1");
+                } else {
+                    XMLModifier.addElement(xmlDoc, "ScenarioComponents", "Value", f.getFileName(), relativePathname);
+                }
             } else {
                 // Unsupported component type
                 utils.warningMessage(ERROR_PROCESS_COMPONENT + f.getFileName());
@@ -601,6 +613,23 @@ class PaneCreateScenario extends ScenarioBuilder {
 
         // Write the updated XML document to file
         XMLModifier.writeXmlDocument(xmlDoc, savedConfigFileAddress);
+    }
+
+    /**
+     * Returns true if the given XML file has a root {@code <policy-target-runner>} element.
+     */
+    private boolean isPolicyTargetRunnerXml(File xmlFile) {
+        if (xmlFile == null || !xmlFile.isFile()) {
+            return false;
+        }
+        try {
+            Document doc = XMLModifier.openXmlDocument(xmlFile);
+            return doc != null
+                    && doc.getDocumentElement() != null
+                    && "policy-target-runner".equalsIgnoreCase(doc.getDocumentElement().getTagName());
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     /**

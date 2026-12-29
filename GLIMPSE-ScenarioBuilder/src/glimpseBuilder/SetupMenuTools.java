@@ -40,6 +40,7 @@ import glimpseElement.CsvToXmlWidget;
 import glimpseElement.LogConfigEditorWidget;
 import glimpseElement.NewTechnologyWidget;
 import glimpseElement.ShareWeightSpecifierWidget;
+import glimpseElement.TargetFinderSetupWidget;
 import glimpseElement.XmlHeaderInspectorWidget;
 import glimpseUtil.GLIMPSEFiles;
 import glimpseUtil.GLIMPSEUtils;
@@ -116,6 +117,7 @@ public final class SetupMenuTools {
             createMenuItem("Tech Share Weight Specifier", () -> new ShareWeightSpecifierWidget().createAndShow()),
             createMenuItem("XML Header Inspector", () -> new XmlHeaderInspectorWidget().createAndShow()),
             createMenuItem("Log Configurator", () -> new LogConfigEditorWidget().createAndShow()),
+            createMenuItem("Target Finder Setup", () -> new TargetFinderSetupWidget().createAndShow()),
             new SeparatorMenuItem(),
             createMenuItem("CSV to XML Tool", () -> new CsvToXmlWidget().createAndShow()),
             createMenuItem("GCAM Conversion Factors", () -> new ConversionFactorsWidget().createAndShow())
