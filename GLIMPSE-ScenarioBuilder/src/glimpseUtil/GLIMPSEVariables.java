@@ -79,6 +79,7 @@ public class GLIMPSEVariables {
     private final boolean DEFAULT_GCAM_VERSION_PRE8_5 = true;
     private final boolean DEFAULT_DEBUG_TRN_CONVERSION_SKIPS = false;
     private final boolean DEFAULT_ENABLE_TRN_MARKET_SHARE_SCALING = true;
+    private final boolean DEFAULT_ENABLE_OTHER_MARKET_SHARE_SCALING = false;
     private final boolean DEFAULT_USE_NATIVE_FILE_CHOOSER = false;
     private final int DEFAULT_VALUE_DISPLAY_SIG_FIGS = 4;
     private final int DEFAULT_PERIOD_INCREMENT = 5; // Default period increment for GCAM
@@ -125,6 +126,7 @@ public class GLIMPSEVariables {
     private boolean gcamVersionPre8_5 = DEFAULT_GCAM_VERSION_PRE8_5;
     private boolean debugTrnConversionSkips = DEFAULT_DEBUG_TRN_CONVERSION_SKIPS;
     private boolean enableTrnMarketShareScaling = DEFAULT_ENABLE_TRN_MARKET_SHARE_SCALING;
+    private boolean enableOtherMarketShareScaling = DEFAULT_ENABLE_OTHER_MARKET_SHARE_SCALING;
     private final Set<String> optionKeysSetInOptionsFile = new HashSet<>();
     private boolean useNativeFileChooser = DEFAULT_USE_NATIVE_FILE_CHOOSER;
     private String executeCmdShort = "cmd /C ";
@@ -644,6 +646,45 @@ public class GLIMPSEVariables {
             b = true;
         }
         enableTrnMarketShareScaling = b;
+    }
+
+    /**
+     * Returns whether dynamic market-share scaling is enabled for non-transportation sectors.
+     *
+     * @return {@code true} to enable dynamic scaling, {@code false} otherwise.
+     */
+    public boolean getEnableOtherMarketShareScaling() {
+        return enableOtherMarketShareScaling;
+    }
+
+    /**
+     * Returns whether {@code enableOtherMarketShareScaling} was explicitly specified
+     * in the loaded options file.
+     */
+    public boolean isEnableOtherMarketShareScalingSetInOptions() {
+        return wasOptionSetInOptionsFile("enableOtherMarketShareScaling", "enable.other.market.share.scaling");
+    }
+
+    /**
+     * Sets whether dynamic market-share scaling is enabled for non-transportation sectors.
+     *
+     * @param b {@code true} to enable dynamic scaling, {@code false} otherwise.
+     */
+    public void setEnableOtherMarketShareScaling(boolean b) {
+        enableOtherMarketShareScaling = b;
+    }
+
+    /**
+     * Sets whether dynamic market-share scaling is enabled for non-transportation sectors from a string.
+     *
+     * @param str "true" or "yes" to enable, "false" otherwise.
+     */
+    public void setEnableOtherMarketShareScaling(String str) {
+        boolean b = false;
+        if (str != null && (str.trim().equalsIgnoreCase("true") || str.trim().equalsIgnoreCase("yes"))) {
+            b = true;
+        }
+        enableOtherMarketShareScaling = b;
     }
 
     /**
@@ -1796,6 +1837,10 @@ public class GLIMPSEVariables {
         case "enable.trn.market.share.scaling":
             returnVal = "" + enableTrnMarketShareScaling;
             break;
+        case "enableothermarketsharescaling":
+        case "enable.other.market.share.scaling":
+            returnVal = "" + enableOtherMarketShareScaling;
+            break;
         case "usenativefilechooser":
             returnVal = String.valueOf(useNativeFileChooser);
             break;
@@ -2061,6 +2106,10 @@ public class GLIMPSEVariables {
         case "enabletrnmarketsharescaling":
         case "enable.trn.market.share.scaling":
             setEnableTrnMarketShareScaling(val);
+            break;
+        case "enableothermarketsharescaling":
+        case "enable.other.market.share.scaling":
+            setEnableOtherMarketShareScaling(val);
             break;
         case "usenativefilechooser":
             setUseNativeFileChooser(val);

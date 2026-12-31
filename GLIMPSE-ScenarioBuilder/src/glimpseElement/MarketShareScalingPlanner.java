@@ -10,16 +10,17 @@ import glimpseUtil.GLIMPSEUtils;
 
 /**
  * Computes consistent, order-of-magnitude scaling factors {@code K = 10^n} per
- * transportation market-share policy instance without JavaFX UI dependencies.
+ * market-share policy instance (transportation and, when enabled, non-transportation)
+ * without JavaFX UI dependencies.
  * <p>
  * Every row participating in the same GCAM policy market ({@code use_this_policy_name})
  * — across denominator technologies (Part 1) and numerator secondary outputs (Part 2),
  * as well as across subsectors, regions, and vintages bound to that market — must share
- * the exact same {@code K} so the physical vehicle-km share constraint and shadow-price
+ * the exact same {@code K} so the physical share constraint and shadow-price
  * pass-through remain algebraically invariant.
  * </p>
  */
-final class TrnMarketShareScalingPlanner {
+final class MarketShareScalingPlanner {
 
     @FunctionalInterface
     interface UnscaledOutputRatioLookup {
@@ -46,7 +47,7 @@ final class TrnMarketShareScalingPlanner {
         double minUnscaledOutputRatio = Double.POSITIVE_INFINITY;
     }
 
-    private TrnMarketShareScalingPlanner() {
+    private MarketShareScalingPlanner() {
     }
 
     /**
@@ -94,28 +95,45 @@ final class TrnMarketShareScalingPlanner {
      * non-nested transportation sectors that support {@code unit-price-conv} scaling.
      */
     static boolean canScaleMarket(List<String> subsetItems, List<String> supersetItems) {
+        return canScaleMarket(subsetItems, supersetItems, true, false);
+    }
+
+    /**
+     * Returns {@code true} when all selected numerator and denominator items are non-nested
+     * and every participating sector has scaling enabled by the corresponding flag.
+     * Nested markets are excluded because {@code GLIMPSEPFStdAdjCoef-Nest} has no
+     * {@code unit-price-conv} column.
+     */
+    static boolean canScaleMarket(List<String> subsetItems, List<String> supersetItems,
+            boolean enableTrnScaling, boolean enableOtherScaling) {
+        if (!enableTrnScaling && !enableOtherScaling) {
+            return false;
+        }
         List<TechSelection> subset = parseTechSelections(subsetItems);
         List<TechSelection> superset = parseTechSelections(supersetItems);
         if (subset.isEmpty() || superset.isEmpty()) {
             return false;
         }
         for (TechSelection sel : subset) {
-            if (sel.nested || !isTrnSector(sel.sector)) {
+            if (sel.nested || !isSectorScalingEnabled(sel.sector, enableTrnScaling, enableOtherScaling)) {
                 return false;
             }
         }
         for (TechSelection sel : superset) {
-            if (sel.nested || !isTrnSector(sel.sector)) {
+            if (sel.nested || !isSectorScalingEnabled(sel.sector, enableTrnScaling, enableOtherScaling)) {
                 return false;
             }
         }
         return true;
     }
 
+    private static boolean isSectorScalingEnabled(String sector, boolean enableTrnScaling, boolean enableOtherScaling) {
+        return isTrnSector(sector) ? enableTrnScaling : enableOtherScaling;
+    }
+
     /**
      * Pre-computes one scaling factor {@code K} per active policy market instance ({@code use_this_policy_name})
-     * based on the smallest positive share coefficient and smallest unscaled numerator output-ratio ({@code 1 / L})
-     * participating in that market.
+     * for transportation-only markets.
      */
     static Map<String, Double> resolveScalingByPolicy(
             String basePolicyName,
@@ -129,6 +147,41 @@ final class TrnMarketShareScalingPlanner {
             List<String> subsetItems,
             List<String> supersetItems,
             UnscaledOutputRatioLookup outputRatioLookup) {
+        return resolveScalingByPolicy(
+                basePolicyName,
+                treatment,
+                appliedTo,
+                selectedRegions,
+                modelYears,
+                calibrationYear,
+                targetYears,
+                targetValues,
+                subsetItems,
+                supersetItems,
+                outputRatioLookup,
+                true,
+                false);
+    }
+
+    /**
+     * Pre-computes one scaling factor {@code K} per active policy market instance ({@code use_this_policy_name})
+     * based on the smallest positive share coefficient and smallest unscaled numerator output-ratio
+     * ({@code 1 / L} for transport sectors, {@code 1.0} for non-transport sectors) participating in that market.
+     */
+    static Map<String, Double> resolveScalingByPolicy(
+            String basePolicyName,
+            String treatment,
+            String appliedTo,
+            String[] selectedRegions,
+            List<Integer> modelYears,
+            int calibrationYear,
+            String[] targetYears,
+            double[] targetValues,
+            List<String> subsetItems,
+            List<String> supersetItems,
+            UnscaledOutputRatioLookup outputRatioLookup,
+            boolean enableTrnScaling,
+            boolean enableOtherScaling) {
 
         if (selectedRegions == null || selectedRegions.length == 0
                 || modelYears == null || modelYears.isEmpty()
@@ -137,7 +190,7 @@ final class TrnMarketShareScalingPlanner {
             return Collections.emptyMap();
         }
 
-        if (!canScaleMarket(subsetItems, supersetItems)) {
+        if (!canScaleMarket(subsetItems, supersetItems, enableTrnScaling, enableOtherScaling)) {
             return Collections.emptyMap();
         }
 
@@ -190,7 +243,8 @@ final class TrnMarketShareScalingPlanner {
             }
         }
 
-        // Pass 2: gather active unscaled numerator output-ratios (1 / loadFactor) per policy instance (matches Part 2 row scope).
+        // Pass 2: gather active unscaled numerator output-ratios (1 / loadFactor for trn, 1.0 otherwise)
+        // per policy instance (matches Part 2 row scope).
         for (String region : selectedRegions) {
             for (int t : modelYears) {
                 boolean activeInPart2 = ("all stock".equals(normalizedAppliedTo) && t <= maxTargetYear && t >= calibrationYear)
@@ -201,16 +255,21 @@ final class TrnMarketShareScalingPlanner {
                 String policyKey = buildPolicyInstanceName(
                         basePolicyName, normalizedTreatment, selectedRegions.length, region, normalizedAppliedTo, t);
                 PolicyMagnitudeStats stats = getOrCreateStats(statsByPolicy, policyKey);
-                if (outputRatioLookup != null) {
-                    for (TechSelection sel : subset) {
-                        Double unscaledOutRatio = outputRatioLookup.getUnscaledOutputRatio(
-                                region, sel.sector, sel.subsector, sel.tech, t);
-                        if (unscaledOutRatio != null) {
-                            double ratioVal = unscaledOutRatio.doubleValue();
-                            if (ratioVal > 0.0 && !Double.isNaN(ratioVal) && !Double.isInfinite(ratioVal)
-                                    && ratioVal < stats.minUnscaledOutputRatio) {
-                                stats.minUnscaledOutputRatio = ratioVal;
-                            }
+                for (TechSelection sel : subset) {
+                    Double unscaledOutRatio;
+                    if (isTrnSector(sel.sector)) {
+                        unscaledOutRatio = outputRatioLookup != null
+                                ? outputRatioLookup.getUnscaledOutputRatio(
+                                        region, sel.sector, sel.subsector, sel.tech, t)
+                                : null;
+                    } else {
+                        unscaledOutRatio = Double.valueOf(1.0);
+                    }
+                    if (unscaledOutRatio != null) {
+                        double ratioVal = unscaledOutRatio.doubleValue();
+                        if (ratioVal > 0.0 && !Double.isNaN(ratioVal) && !Double.isInfinite(ratioVal)
+                                && ratioVal < stats.minUnscaledOutputRatio) {
+                            stats.minUnscaledOutputRatio = ratioVal;
                         }
                     }
                 }

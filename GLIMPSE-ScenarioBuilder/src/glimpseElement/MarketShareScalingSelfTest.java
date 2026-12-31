@@ -9,9 +9,9 @@ import glimpseUtil.GLIMPSEUtils;
 import glimpseUtil.GLIMPSEVariables;
 
 /**
- * Lightweight regression checks for dynamic magnitude-based transportation market-share scaling.
+ * Lightweight regression checks for dynamic magnitude-based market-share scaling.
  */
-public class TrnMarketShareScalingSelfTest {
+public class MarketShareScalingSelfTest {
 
     public static void main(String[] args) {
         testMagnitudeSensitivityAcrossShareAndLoadFactor();
@@ -23,7 +23,8 @@ public class TrnMarketShareScalingSelfTest {
         testGcam85PlusPart1AndPart2AlgebraicInvariance();
         testPreGcam85UnitConversionsAndScalingInvariance();
         testGcamVersionFlagSwitchesBetweenPre85And85Plus();
-        System.out.println("TrnMarketShareScalingSelfTest: OK");
+        testNonTransportScalingWhenEnabledAndDisabled();
+        System.out.println("MarketShareScalingSelfTest: OK");
     }
 
     private static void testMagnitudeSensitivityAcrossShareAndLoadFactor() {
@@ -76,7 +77,7 @@ public class TrnMarketShareScalingSelfTest {
                 "trn_freight_road : Heavy truck : BEV",
                 "trn_freight_road : Heavy truck : Liquids");
 
-        Map<String, Double> scalingByPolicy = TrnMarketShareScalingPlanner.resolveScalingByPolicy(
+        Map<String, Double> scalingByPolicy = MarketShareScalingPlanner.resolveScalingByPolicy(
                 "mktShr_HDV_Hvy",
                 "each selected region",
                 "sales",
@@ -90,10 +91,10 @@ public class TrnMarketShareScalingSelfTest {
                 (region, sector, subsector, tech, year) -> Double.valueOf(1.0 / (year == 2025 ? 10.7 : 11.9)));
 
         assertEquals(10000.0,
-                TrnMarketShareScalingPlanner.getScalingFactorForPolicy(scalingByPolicy, "mktShr_HDV_Hvy-2025"),
+                MarketShareScalingPlanner.getScalingFactorForPolicy(scalingByPolicy, "mktShr_HDV_Hvy-2025"),
                 1e-9, "2025 sales market (s=0.03) should use K=10000");
         assertEquals(1000.0,
-                TrnMarketShareScalingPlanner.getScalingFactorForPolicy(scalingByPolicy, "mktShr_HDV_Hvy-2050"),
+                MarketShareScalingPlanner.getScalingFactorForPolicy(scalingByPolicy, "mktShr_HDV_Hvy-2050"),
                 1e-9, "2050 sales market (s=0.30) should use K=1000");
     }
 
@@ -119,7 +120,7 @@ public class TrnMarketShareScalingSelfTest {
         loadBySubsector.put("Medium truck", Double.valueOf(1.84));
         loadBySubsector.put("Heavy truck", Double.valueOf(11.0));
 
-        Map<String, Double> scalingByPolicy = TrnMarketShareScalingPlanner.resolveScalingByPolicy(
+        Map<String, Double> scalingByPolicy = MarketShareScalingPlanner.resolveScalingByPolicy(
                 "mktShr_HDV_EV",
                 "each selected region",
                 "sales",
@@ -133,7 +134,7 @@ public class TrnMarketShareScalingSelfTest {
                 (region, sector, subsector, tech, year) -> Double.valueOf(1.0 / loadBySubsector.get(subsector).doubleValue()));
 
         // Heavy truck (1/11.0) governs the shared market scaling factor K=1000 for all three truck classes.
-        double sharedK = TrnMarketShareScalingPlanner.getScalingFactorForPolicy(scalingByPolicy, "mktShr_HDV_EV-2030");
+        double sharedK = MarketShareScalingPlanner.getScalingFactorForPolicy(scalingByPolicy, "mktShr_HDV_EV-2030");
         assertEquals(1000.0, sharedK, 1e-9, "Multi-subsector HDV market must use a single shared K=1000");
     }
 
@@ -147,7 +148,7 @@ public class TrnMarketShareScalingSelfTest {
                 "trn_pass_road_LDV_4W : Car : BEV",
                 "trn_pass_road_LDV_4W : Car : Liquids");
 
-        Map<String, Double> scalingByPolicy = TrnMarketShareScalingPlanner.resolveScalingByPolicy(
+        Map<String, Double> scalingByPolicy = MarketShareScalingPlanner.resolveScalingByPolicy(
                 "mktShr_LDV_Car_stock",
                 "across selected regions",
                 "all stock",
@@ -162,7 +163,7 @@ public class TrnMarketShareScalingSelfTest {
 
         assertTrue(scalingByPolicy.size() == 1, "Across-regions all-stock policy must have exactly one policy key");
         assertEquals(1000.0,
-                TrnMarketShareScalingPlanner.getScalingFactorForPolicy(scalingByPolicy, "mktShr_LDV_Car_stock"),
+                MarketShareScalingPlanner.getScalingFactorForPolicy(scalingByPolicy, "mktShr_LDV_Car_stock"),
                 1e-9, "All-stock policy should use K=1000 driven by smallest positive share 0.03");
     }
 
@@ -174,13 +175,13 @@ public class TrnMarketShareScalingSelfTest {
 
         List<String> eguSubset = Arrays.asList("base load generation : solar=>pv : pv");
         List<String> eguSuperset = Arrays.asList("base load generation : coal=>pul : coal");
-        assertTrue(!TrnMarketShareScalingPlanner.canScaleMarket(eguSubset, eguSuperset),
+        assertTrue(!MarketShareScalingPlanner.canScaleMarket(eguSubset, eguSuperset),
                 "Nested EGU market must not use transport scaling");
-        Map<String, Double> empty = TrnMarketShareScalingPlanner.resolveScalingByPolicy(
+        Map<String, Double> empty = MarketShareScalingPlanner.resolveScalingByPolicy(
                 "mktShr_RPS", "each selected region", "all stock", regions, modelYears, 2021,
                 targetYears, targetValues, eguSubset, eguSuperset, null);
         assertTrue(empty.isEmpty(), "Non-transport market scaling map must be empty");
-        assertEquals(1.0, TrnMarketShareScalingPlanner.getScalingFactorForPolicy(empty, "mktShr_RPS"), 1e-9,
+        assertEquals(1.0, MarketShareScalingPlanner.getScalingFactorForPolicy(empty, "mktShr_RPS"), 1e-9,
                 "Disabled scaling map should return K=1.0");
     }
 
@@ -325,6 +326,72 @@ public class TrnMarketShareScalingSelfTest {
         } finally {
             vars.setGcamVersionPre8_5(prevFlag);
         }
+    }
+
+    private static void testNonTransportScalingWhenEnabledAndDisabled() {
+        List<Integer> modelYears = Arrays.asList(2021, 2025, 2050);
+        String[] regions = { "NJ" };
+        String[] targetYears = { "2025", "2050" };
+        double[] targetValues = { 0.03, 0.30 };
+        List<String> nonTrnSubset = Arrays.asList("resid heating : electric : heat pump");
+        List<String> nonTrnSuperset = Arrays.asList(
+                "resid heating : electric : heat pump",
+                "resid heating : gas : gas furnace");
+
+        // Disabled (default): empty scaling map and unscaled 1.0,1.0 output.
+        Map<String, Double> disabledMap = MarketShareScalingPlanner.resolveScalingByPolicy(
+                "mktShr_HP", "each selected region", "sales", regions, modelYears, 2021,
+                targetYears, targetValues, nonTrnSubset, nonTrnSuperset, null, true, false);
+        assertTrue(disabledMap.isEmpty(), "Non-transport market must not scale when enableOtherScaling=false");
+
+        GLIMPSEUtils utils = new GLIMPSEUtils();
+        assertEquals(1.0, utils.getEffectiveMarketSharePart1Multiplier("resid heating", 1.0), 1e-9,
+                "Disabled non-transport Part-1 multiplier must be 1.0");
+        String unscaledConv = utils.getSubsectorConversions("NJ", "resid heating", "electric", "heat pump", 2025, 1.0);
+        assertTrue("1,1.0".equals(unscaledConv) || "1.0,1.0".equals(unscaledConv),
+                "Unscaled non-transport Part-2 conversions should be 1,1.0 or 1.0,1.0 (got " + unscaledConv + ")");
+
+        // Enabled: dynamic K per sales year using unscaled output-ratio = 1.0.
+        Map<String, Double> enabledMap = MarketShareScalingPlanner.resolveScalingByPolicy(
+                "mktShr_HP", "each selected region", "sales", regions, modelYears, 2021,
+                targetYears, targetValues, nonTrnSubset, nonTrnSuperset, null, true, true);
+        double k2025 = MarketShareScalingPlanner.getScalingFactorForPolicy(enabledMap, "mktShr_HP-2025");
+        double k2050 = MarketShareScalingPlanner.getScalingFactorForPolicy(enabledMap, "mktShr_HP-2050");
+        assertEquals(1000.0, k2025, 1e-9, "Non-transport s=0.03 should use K=1000");
+        assertEquals(100.0, k2050, 1e-9, "Non-transport s=0.30 should use K=100");
+
+        // Verify symmetric Part-1 and Part-2 invariance for non-transport sector.
+        double mult = utils.getEffectiveMarketSharePart1Multiplier("resid heating", k2025);
+        assertEquals(k2025, mult, 1e-9, "Non-transport Part-1 multiplier must equal K");
+        double scaledCoef = 0.03 * mult;
+        double priceConv = Double.parseDouble(utils.formatTrnPriceUnitConversion(mult));
+        assertEquals(0.03, scaledCoef * priceConv, 1e-9,
+                "Non-transport denominator cost pass-through must equal s");
+
+        String scaledConv = utils.getSubsectorConversions("NJ", "resid heating", "electric", "heat pump", 2025, k2025);
+        String[] parts = scaledConv.split(",");
+        double outRatio = Double.parseDouble(parts[0]);
+        double pMult = Double.parseDouble(parts[1]);
+        assertEquals(k2025, outRatio, 1e-6, "Non-transport output-ratio must equal K");
+        assertEquals(1.0 / k2025, pMult, 1e-9, "Non-transport pMultiplier must equal 1 / K");
+        assertEquals(1.0, outRatio * pMult, 1e-9, "Non-transport output-ratio * pMultiplier must equal 1.0");
+        assertEquals(0.03, scaledCoef / outRatio, 1e-9, "Non-transport market clearing ratio must equal s");
+
+        // Nested non-transport market must still be excluded even when enableOtherScaling=true.
+        List<String> nestedSubset = Arrays.asList("base load generation : solar=>pv : pv");
+        List<String> nestedSuperset = Arrays.asList("base load generation : coal=>pul : coal");
+        assertTrue(!MarketShareScalingPlanner.canScaleMarket(nestedSubset, nestedSuperset, true, true),
+                "Nested non-transport market must remain unscaled");
+
+        // Mixed trn + non-trn market requires both flags enabled.
+        List<String> mixedSubset = Arrays.asList("trn_freight_road : Heavy truck : BEV");
+        List<String> mixedSuperset = Arrays.asList(
+                "trn_freight_road : Heavy truck : BEV",
+                "resid heating : electric : heat pump");
+        assertTrue(!MarketShareScalingPlanner.canScaleMarket(mixedSubset, mixedSuperset, true, false),
+                "Mixed market must not scale when enableOtherScaling=false");
+        assertTrue(MarketShareScalingPlanner.canScaleMarket(mixedSubset, mixedSuperset, true, true),
+                "Mixed market may scale when both flags are true");
     }
 
     private static void assertEquals(double expected, double actual, double tol, String message) {

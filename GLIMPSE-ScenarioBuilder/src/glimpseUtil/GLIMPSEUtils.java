@@ -1393,6 +1393,20 @@ public class GLIMPSEUtils {
 	}
 
 	/**
+	 * Returns the effective Part-1 denominator coefficient multiplier for any non-nested
+	 * market-share policy row. Transportation sectors combine any pre-GCAM 8.5 unit conversion
+	 * with {@code K}; non-transportation sectors use {@code K} directly.
+	 */
+	public double getEffectiveMarketSharePart1Multiplier(String sector, double scalingFactor) {
+		if (sector != null && sector.startsWith("trn")) {
+			return getEffectiveTrnPart1Multiplier(sector, scalingFactor);
+		}
+		return (Double.isNaN(scalingFactor) || Double.isInfinite(scalingFactor) || scalingFactor <= 0.0)
+				? 1.0
+				: scalingFactor;
+	}
+
+	/**
 	 * Returns the default fallback K factor used to scale transportation market-share constraints.
 	 */
 	public double getTrnMarketShareScalingFactor() {
@@ -1556,10 +1570,19 @@ public class GLIMPSEUtils {
 				output_ratio = 1.0 / loadFactor;
 				pMultiplier = 1.0;
 			}
+		} else if (scalingFactor > 0.0 && !Double.isNaN(scalingFactor) && !Double.isInfinite(scalingFactor)
+				&& scalingFactor != 1.0) {
+			// Non-transport market-share scaling: match denominator (K*s with unit-price-conv=1/K)
+			// using numerator res-secondary-output output-ratio=K and pMultiplier=1/K.
+			output_ratio = scalingFactor;
+			pMultiplier = 1.0 / scalingFactor;
 		}
 
-		String outputRatioFormatted = formatToSignificantDigits(output_ratio, 6);
-		String pMultiplierFormatted = (sector != null && sector.startsWith("trn"))
+		boolean formatAsScaled = (sector != null && sector.startsWith("trn")) || output_ratio != 1.0 || pMultiplier != 1.0;
+		String outputRatioFormatted = formatAsScaled
+				? formatToSignificantDigits(output_ratio, 6)
+				: formatToSignificantDigits(output_ratio, 6);
+		String pMultiplierFormatted = formatAsScaled
 				? formatToSignificantDigits(pMultiplier, 6)
 				: Double.toString(pMultiplier);
 		return outputRatioFormatted + "," + pMultiplierFormatted;

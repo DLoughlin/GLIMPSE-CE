@@ -164,6 +164,7 @@ public class Client extends Application {
   private static final String WINDOW_PREF_SOURCE_SCREEN_HEIGHT_KEY = "window.source.screen.height";
   private static final String WINDOW_PREF_FONT_SIZE_KEY = "font.size";
   private static final String ENABLE_TRN_MARKET_SHARE_SCALING_KEY = "enable.trn.market.share.scaling";
+  private static final String ENABLE_OTHER_MARKET_SHARE_SCALING_KEY = "enable.other.market.share.scaling";
   private static final String WINDOW_PREF_TOP_ROW_COMPONENT_FRACTION_KEY = "top.row.component.fraction";
   private static final String WINDOW_PREF_TOP_SECTION_FRACTION_KEY = "top.section.fraction";
   private static final String COMPONENT_CREATOR_PREF_WIDTH_KEY = "component.creator.window.width";
@@ -1583,6 +1584,7 @@ public class Client extends Application {
     loaded.sourceScreenHeight = parseStoredDouble(properties, WINDOW_PREF_SOURCE_SCREEN_HEIGHT_KEY);
     loaded.fontSize = parseStoredInteger(properties, WINDOW_PREF_FONT_SIZE_KEY);
     Boolean enableTrnMarketShareScaling = parseStoredBoolean(properties, ENABLE_TRN_MARKET_SHARE_SCALING_KEY);
+    Boolean enableOtherMarketShareScaling = parseStoredBoolean(properties, ENABLE_OTHER_MARKET_SHARE_SCALING_KEY);
     Double loadedTopRowComponentFraction = parseStoredDouble(properties,
         WINDOW_PREF_TOP_ROW_COMPONENT_FRACTION_KEY);
     Double loadedTopSectionFraction = parseStoredDouble(properties, WINDOW_PREF_TOP_SECTION_FRACTION_KEY);
@@ -1593,22 +1595,27 @@ public class Client extends Application {
         CONSOLE_PREF_WIDTH_KEY, CONSOLE_PREF_HEIGHT_KEY,
         CONSOLE_PREF_X_KEY, CONSOLE_PREF_Y_KEY);
 
-    if (loaded.width != null) {
+    GLIMPSEVariables vars = GLIMPSEVariables.getInstance();
+    if (loaded.width != null && !vars.wasOptionSetInOptionsFile("scenarioBuilderWidth", WINDOW_PREF_WIDTH_KEY)) {
       double normalizedWidth = Math.max(MIN_WINDOW_WIDTH, loaded.width.doubleValue());
       loaded.width = normalizedWidth;
-      GLIMPSEVariables.getInstance().setScenarioBuilderWidth((int) Math.round(normalizedWidth));
+      vars.setScenarioBuilderWidth((int) Math.round(normalizedWidth));
     }
-    if (loaded.height != null) {
+    if (loaded.height != null && !vars.wasOptionSetInOptionsFile("scenarioBuilderHeight", WINDOW_PREF_HEIGHT_KEY)) {
       double normalizedHeight = Math.max(MIN_WINDOW_HEIGHT, loaded.height.doubleValue());
       loaded.height = normalizedHeight;
-      GLIMPSEVariables.getInstance().setScenarioBuilderHeight((int) Math.round(normalizedHeight));
+      vars.setScenarioBuilderHeight((int) Math.round(normalizedHeight));
     }
-    if (loaded.fontSize != null) {
-      GLIMPSEVariables.getInstance().setPreferredFontSize(
-          Integer.toString(clampRuntimeFontSize(loaded.fontSize.intValue())));
+    if (loaded.fontSize != null && !vars.wasOptionSetInOptionsFile("preferredFontSize", WINDOW_PREF_FONT_SIZE_KEY)) {
+      vars.setPreferredFontSize(Integer.toString(clampRuntimeFontSize(loaded.fontSize.intValue())));
     }
-    if (enableTrnMarketShareScaling != null) {
-      GLIMPSEVariables.getInstance().setEnableTrnMarketShareScaling(enableTrnMarketShareScaling.booleanValue());
+    if (enableTrnMarketShareScaling != null
+        && !vars.wasOptionSetInOptionsFile("enableTrnMarketShareScaling", ENABLE_TRN_MARKET_SHARE_SCALING_KEY)) {
+      vars.setEnableTrnMarketShareScaling(enableTrnMarketShareScaling.booleanValue());
+    }
+    if (enableOtherMarketShareScaling != null
+        && !vars.wasOptionSetInOptionsFile("enableOtherMarketShareScaling", ENABLE_OTHER_MARKET_SHARE_SCALING_KEY)) {
+      vars.setEnableOtherMarketShareScaling(enableOtherMarketShareScaling.booleanValue());
     }
     if (loadedComponentCreator.width != null) {
       loadedComponentCreator.width = Math.max(MIN_COMPONENT_CREATOR_WINDOW_WIDTH,
@@ -2052,6 +2059,8 @@ public class Client extends Application {
     boolean fontSizeSetInOptions = vars.wasOptionSetInOptionsFile("preferredFontSize", WINDOW_PREF_FONT_SIZE_KEY);
     boolean trnScalingSetInOptions = vars.wasOptionSetInOptionsFile("enableTrnMarketShareScaling",
         ENABLE_TRN_MARKET_SHARE_SCALING_KEY);
+    boolean otherScalingSetInOptions = vars.wasOptionSetInOptionsFile("enableOtherMarketShareScaling",
+        ENABLE_OTHER_MARKET_SHARE_SCALING_KEY);
 
     WindowPreferencesState mainWindowState = snapshotPrimaryStagePreferences();
     if (!widthSetInOptions) {
@@ -2078,6 +2087,10 @@ public class Client extends Application {
     if (!trnScalingSetInOptions) {
       properties.setProperty(ENABLE_TRN_MARKET_SHARE_SCALING_KEY,
           Boolean.toString(vars.getEnableTrnMarketShareScaling()));
+    }
+    if (!otherScalingSetInOptions) {
+      properties.setProperty(ENABLE_OTHER_MARKET_SHARE_SCALING_KEY,
+          Boolean.toString(vars.getEnableOtherMarketShareScaling()));
     }
 
     WindowPreferencesState componentCreatorState = snapshotScenarioComponentCreatorPreferences(

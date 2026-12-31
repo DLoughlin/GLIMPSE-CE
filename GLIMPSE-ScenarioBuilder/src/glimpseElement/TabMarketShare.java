@@ -795,8 +795,9 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 		
 		ArrayList<String> list_of_policy_sector_combos = new ArrayList<>();
 		boolean enableTrnMarketScaling = vars.getEnableTrnMarketShareScaling();
-		Map<String, Double> trnScalingByPolicy = enableTrnMarketScaling
-				? TrnMarketShareScalingPlanner.resolveScalingByPolicy(
+		boolean enableOtherMarketScaling = vars.getEnableOtherMarketShareScaling();
+		Map<String, Double> marketScalingByPolicy = (enableTrnMarketScaling || enableOtherMarketScaling)
+				? MarketShareScalingPlanner.resolveScalingByPolicy(
 						policy_name,
 						treatment,
 						applied_to,
@@ -807,11 +808,13 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 						valuef_list,
 						effectiveSubsetList,
 						superset_list,
-						utils::getUnscaledTrnOutputRatio)
+						utils::getUnscaledTrnOutputRatio,
+						enableTrnMarketScaling,
+						enableOtherMarketScaling)
 				: java.util.Collections.emptyMap();
-		boolean applyTrnMarketScaling = enableTrnMarketScaling && !trnScalingByPolicy.isEmpty();
-		if (debug && applyTrnMarketScaling) {
-			System.out.println("Resolved transport market-share scaling factors K by policy: " + trnScalingByPolicy);
+		boolean applyMarketScaling = !marketScalingByPolicy.isEmpty();
+		if (debug && applyMarketScaling) {
+			System.out.println("Resolved market-share scaling factors K by policy: " + marketScalingByPolicy);
 		}
 
 		// 3. Write part 1: constraint fraction targets
@@ -834,7 +837,7 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 					+ (listOfSelectedLeaves.length - 1));
 
 			for (int t : years) {
-				String use_this_policy_name = TrnMarketShareScalingPlanner.buildPolicyInstanceName(
+				String use_this_policy_name = MarketShareScalingPlanner.buildPolicyInstanceName(
 						policy_name, treatment, listOfSelectedLeaves.length, state, applied_to, t);
 
 				String last_subsector = "";
@@ -874,13 +877,13 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 																	if (is_subsector_in_region) {
 																		Double val = valuef_list[i];
 																		String conv = "1.0";
-																		// Combine any pre-GCAM 8.5 unit conversion (1000x / 1e-3) with the dynamic per-market
+																		// Combine any pre-GCAM 8.5 transport unit conversion (1000x / 1e-3) with the dynamic per-market
 																		// scaling factor K so market residuals stay well above the solver floor without extreme prices.
-																		if (!isNestedRow && sector_name.startsWith("trn")) {
-																			double scalingFactor = (applyTrnMarketScaling && utils.shouldApplyTrnMarketShareScaling(sector_name))
-																					? TrnMarketShareScalingPlanner.getScalingFactorForPolicy(trnScalingByPolicy, use_this_policy_name)
+																		if (!isNestedRow) {
+																			double scalingFactor = applyMarketScaling
+																					? MarketShareScalingPlanner.getScalingFactorForPolicy(marketScalingByPolicy, use_this_policy_name)
 																					: 1.0;
-																			double effectiveMultiplier = utils.getEffectiveTrnPart1Multiplier(sector_name, scalingFactor);
+																			double effectiveMultiplier = utils.getEffectiveMarketSharePart1Multiplier(sector_name, scalingFactor);
 																			if (effectiveMultiplier != 1.0) {
 																				conv = utils.formatTrnPriceUnitConversion(effectiveMultiplier);
 																				val *= effectiveMultiplier;
@@ -923,7 +926,7 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 			if (debug) System.out.println("Creating part 2 of 3 of csv file for " + state + " : " + s + " of "
 					+ (listOfSelectedLeaves.length - 1));
 			for (int t : years) {
-				String use_this_policy_name = TrnMarketShareScalingPlanner.buildPolicyInstanceName(
+				String use_this_policy_name = MarketShareScalingPlanner.buildPolicyInstanceName(
 						policy_name, treatment, listOfSelectedLeaves.length, state, applied_to, t);
 
 				if (((t <= max_year) && (applied_to.equals("all stock")) && ( t >= start_year))
@@ -938,7 +941,9 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 							String tech_name = utils.splitString(temp, ":")[2].trim();
 							BufferedWriter bw = bw1;
 							
-							if ((subsector_name.indexOf("=>")>-1)||(tech_name.indexOf("=>")> -1)) {
+							boolean isNestedRow = (subsector_name.indexOf("=>")>-1)||(tech_name.indexOf("=>")> -1);
+							
+							if (isNestedRow) {
 								bw = bw2;
 								//subsector_name = subsector_name.replace("=>", ",");
 								num_nested++;
@@ -947,16 +952,11 @@ public class TabMarketShare extends PolicyTab implements Runnable {
 							}
 							
 							String conversions;
-							if (sector_name.startsWith("trn")) {
-								double scalingFactor = (applyTrnMarketScaling && utils.shouldApplyTrnMarketShareScaling(sector_name))
-										? TrnMarketShareScalingPlanner.getScalingFactorForPolicy(trnScalingByPolicy, use_this_policy_name)
-										: 1.0;
-								conversions = utils.getSubsectorConversions(state, sector_name, subsector_name,
-										tech_name, t, scalingFactor);
-							} else {
-								conversions = utils.getSubsectorConversions(state, sector_name, subsector_name,
-										tech_name, t);
-							}
+							double scalingFactor = (!isNestedRow && applyMarketScaling)
+									? MarketShareScalingPlanner.getScalingFactorForPolicy(marketScalingByPolicy, use_this_policy_name)
+									: 1.0;
+							conversions = utils.getSubsectorConversions(state, sector_name, subsector_name,
+									tech_name, t, scalingFactor);
 							
 							if (conversions != null) {
 								if (conversions.startsWith(","))
