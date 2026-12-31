@@ -76,6 +76,7 @@ public class GLIMPSEVariables {
     private final boolean DEFAULT_USE_ALL_AVAILABLE_PROCESSORS = true;
     private final boolean DEFAULT_GCAM_VERSION_PRE8_5 = true;
     private final boolean DEFAULT_DEBUG_TRN_CONVERSION_SKIPS = false;
+    private final boolean DEFAULT_ENABLE_TRN_MARKET_SHARE_SCALING = true;
     private final boolean DEFAULT_USE_NATIVE_FILE_CHOOSER = false;
     private final int DEFAULT_VALUE_DISPLAY_SIG_FIGS = 4;
     private final int DEFAULT_PERIOD_INCREMENT = 5; // Default period increment for GCAM
@@ -121,6 +122,7 @@ public class GLIMPSEVariables {
     private boolean useAllAvailableProcessors = DEFAULT_USE_ALL_AVAILABLE_PROCESSORS;
     private boolean gcamVersionPre8_5 = DEFAULT_GCAM_VERSION_PRE8_5;
     private boolean debugTrnConversionSkips = DEFAULT_DEBUG_TRN_CONVERSION_SKIPS;
+    private boolean enableTrnMarketShareScaling = DEFAULT_ENABLE_TRN_MARKET_SHARE_SCALING;
     private boolean useNativeFileChooser = DEFAULT_USE_NATIVE_FILE_CHOOSER;
     private String executeCmdShort = "cmd /C ";
     private String executeCmd = "cmd /C start ";
@@ -575,6 +577,37 @@ public class GLIMPSEVariables {
         boolean b = false;
         if ((str.toLowerCase().equals("true")) || (str.toLowerCase().equals("yes"))) b = true;
         debugTrnConversionSkips = b;
+    }
+
+    /**
+     * Returns whether dynamic transport market-share scaling is enabled.
+     *
+     * @return {@code true} to enable dynamic scaling, {@code false} otherwise.
+     */
+    public boolean getEnableTrnMarketShareScaling() {
+        return enableTrnMarketShareScaling;
+    }
+
+    /**
+     * Sets whether dynamic transport market-share scaling is enabled.
+     *
+     * @param b {@code true} to enable dynamic scaling, {@code false} otherwise.
+     */
+    public void setEnableTrnMarketShareScaling(boolean b) {
+        enableTrnMarketShareScaling = b;
+    }
+
+    /**
+     * Sets whether dynamic transport market-share scaling is enabled from a string.
+     *
+     * @param str "true" or "yes" to enable, "false" otherwise.
+     */
+    public void setEnableTrnMarketShareScaling(String str) {
+        boolean b = false;
+        if (str != null && (str.trim().equalsIgnoreCase("true") || str.trim().equalsIgnoreCase("yes"))) {
+            b = true;
+        }
+        enableTrnMarketShareScaling = b;
     }
 
     /**
@@ -1723,6 +1756,10 @@ public class GLIMPSEVariables {
         case "debugtransportconversionskips":
             returnVal = "" + debugTrnConversionSkips;
             break;
+        case "enabletrnmarketsharescaling":
+        case "enable.trn.market.share.scaling":
+            returnVal = "" + enableTrnMarketShareScaling;
+            break;
         case "usenativefilechooser":
             returnVal = String.valueOf(useNativeFileChooser);
             break;
@@ -1984,6 +2021,10 @@ public class GLIMPSEVariables {
         case "debugtrnconversionskips":
         case "debugtransportconversionskips":
             setDebugTrnConversionSkips(val);
+            break;
+        case "enabletrnmarketsharescaling":
+        case "enable.trn.market.share.scaling":
+            setEnableTrnMarketShareScaling(val);
             break;
         case "usenativefilechooser":
             setUseNativeFileChooser(val);
@@ -3111,3 +3152,4 @@ public class GLIMPSEVariables {
         this.ghgOutputUnit = ghgOutputUnit;
     }
 }
+

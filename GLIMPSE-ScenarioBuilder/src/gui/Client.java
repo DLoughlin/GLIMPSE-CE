@@ -163,6 +163,7 @@ public class Client extends Application {
   private static final String WINDOW_PREF_SOURCE_SCREEN_WIDTH_KEY = "window.source.screen.width";
   private static final String WINDOW_PREF_SOURCE_SCREEN_HEIGHT_KEY = "window.source.screen.height";
   private static final String WINDOW_PREF_FONT_SIZE_KEY = "font.size";
+  private static final String ENABLE_TRN_MARKET_SHARE_SCALING_KEY = "enable.trn.market.share.scaling";
   private static final String WINDOW_PREF_TOP_ROW_COMPONENT_FRACTION_KEY = "top.row.component.fraction";
   private static final String WINDOW_PREF_TOP_SECTION_FRACTION_KEY = "top.section.fraction";
   private static final String COMPONENT_CREATOR_PREF_WIDTH_KEY = "component.creator.window.width";
@@ -1581,6 +1582,7 @@ public class Client extends Application {
     loaded.sourceScreenWidth = parseStoredDouble(properties, WINDOW_PREF_SOURCE_SCREEN_WIDTH_KEY);
     loaded.sourceScreenHeight = parseStoredDouble(properties, WINDOW_PREF_SOURCE_SCREEN_HEIGHT_KEY);
     loaded.fontSize = parseStoredInteger(properties, WINDOW_PREF_FONT_SIZE_KEY);
+    Boolean enableTrnMarketShareScaling = parseStoredBoolean(properties, ENABLE_TRN_MARKET_SHARE_SCALING_KEY);
     Double loadedTopRowComponentFraction = parseStoredDouble(properties,
         WINDOW_PREF_TOP_ROW_COMPONENT_FRACTION_KEY);
     Double loadedTopSectionFraction = parseStoredDouble(properties, WINDOW_PREF_TOP_SECTION_FRACTION_KEY);
@@ -1604,6 +1606,9 @@ public class Client extends Application {
     if (loaded.fontSize != null) {
       GLIMPSEVariables.getInstance().setPreferredFontSize(
           Integer.toString(clampRuntimeFontSize(loaded.fontSize.intValue())));
+    }
+    if (enableTrnMarketShareScaling != null) {
+      GLIMPSEVariables.getInstance().setEnableTrnMarketShareScaling(enableTrnMarketShareScaling.booleanValue());
     }
     if (loadedComponentCreator.width != null) {
       loadedComponentCreator.width = Math.max(MIN_COMPONENT_CREATOR_WINDOW_WIDTH,
@@ -1929,6 +1934,24 @@ public class Client extends Application {
     }
   }
 
+  private static Boolean parseStoredBoolean(Properties properties, String key) {
+    if (properties == null || key == null) {
+      return null;
+    }
+    String raw = properties.getProperty(key);
+    if (raw == null || raw.trim().isEmpty()) {
+      return null;
+    }
+    String normalized = raw.trim().toLowerCase();
+    if ("true".equals(normalized) || "yes".equals(normalized)) {
+      return Boolean.TRUE;
+    }
+    if ("false".equals(normalized) || "no".equals(normalized)) {
+      return Boolean.FALSE;
+    }
+    return null;
+  }
+
   private static double resolveInitialWindowWidth() {
     WindowPreferencesState preferences = persistedWindowPreferences;
     if (preferences != null && preferences.width != null && Double.isFinite(preferences.width.doubleValue())) {
@@ -2039,6 +2062,8 @@ public class Client extends Application {
           Double.toString(mainWindowState.sourceScreenHeight.doubleValue()));
     }
     properties.setProperty(WINDOW_PREF_FONT_SIZE_KEY, Integer.toString(getRuntimeFontSize()));
+    properties.setProperty(ENABLE_TRN_MARKET_SHARE_SCALING_KEY,
+        Boolean.toString(GLIMPSEVariables.getInstance().getEnableTrnMarketShareScaling()));
 
     WindowPreferencesState componentCreatorState = snapshotScenarioComponentCreatorPreferences(
         componentCreatorStage);
