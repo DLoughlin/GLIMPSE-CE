@@ -38,10 +38,12 @@ package glimpseUtil;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Holds global variables and configuration for GLIMPSE.
@@ -123,6 +125,7 @@ public class GLIMPSEVariables {
     private boolean gcamVersionPre8_5 = DEFAULT_GCAM_VERSION_PRE8_5;
     private boolean debugTrnConversionSkips = DEFAULT_DEBUG_TRN_CONVERSION_SKIPS;
     private boolean enableTrnMarketShareScaling = DEFAULT_ENABLE_TRN_MARKET_SHARE_SCALING;
+    private final Set<String> optionKeysSetInOptionsFile = new HashSet<>();
     private boolean useNativeFileChooser = DEFAULT_USE_NATIVE_FILE_CHOOSER;
     private String executeCmdShort = "cmd /C ";
     private String executeCmd = "cmd /C start ";
@@ -586,6 +589,39 @@ public class GLIMPSEVariables {
      */
     public boolean getEnableTrnMarketShareScaling() {
         return enableTrnMarketShareScaling;
+    }
+
+    /**
+     * Returns whether any of the given option keys was explicitly specified
+     * in the loaded options file (case-insensitive, ignoring dots and underscores).
+     * Used so options-file values override persisted properties.
+     *
+     * @param keys one or more option key names/aliases to check
+     * @return {@code true} if any key was set in the loaded options file
+     */
+    public boolean wasOptionSetInOptionsFile(String... keys) {
+        if (keys == null || keys.length == 0 || optionKeysSetInOptionsFile.isEmpty()) {
+            return false;
+        }
+        for (String key : keys) {
+            if (key != null && optionKeysSetInOptionsFile.contains(normalizeOptionKey(key))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String normalizeOptionKey(String key) {
+        return key.trim().toLowerCase().replace(".", "").replace("_", "");
+    }
+
+    /**
+     * Returns whether {@code enableTrnMarketShareScaling} was explicitly specified
+     * in the loaded options file (so callers can let the options file override
+     * persisted properties).
+     */
+    public boolean isEnableTrnMarketShareScalingSetInOptions() {
+        return wasOptionSetInOptionsFile("enableTrnMarketShareScaling", "enable.trn.market.share.scaling");
     }
 
     /**
@@ -2401,6 +2437,7 @@ public class GLIMPSEVariables {
     public void loadOptions() {
         ArrayList<String[]> keyValuePairs = null;
         File optionsFile = new File(getOptionsFilename());
+        optionKeysSetInOptionsFile.clear();
         
         System.out.println("Loading options from " + getOptionsFilename());
 
@@ -2426,6 +2463,7 @@ public class GLIMPSEVariables {
                 String s1 = s[1].trim();
                 
                 if (!s0.startsWith("#")) { // pound is the symbol for a comment
+                    optionKeysSetInOptionsFile.add(normalizeOptionKey(s0));
                     set(s0, s1);
                 }
             }

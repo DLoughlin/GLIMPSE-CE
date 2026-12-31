@@ -2046,9 +2046,20 @@ public class Client extends Application {
 
     Properties properties = loadWindowPreferenceProperties(preferencesFile);
 
+    GLIMPSEVariables vars = GLIMPSEVariables.getInstance();
+    boolean widthSetInOptions = vars.wasOptionSetInOptionsFile("scenarioBuilderWidth", WINDOW_PREF_WIDTH_KEY);
+    boolean heightSetInOptions = vars.wasOptionSetInOptionsFile("scenarioBuilderHeight", WINDOW_PREF_HEIGHT_KEY);
+    boolean fontSizeSetInOptions = vars.wasOptionSetInOptionsFile("preferredFontSize", WINDOW_PREF_FONT_SIZE_KEY);
+    boolean trnScalingSetInOptions = vars.wasOptionSetInOptionsFile("enableTrnMarketShareScaling",
+        ENABLE_TRN_MARKET_SHARE_SCALING_KEY);
+
     WindowPreferencesState mainWindowState = snapshotPrimaryStagePreferences();
-    properties.setProperty(WINDOW_PREF_WIDTH_KEY, Double.toString(mainWindowState.width.doubleValue()));
-    properties.setProperty(WINDOW_PREF_HEIGHT_KEY, Double.toString(mainWindowState.height.doubleValue()));
+    if (!widthSetInOptions) {
+      properties.setProperty(WINDOW_PREF_WIDTH_KEY, Double.toString(mainWindowState.width.doubleValue()));
+    }
+    if (!heightSetInOptions) {
+      properties.setProperty(WINDOW_PREF_HEIGHT_KEY, Double.toString(mainWindowState.height.doubleValue()));
+    }
     if (mainWindowState.x != null && mainWindowState.y != null) {
       properties.setProperty(WINDOW_PREF_X_KEY, Double.toString(mainWindowState.x.doubleValue()));
       properties.setProperty(WINDOW_PREF_Y_KEY, Double.toString(mainWindowState.y.doubleValue()));
@@ -2061,9 +2072,13 @@ public class Client extends Application {
       properties.setProperty(WINDOW_PREF_SOURCE_SCREEN_HEIGHT_KEY,
           Double.toString(mainWindowState.sourceScreenHeight.doubleValue()));
     }
-    properties.setProperty(WINDOW_PREF_FONT_SIZE_KEY, Integer.toString(getRuntimeFontSize()));
-    properties.setProperty(ENABLE_TRN_MARKET_SHARE_SCALING_KEY,
-        Boolean.toString(GLIMPSEVariables.getInstance().getEnableTrnMarketShareScaling()));
+    if (!fontSizeSetInOptions) {
+      properties.setProperty(WINDOW_PREF_FONT_SIZE_KEY, Integer.toString(getRuntimeFontSize()));
+    }
+    if (!trnScalingSetInOptions) {
+      properties.setProperty(ENABLE_TRN_MARKET_SHARE_SCALING_KEY,
+          Boolean.toString(vars.getEnableTrnMarketShareScaling()));
+    }
 
     WindowPreferencesState componentCreatorState = snapshotScenarioComponentCreatorPreferences(
         componentCreatorStage);
@@ -2090,7 +2105,6 @@ public class Client extends Application {
       properties.store(output, "GLIMPSE ScenarioBuilder window preferences");
     }
 
-    GLIMPSEVariables vars = GLIMPSEVariables.getInstance();
     vars.setScenarioBuilderWidth((int) Math.round(mainWindowState.width.doubleValue()));
     vars.setScenarioBuilderHeight((int) Math.round(mainWindowState.height.doubleValue()));
     persistedWindowPreferences = mainWindowState;
