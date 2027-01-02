@@ -1,0 +1,2249 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<scenario>
+   <world>
+      <region name="AL">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0113956979404183</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0229965237876477</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0178032818877395</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0250314888919397</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="AK">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0243749942965344</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0339245529385835</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0374841880662184</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0365507924145905</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="AZ">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0535258162457504</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.046641926896967</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.083489690487719</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0507341399266731</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="AR">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0126386226896048</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0250960325776453</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0197753801401361</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0273587035027853</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="CA">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.215641606018465</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.11994360149999</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.330560621670036</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.128910740961828</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="CO">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.141548739086446</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.063734638550761</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.221350296803623</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0695030554245755</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="CT">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0578944393031402</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0542791090000454</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0887705071344313</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0585540307301669</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="DE">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0420465324569214</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0387282987508537</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0652440631216215</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.042147592791216</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="DC">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.188222276403808</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.094108506483114</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.292293902448264</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.102497000755375</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="FL">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0541205001329375</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0409374683212972</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0848824910954089</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0447876265019998</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="GA">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0427219533702927</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0322180446300145</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0668021583038373</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0350997418891911</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="HI">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.121540978479634</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0771694814000657</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.185708225495993</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0828881238755026</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="ID">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0180361647388747</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0333838241059006</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0276880428991153</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0360333667338006</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="IL">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.071428416938609</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0766173416113083</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.109946161825237</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0826184363591691</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="IN">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0239301630153377</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0306252057777174</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0373279879670234</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0337021292851089</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="IA">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0197058758528311</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0393397260905118</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0306334434363685</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0429219153702972</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="KS">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0206570769937583</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0306803670209905</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0323315461609592</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0337564450383284</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="KY">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0126614237188425</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0210582811061666</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.019743371232759</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0231660019156978</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="LA">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0136603404186128</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0241405839984656</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0213474264628475</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0262843431002306</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="ME">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0321280162246901</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0440099976325604</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0492309048261374</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0474457690085798</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="MD">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.097410679887724</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0712229721830904</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.151367476067861</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0776210708979265</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="MA">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0819707233842182</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0859509984803369</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.125831534461258</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0928269088645696</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="MI">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0526385539927368</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0449757078476498</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0820484613555411</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0494576979964584</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="MN">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0412566383445957</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0512561266051196</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0639999167511285</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.055805761880235</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="MS">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.00655475200284542</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0193829537021427</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0102374679166396</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0210921862998082</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="MO">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0200791805807684</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0331941361071699</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0308941598657403</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0357793641697924</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="MT">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0120265165036077</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0296423421040331</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0184124170861537</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0319083362739801</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="NE">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0200715002650034</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0318478337626882</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0310908870434361</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0346242888424268</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="NV">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.118983626289649</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0623205226214395</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.182685155370215</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.067277188989689</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="NH">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0412183391586635</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0566751667011348</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0631126157551715</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0610535238794667</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="NJ">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.112386300227294</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0685635116465752</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.174478248730409</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0746542461151282</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="NM">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0187040309123232</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0292139171037033</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0292553024360099</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0318649645276335</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="NY">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0951627291541679</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.093431444865856</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.146756130607794</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.101490198962093</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="NC">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0326722966809667</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.038916759762693</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.051043434360839</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0423606141759459</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="ND">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.00553700614727347</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0208850114589779</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.00858855672017657</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0227367081568242</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="OH">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0372888559422842</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0460963848345906</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0580604404370324</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.050635783469155</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="OK">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.000399295507604871</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0357350703876453</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.000625461401075191</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0393495054713815</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="OR">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0865056937999953</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0715936206113201</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.132660653228612</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0771955838714685</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="PA">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0433999289142526</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0636266498128996</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0674015627406171</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0693032412331031</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="RI">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0564671161835584</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0656616189354409</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0865628342755523</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0708173519332911</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="SC">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0146142081102546</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0254610237337421</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0228344189392466</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0277176170598277</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="SD">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0100433496729192</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0286428436816518</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.015547952299765</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0311213505768686</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="TN">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0209723192486275</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0266471739409986</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0328203085486529</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0290544532848982</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="TX">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0266649599754161</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0263835277638298</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0416995096586621</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0287932314542173</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="UT">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0628667431756284</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0505042906508503</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.096565922106323</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0545446171703842</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="VT">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0933353378090478</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0617225096410873</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.143058017739145</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0665582528293774</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="VA">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0505537240548139</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0494291282937871</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0793123524711897</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0540301260895006</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="WA">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.124583547094485</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0739619745300255</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.191048301923458</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0797465088446765</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="WV">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0101311100532985</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0272695735315491</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0158059781334403</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0300145675330232</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="WI">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.027299257305791</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0431682578239797</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.041988847467625</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0465145140440248</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+      <region name="WY">
+         <supplysector name="trn_pass_road_LDV_4W" nocreate="1">
+            <tranSubsector name="Car" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.00855003783663029</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.019570186749151</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+            <tranSubsector name="Large Car and Truck" nocreate="1">
+               <stub-technology name="BEV" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.013326191132233</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+               <stub-technology name="Hybrid Liquids" nocreate="1">
+                  <period fillout="1" year="2025">
+                     <share-weight>0.0212709671764836</share-weight>
+                  </period>
+                  <interpolation-rule apply-to="share-weight" delete="1" from-year="2021" to-year="2050">
+                     <interpolation-function name="linear"/>
+                     <overwrite-policy warn="0">NEVER</overwrite-policy>
+                  </interpolation-rule>
+               </stub-technology>
+            </tranSubsector>
+         </supplysector>
+      </region>
+   </world>
+</scenario>

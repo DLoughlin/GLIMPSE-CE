@@ -26,16 +26,16 @@ if not exist "%LAUNCH4J_HOME%\launch4jc.exe" (
 set "ROOT=%~dp0..\.."
 pushd "%ROOT%"
 
-echo Building GLIMPSE-USA-8.2.exe ...
-"%LAUNCH4J_HOME%\launch4jc.exe" "%ROOT%\auxiliary\launch4j\GLIMPSE-USA-8.2-launch4j.xml" || goto :FAIL
+echo Building GLIMPSE-USA-9.1.exe ...
+"%LAUNCH4J_HOME%\launch4jc.exe" "%ROOT%\auxiliary\launch4j\GLIMPSE-USA-9.1-launch4j.xml" || goto :FAIL
 
-echo Building GLIMPSE-global-8.2.exe ...
-"%LAUNCH4J_HOME%\launch4jc.exe" "%ROOT%\auxiliary\launch4j\GLIMPSE-global-8.2-launch4j.xml" || goto :FAIL
+echo Building GLIMPSE-global-9.1.exe ...
+"%LAUNCH4J_HOME%\launch4jc.exe" "%ROOT%\auxiliary\launch4j\GLIMPSE-global-9.1-launch4j.xml" || goto :FAIL
 
 echo.
 echo Success. Created:
-echo   %ROOT%\GLIMPSE-USA-8.2.exe
-echo   %ROOT%\GLIMPSE-global-8.2.exe
+echo   %ROOT%\GLIMPSE-USA-9.1.exe
+echo   %ROOT%\GLIMPSE-global-9.1.exe
 popd
 exit /b 0
 

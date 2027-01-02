@@ -4,14 +4,14 @@ This folder contains Launch4j configs to package GLIMPSE as double-click `.exe` 
 
 ## What You Get
 
-- `GLIMPSE-USA-8.2.exe`
-- `GLIMPSE-global-8.2.exe`
+- `GLIMPSE-USA-9.1.exe`
+- `GLIMPSE-global-9.1.exe`
 
 Both launchers are configured to:
 
 - Run `GLIMPSE-ScenarioBuilder\GLIMPSE-ScenarioBuilder.jar`
 - Pass the matching options file (`USA` or `global`)
-- Use bundled Java 8 runtime at `amazon-corretto-8.442.06.1-windows-x64-jre`
+- Use bundled Java 21 runtime at `amazon-corretto-21.0.12.12.1-windows-x64-jdk`
 
 ## Build Steps
 
@@ -26,8 +26,8 @@ C:\Users\danlo\git\GLIMPSE-CE\auxiliary\launch4j\build-launch4j-exes.bat
 ## Manual Launch4j Command (optional)
 
 ```bat
-"%LAUNCH4J_HOME%\launch4jc.exe" "C:\Users\danlo\git\GLIMPSE-CE\auxiliary\launch4j\GLIMPSE-USA-8.2-launch4j.xml"
-"%LAUNCH4J_HOME%\launch4jc.exe" "C:\Users\danlo\git\GLIMPSE-CE\auxiliary\launch4j\GLIMPSE-global-8.2-launch4j.xml"
+"%LAUNCH4J_HOME%\launch4jc.exe" "C:\Users\danlo\git\GLIMPSE-CE\auxiliary\launch4j\GLIMPSE-USA-9.1-launch4j.xml"
+"%LAUNCH4J_HOME%\launch4jc.exe" "C:\Users\danlo\git\GLIMPSE-CE\auxiliary\launch4j\GLIMPSE-global-9.1-launch4j.xml"
 ```
 
 ## Notes

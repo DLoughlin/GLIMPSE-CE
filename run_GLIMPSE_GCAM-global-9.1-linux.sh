@@ -27,6 +27,6 @@ fi
   --add-exports=javafx.base/com.sun.javafx.runtime=ALL-UNNAMED \
   --add-exports=javafx.graphics/com.sun.javafx.tk=ALL-UNNAMED \
   -jar ./GLIMPSE-ScenarioBuilder/GLIMPSE-ScenarioBuilder.jar \
-  -options options_GCAM-global-8.2-linux.txt
+  -options options_GCAM-global-9.1-linux.txt
 
 exit 0

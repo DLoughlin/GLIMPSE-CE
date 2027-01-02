@@ -1,10 +1,10 @@
 <launch4jConfig>
   <headerType>gui</headerType>
   <dontWrapJar>false</dontWrapJar>
-  <outfile>..\..\GLIMPSE-global-8.2.exe</outfile>
+  <outfile>..\..\GLIMPSE-USA-9.1.exe</outfile>
   <icon>..\..\resources\GLIMPSE_icon_large.ico</icon>
   <errTitle>GLIMPSE-CE Launcher Error</errTitle>
-  <cmdLine>-options options_GCAM-global-8.2-windows.txt</cmdLine>
+  <cmdLine>-options options_GCAM-USA-9.1-windows.txt</cmdLine>
   <chdir>.</chdir>
   <priority>normal</priority>
   <downloadUrl>https://adoptium.net/</downloadUrl>
@@ -14,12 +14,12 @@
   <jar>..\..\GLIMPSE-ScenarioBuilder\GLIMPSE-ScenarioBuilder.jar</jar>
 
   <jre>
-    <path>amazon-corretto-8.442.06.1-windows-x64-jre</path>
+    <path>amazon-corretto-21.0.12.12.1-windows-x64-jdk</path>
     <requiresJdk>false</requiresJdk>
     <requires64Bit>true</requires64Bit>
-    <minVersion>1.8.0</minVersion>
-    <maxVersion>1.8.999</maxVersion>
-    <jdkPreference>preferJre</jdkPreference>
+    <minVersion>21</minVersion>
+    <maxVersion></maxVersion>
+    <jdkPreference>preferJdk</jdkPreference>
     <runtimeBits>64</runtimeBits>
   </jre>
 </launch4jConfig>

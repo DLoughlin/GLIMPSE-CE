@@ -1,5 +1,5 @@
 #Notes: It a line is blank or starts with a #, it is not parsed
-#       The glimpseDir, gCamHomeDir, and scenarioBuilderDir specifications filter through the rest of the options, 
+#       The glimpseDir, gCamHomeDir, and gCamGUIDir specifications filter through the rest of the options, 
 #            replacing $glimpseDir$, $gCamHomeDir$, and $gCamGUIDir$, respectively 
 #       It is important that these be specified at the top of the file
 
@@ -8,7 +8,7 @@
 glimpseDir = .
 
 #-----set gCamHomeDir so GLIMPSE knows the location of your gcam installation-----
-gCamHomeDir = $glimpseDir$/GCAM-Model/gcam-v8.2
+gCamHomeDir = $glimpseDir$/GCAM-Model/gcam-core-master-9.1
 
 #-----set scenarioBuilderDir so GLIMPSE knows where to find the ScenarioBuilder executable and related files
 scenarioBuilderDir = $glimpseDir$/GLIMPSE-ScenarioBuilder
@@ -20,10 +20,10 @@ modelInterfaceDir = $glimpseDir$/GLIMPSE-ModelInterface
 
 #----Major options-----
 #This is where you specify which database will be used for new GCAM results
-gCamOutputDatabase = $gCamHomeDir$/output/database-test
+gCamOutputDatabase = $gCamHomeDir$/output/database-global
 
 #Specify the pathname for this options file. Used to access/edit the file from GLIMPSE
-optionsFilename = $glimpseDir$/options_GCAM-USA-8.2-windows.txt
+optionsFilename = $glimpseDir$/options_GCAM-global-9.1-linux.txt
 
 
 #===========================================================================================
@@ -31,16 +31,16 @@ optionsFilename = $glimpseDir$/options_GCAM-USA-8.2-windows.txt
 #-----Locations where GLIMPSE components and documentation are stored-----
 glimpseResourceDir = $glimpseDir$/resources
 glimpseDocDir = $glimpseDir$/Docs
-scenarioComponentsDir = $glimpseDir$/GLIMPSE-Data/GCAM-USA-8.2/ScenarioComponents
-scenarioDir = $glimpseDir$/GLIMPSE-Data/GCAM-USA-8.2/ScenarioFolders
+scenarioComponentsDir = $glimpseDir$/GLIMPSE-Data/GCAM-global-9.1/ScenarioComponents
+scenarioDir = $glimpseDir$/GLIMPSE-Data/GCAM-global-9.1/ScenarioFolders
 glimpseLogDir = $glimpseDir$/GLIMPSE-Data/logs
-trashDir = $glimpseDir$/GLIMPSE-Data/GCAM-USA-8.2/trash
+trashDir = $glimpseDir$/GLIMPSE-Data/GCAM-global-9.1/trash
 resourceDir = $glimpseDir$/resources 
 
 #-----Locations where ScenarioBuilder components and documentation are stored-----
 scenarioBuilderJar = GLIMPSE-ScenarioBuilder.jar 
 scenarioBuilderJarDir = $scenarioBuilderDir$
-scenarioBuilderConfigDir = $scenarioBuilderDir$/config/v8.2
+scenarioBuilderConfigDir = $scenarioBuilderDir$/config/v9.1
 
 #-----ModelInterface name and location (may need to update version)-----
 modelInterfaceJar = GLIMPSE-ModelInterface.jar
@@ -50,13 +50,13 @@ modelInterfaceConfigDir = $modelInterfaceDir$/config
 #========================== modelInterface options ==========================================
 
 #query file used by the GLIMPSE-ModelIngerface
-queryFilename = $modelInterfaceDir$/config/Main_queries_GLIMPSE-8.2.xml
+queryFilename = $modelInterfaceDir$/config/Main_queries_GLIMPSE-9.1.xml
 favoriteQueryFilename = $modelInterfaceDir$/config/favorite_queries_list.txt
 
 #file with all region specifications ... These are also used in the ScenarioBuilder
-regionListFilename = $scenarioBuilderDir$/config/v8.2/region_list_8.2.txt
-subRegionListFilename = $scenarioBuilderDir$/config/v8.2/subregion_list_8.2.txt
-presetRegionListFilename = $scenarioBuilderDir$/config/v8.2/preset_region_list_8.2.txt
+regionListFilename = $scenarioBuilderDir$/config/v9.1/region_list_9.1.txt
+subRegionListFilename = $scenarioBuilderDir$/config/v9.1/subregion_list_9.1.txt
+presetRegionListFilename = $scenarioBuilderDir$/config/v9.1/preset_region_list_9.1.txt
 
 #file unit conversion file for ModelInterface
 unitConversionsFilename = $modelInterfaceDir$/config/units_rules.csv
@@ -65,38 +65,38 @@ unitConversionsFilename = $modelInterfaceDir$/config/units_rules.csv
 #-----Files for tailoring GLIMPSE to a particular version of GCAM-----
 
 #Template configuration file. This file is modified to create a scenario-specific configuration file
-configurationTemplateFilename = $scenarioBuilderDir$/config/v8.2/configuration_GCAM-USA-8.2_template.xml
+configurationTemplateFilename = $scenarioBuilderDir$/config/v9.1/configuration_global_9.1.xml
 
 #list of technologies to include in the tech bound scenario component dialog
-tchBndListFilename = $scenarioBuilderDir$/config/v8.2/tech_bnd_list_USA_8.2.txt
+tchBndListFilename = $scenarioBuilderDir$/config/v9.1/tech_bnd_list_global_9.1.txt
 
 #table with load factors for transportation technologies
-#TODO: Need to update for 8.2
-tranLoadFactorsFilename = $scenarioBuilderDir$/config/v8.2/trn_veh_info_8.2.csv
+tranLoadFactorsFilename = $scenarioBuilderDir$/config/v9.1/trn_veh_info_9.1.csv
 
 #files include specifications used in generating xml files
-xmlHeaderFilename = $scenarioBuilderDir$/config/v8.2/glimpseXMLHeaders_v8.2.txt
-csvColumnFilename = $scenarioBuilderDir$/config/v8.2/glimpseCSVColumnsForTechParam.txt
+xmlHeaderFilename = $scenarioBuilderDir$/config/v9.1/glimpseXMLHeaders_v9.1.txt
+csvColumnFilename = $scenarioBuilderDir$/config/v9.1/glimpseCSVColumnsForTechParam.txt
 
 #file with conversion factors to convert to 1990 $ years
-monetaryConversionsFilename = $scenarioBuilderDir$/config/v8.2/monetary_conversions.csv
+monetaryConversionsFilename = $scenarioBuilderDir$/config/v9.1/monetary_conversions.csv
 
 #isGCAMVersionPre8.5: true = use 1990$s + MMBTU conversions (pre-8.5 GCAM); false = use 1975$s without MMBTU conversions
-# The shipped GCAM-USA 8.2 transport metadata in this workspace still uses
-# million pass-km / million ton-km service units and 1990$ assumptions.
-isGCAMVersionPre8.5 = true
+isGCAMVersionPre8.5 = false
+debugTrnConversionSkips = false
+
+# Optional override for GLIMPSE-ScenarioBuilder.properties (enable.trn.market.share.scaling).
+# Uncomment to override the properties file value for this options file (defaults to true).
+#enableTrnMarketShareScaling = true
+# Optional override for GLIMPSE-ScenarioBuilder.properties (enable.other.market.share.scaling).
+# Uncomment to override the properties file value for this options file (defaults to false).
+#enableOtherMarketShareScaling = false
 
 #allowable years for populating scenario builder
-allYearList = 1990,2005,2010,2015,2021,2025,2030,2035,2040,2045,2050,2055,2060,2065,2070,2075,2080,2085,2090,2095,2100
-allowablePolicyYears = 2025,2030,2035,2040,2045,2050,2055,2060,2065,2070,2075,2080,2085,2090,2095,2100
+allYearList = 1990,2005,2010,2015,2021,2025,2030,2035,2040,2045,2050,2055,2060,2065,2070,2075,2080,2085,2090,2100
+allowablePolicyYears = 2025,2030,2035,2040,2045,2050,2055,2060,2065,2070,2075,2080,2085,2090,2100
 calibrationYear = 2021
 
-#customize CO2 GWP (not used currently)
-ghgList = CO2,CH4,CH4_AWB,CH4_AGR,N2O,N2O_AWB,N2O_AGR,C2F6,CF4,SF6,HFC23,HFC32,HFC125,HFC134a,HFC143a,HFC152a,HFC227ea,HFC43,HFC236fa,HFC365mfc,HFC245fa
-ghgGWPList = 3.667,25,25,25,298,298,298,12.2,7.39,22.8,14.8,0.675,3.5,1.43,4.47,0.124,3.2,1.64,9.81,0.794,1.03
-ghgUnitList = MtC,TgCH4,TgCH4,TgCH4,TgN2O,TgN2O,TgN2O,GgC2F6,GgCF4,GgSF6,GgHFC23,GgHFC32,GgHFC125,GgHFC134a,GgHFC143a,GgHFC152a,GgHFC227ea,GgHFC43,GgHFC236fa,GgHFC365mfc,GgHFC245fa 
-
-#===========================================================================================
+===========================================================================================
 
 #-----Editors that are automatically invoked when you double click on a txt or xml file
 textEditor = C:/Windows/notepad.exe
@@ -107,7 +107,7 @@ xmlEditor = C:/Windows/notepad.exe
 #xmlEditor = "C:/Program Files/IDM Computer Solutions/UltraEdit/uedit64.exe"
 
 #-----GCAM executable name and location-----
-gCamExecutable = gcam-glimpse.exe
+gCamExecutable = gcam-glimpse-linux.exe
 #gCamExecutable = gcam.exe
 gCamExecutableArgs = -C 
 gCamExecutableDir = $gCamHomeDir$/exe
@@ -117,7 +117,7 @@ xmlLibrary = $gCamHomeDir$/input
 #-----Miscl GUI setup options-----
 #Subregion controls: if any of these are true, subregions are enabled in the region tree
 #Legacy switch for GCAM-USA workflows
-isGcamUSA = true
+isGcamUSA = false
 #Optional switch for GCAM-China workflows
 isGcamChina = false
 #Generic override for any workflow that should use configured subregions
@@ -126,13 +126,11 @@ isUseSubregions = false
 #thresholds for warnings
 maxDatabaseSizeGB = 38
 
-
-
 #These values are inserted into the scenario-specific configuration file when it created. Comment with # to use default
-stop-year = 2050
+stop-period = 11
 solver = $gCamHomeDir$/input/solution/cal_broyden_config.xml
 debugRegion = USA
-debugCreate = 0
+debugCreate = 1
 debugRename = 0
 debugStartupTiming = 0
 
@@ -140,6 +138,6 @@ gCamOutputToSave = $gCamHomeDir$/exe/logs/main_log.txt;$gCamHomeDir$/exe/debug.x
 #gCamOutputToSave = $gCamHomeDir$/exe/logs/main_log.txt;$gCamHomeDir$/exe/logs/calibration_log.txt;$gCamHomeDir$/exe/logs/solver_log.csv;$gCamHomeDir$/exe/debug.xml
 
 #----GUI Appearance-----
-preferredFontSize = 12
+preferredFontSize = 11
 useIcons = true
 showSplash = false

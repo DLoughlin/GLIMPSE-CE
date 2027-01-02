@@ -1,4 +1,59 @@
 ﻿scenario,region,sector,subsector,technology,2015,2021,2025,2030,2035,2040,2045,2050,Units
+load,USA,trn_aviation_intl,International Aviation,BEV,245,252,256,260,265,268,270,273,load/veh
+load,USA,trn_aviation_intl,International Aviation,Hydrogen,245,252,256,260,265,268,270,273,load/veh
+load,USA,trn_aviation_intl,International Aviation,Liquids,245,252,256,260,265,268,270,273,load/veh
+load,USA,trn_freight,Domestic Ship,BEV,1000,1000,1000,1000,1000,1000,1000,1000,load/veh
+load,USA,trn_freight,Domestic Ship,FCEV,1000,1000,1000,1000,1000,1000,1000,1000,load/veh
+load,USA,trn_freight,Domestic Ship,Hybrid Liquids,1000,1000,1000,1000,1000,1000,1000,1000,load/veh
+load,USA,trn_freight,Domestic Ship,Liquids,1000,1000,1000,1000,1000,1000,1000,1000,load/veh
+load,USA,trn_freight,Freight Rail,BEV,3220,3220,3220,3220,3220,3220,3220,3220,load/veh
+load,USA,trn_freight,Freight Rail,Coal,2110,2110,2110,2110,2110,2110,2110,2110,load/veh
+load,USA,trn_freight,Freight Rail,Electric,3220,3220,3220,3220,3220,3220,3220,3220,load/veh
+load,USA,trn_freight,Freight Rail,FCEV,3220,3220,3220,3220,3220,3220,3220,3220,load/veh
+load,USA,trn_freight,Freight Rail,Hybrid Liquids,3220,3220,3220,3220,3220,3220,3220,3220,load/veh
+load,USA,trn_freight,Freight Rail,Liquids,3220,3220,3220,3220,3220,3220,3220,3220,load/veh
+load,USA,trn_freight_road,Heavy truck,BEV,10.5,10.5,10.7,11,11.2,11.4,11.7,11.9,load/veh
+load,USA,trn_freight_road,Heavy truck,FCEV,12.3,12.3,12.3,12.3,12.3,12.3,12.3,12.3,load/veh
+load,USA,trn_freight_road,Heavy truck,Hybrid Liquids,12.3,12.3,12.3,12.3,12.3,12.3,12.3,12.3,load/veh
+load,USA,trn_freight_road,Heavy truck,Liquids,12.3,12.3,12.3,12.3,12.3,12.3,12.3,12.3,load/veh
+load,USA,trn_freight_road,Heavy truck,NG,12.3,12.3,12.3,12.3,12.3,12.3,12.3,12.3,load/veh
+load,USA,trn_freight_road,Light truck,BEV,0.27,0.27,0.27,0.27,0.27,0.27,0.27,0.27,load/veh
+load,USA,trn_freight_road,Light truck,FCEV,0.27,0.27,0.27,0.27,0.27,0.27,0.27,0.27,load/veh
+load,USA,trn_freight_road,Light truck,Hybrid Liquids,0.27,0.27,0.27,0.27,0.27,0.27,0.27,0.27,load/veh
+load,USA,trn_freight_road,Light truck,Liquids,0.27,0.27,0.27,0.27,0.27,0.27,0.27,0.27,load/veh
+load,USA,trn_freight_road,Light truck,NG,0.27,0.27,0.27,0.27,0.27,0.27,0.27,0.27,load/veh
+load,USA,trn_freight_road,Medium truck,BEV,1.82,1.83,1.83,1.84,1.86,1.87,1.89,1.9,load/veh
+load,USA,trn_freight_road,Medium truck,FCEV,1.94,1.94,1.93,1.93,1.92,1.92,1.92,1.92,load/veh
+load,USA,trn_freight_road,Medium truck,Hybrid Liquids,2.01,2.01,2.01,2,2,2,2,2,load/veh
+load,USA,trn_freight_road,Medium truck,Liquids,2.01,2.01,2.01,2,2,2,2,2,load/veh
+load,USA,trn_freight_road,Medium truck,NG,2.01,2.01,2.01,2,2,2,2,2,load/veh
+load,USA,trn_pass,Domestic Aviation,BEV,132,136,138,140,142,144,145,147,load/veh
+load,USA,trn_pass,Domestic Aviation,Hydrogen,132,136,138,140,142,144,145,147,load/veh
+load,USA,trn_pass,Domestic Aviation,Liquids,132,136,138,140,142,144,145,147,load/veh
+load,USA,trn_pass,HSR,Electric,149,149,149,149,149,149,149,149,load/veh
+load,USA,trn_pass,Passenger Rail,Electric,29.9,29.9,29.9,29.9,29.9,29.9,29.9,29.9,load/veh
+load,USA,trn_pass,Passenger Rail,Liquids,29.9,29.9,29.9,29.9,29.9,29.9,29.9,29.9,load/veh
+load,USA,trn_pass_road,Bus,BEV,18.4,18.4,18.4,18.4,18.4,18.4,18.4,18.4,load/veh
+load,USA,trn_pass_road,Bus,FCEV,18.4,18.4,18.4,18.4,18.4,18.4,18.4,18.4,load/veh
+load,USA,trn_pass_road,Bus,Hybrid Liquids,18.4,18.4,18.4,18.4,18.4,18.4,18.4,18.4,load/veh
+load,USA,trn_pass_road,Bus,Liquids,18.4,18.4,18.4,18.4,18.4,18.4,18.4,18.4,load/veh
+load,USA,trn_pass_road,Bus,NG,18.4,18.4,18.4,18.4,18.4,18.4,18.4,18.4,load/veh
+load,USA,trn_pass_road_LDV,2W and 3W,BEV,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,load/veh
+load,USA,trn_pass_road_LDV,2W and 3W,Liquids,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,load/veh
+load,USA,trn_pass_road_LDV_4W,Car,BEV,1.58,1.58,1.58,1.58,1.58,1.58,1.58,1.58,load/veh
+load,USA,trn_pass_road_LDV_4W,Car,FCEV,1.58,1.58,1.58,1.58,1.58,1.58,1.58,1.58,load/veh
+load,USA,trn_pass_road_LDV_4W,Car,Hybrid Liquids,1.58,1.58,1.58,1.58,1.58,1.58,1.58,1.58,load/veh
+load,USA,trn_pass_road_LDV_4W,Car,Liquids,1.58,1.58,1.58,1.58,1.58,1.58,1.58,1.58,load/veh
+load,USA,trn_pass_road_LDV_4W,Car,NG,1.58,1.58,1.58,1.58,1.58,1.58,1.58,1.58,load/veh
+load,USA,trn_pass_road_LDV_4W,Large Car and Truck,BEV,1.66,1.66,1.66,1.66,1.66,1.66,1.66,1.66,load/veh
+load,USA,trn_pass_road_LDV_4W,Large Car and Truck,FCEV,1.66,1.66,1.66,1.66,1.66,1.66,1.66,1.66,load/veh
+load,USA,trn_pass_road_LDV_4W,Large Car and Truck,Hybrid Liquids,1.66,1.66,1.66,1.66,1.66,1.66,1.66,1.66,load/veh
+load,USA,trn_pass_road_LDV_4W,Large Car and Truck,Liquids,1.66,1.66,1.66,1.66,1.66,1.66,1.66,1.66,load/veh
+load,USA,trn_pass_road_LDV_4W,Large Car and Truck,NG,1.66,1.66,1.66,1.66,1.66,1.66,1.66,1.66,load/veh
+load,USA,trn_shipping_intl,International Ship,BEV,20000,20000,20000,20000,20000,20000,20000,20000,load/veh
+load,USA,trn_shipping_intl,International Ship,FCEV,20000,20000,20000,20000,20000,20000,20000,20000,load/veh
+load,USA,trn_shipping_intl,International Ship,Hybrid Liquids,20000,20000,20000,20000,20000,20000,20000,20000,load/veh
+load,USA,trn_shipping_intl,International Ship,Liquids,20000,20000,20000,20000,20000,20000,20000,20000,load/veh
 load,AK,trn_aviation_intl,International Aviation,BEV,245,252,256,260,265,268,270,273,load/veh
 load,AK,trn_aviation_intl,International Aviation,Hydrogen,245,252,256,260,265,268,270,273,load/veh
 load,AK,trn_aviation_intl,International Aviation,Liquids,245,252,256,260,265,268,270,273,load/veh
@@ -4614,6 +4669,50 @@ load,WY,trn_shipping_intl,International Ship,BEV,20000,20000,20000,20000,20000,2
 load,WY,trn_shipping_intl,International Ship,FCEV,20000,20000,20000,20000,20000,20000,20000,20000,load/veh
 load,WY,trn_shipping_intl,International Ship,Hybrid Liquids,20000,20000,20000,20000,20000,20000,20000,20000,load/veh
 load,WY,trn_shipping_intl,International Ship,Liquids,20000,20000,20000,20000,20000,20000,20000,20000,load/veh
+intensity,USA,trn_aviation_intl,International Aviation,BEV,0,0,0,0,0,0.313,0.313,0.313,EJ/billion-service-km
+intensity,USA,trn_aviation_intl,International Aviation,Hydrogen,0,0,0,0,0,0.313,0.313,0.313,EJ/billion-service-km
+intensity,USA,trn_aviation_intl,International Aviation,Liquids,0.43,0.418,0.37,0.333,0.313,0.313,0.313,0.313,EJ/billion-service-km
+intensity,USA,trn_freight,Freight Rail,BEV,0,0,0.36,0.36,0.359,0.359,0.358,0.358,EJ/billion-service-km
+intensity,USA,trn_freight,Freight Rail,FCEV,0,0,0.48,0.479,0.479,0.478,0.478,0.477,EJ/billion-service-km
+intensity,USA,trn_freight,Freight Rail,Hybrid Liquids,0,0,0.576,0.575,0.575,0.574,0.573,0.572,EJ/billion-service-km
+intensity,USA,trn_freight,Freight Rail,Liquids,0.722,0.721,0.72,0.719,0.718,0.717,0.716,0.716,EJ/billion-service-km
+intensity,USA,trn_freight,road,road,1,1,1,1,1,1,1,1,EJ/billion-service-km
+intensity,USA,trn_freight_road,Heavy truck,BEV,0,0,0.00581,0.00521,0.00496,0.00471,0.00446,0.00421,EJ/billion-service-km
+intensity,USA,trn_freight_road,Heavy truck,FCEV,0,0,0.00908,0.00803,0.0075,0.00698,0.00645,0.00592,EJ/billion-service-km
+intensity,USA,trn_freight_road,Heavy truck,Hybrid Liquids,0,0,0.0103,0.0094,0.00899,0.00858,0.00816,0.00775,EJ/billion-service-km
+intensity,USA,trn_freight_road,Heavy truck,Liquids,0.0127,0.0125,0.011,0.0101,0.00962,0.00918,0.00873,0.00829,EJ/billion-service-km
+intensity,USA,trn_freight_road,Light truck,BEV,0,0,0.00108,0.00108,0.00107,0.00107,0.00106,0.00106,EJ/billion-service-km
+intensity,USA,trn_freight_road,Light truck,FCEV,0,0,0.00156,0.00153,0.00151,0.00148,0.00146,0.00143,EJ/billion-service-km
+intensity,USA,trn_freight_road,Light truck,Hybrid Liquids,0,0,0.00193,0.00183,0.00182,0.00181,0.0018,0.0018,EJ/billion-service-km
+intensity,USA,trn_freight_road,Light truck,Liquids,0.00369,0.00332,0.0024,0.00239,0.00239,0.0024,0.0024,0.00241,EJ/billion-service-km
+intensity,USA,trn_freight_road,Medium truck,BEV,0,0,0.00198,0.00183,0.00176,0.00168,0.00161,0.00153,EJ/billion-service-km
+intensity,USA,trn_freight_road,Medium truck,FCEV,0,0,0.00315,0.00289,0.00277,0.00266,0.00254,0.00242,EJ/billion-service-km
+intensity,USA,trn_freight_road,Medium truck,Hybrid Liquids,0,0,0.00597,0.00555,0.00532,0.00509,0.00487,0.00464,EJ/billion-service-km
+intensity,USA,trn_freight_road,Medium truck,Liquids,0.00729,0.00715,0.00639,0.00594,0.0057,0.00545,0.00521,0.00496,EJ/billion-service-km
+intensity,USA,trn_pass,Cycle,Cycle,3,3,3,3,3,3,3,3,EJ/billion-service-km
+intensity,USA,trn_pass,Domestic Aviation,BEV,0,0,0,0,0.28,0.28,0.28,0.28,EJ/billion-service-km
+intensity,USA,trn_pass,Domestic Aviation,Hydrogen,0,0,0,0,0.28,0.28,0.28,0.28,EJ/billion-service-km
+intensity,USA,trn_pass,Domestic Aviation,Liquids,0.384,0.373,0.33,0.297,0.28,0.28,0.28,0.28,EJ/billion-service-km
+intensity,USA,trn_pass,HSR,Electric,0,0,0.263,0.263,0.262,0.262,0.262,0.261,EJ/billion-service-km
+intensity,USA,trn_pass,Passenger Rail,Liquids,0.117,0.117,0.117,0.117,0.116,0.116,0.116,0.116,EJ/billion-service-km
+intensity,USA,trn_pass,Walk,Walk,3,3,3,3,3,3,3,3,EJ/billion-service-km
+intensity,USA,trn_pass,road,road,1,1,1,1,1,1,1,1,EJ/billion-service-km
+intensity,USA,trn_pass_road,Bus,BEV,0,0,0.00215,0.00197,0.00181,0.0017,0.00159,0.00147,EJ/billion-service-km
+intensity,USA,trn_pass_road,Bus,FCEV,0,0,0.00258,0.00241,0.00226,0.00215,0.00203,0.00191,EJ/billion-service-km
+intensity,USA,trn_pass_road,Bus,Hybrid Liquids,0,0,0.00736,0.00698,0.00698,0.00698,0.00698,0.00698,EJ/billion-service-km
+intensity,USA,trn_pass_road,Bus,Liquids,0.0102,0.00951,0.0091,0.00864,0.00864,0.0082,0.00776,0.00732,EJ/billion-service-km
+intensity,USA,trn_pass_road,Bus,NG,0.0112,0.0143,0.0119,0.0116,0.0114,0.0111,0.0109,0.0106,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV,2W and 3W,BEV,0,0,0.000423,0.000421,0.00042,0.000418,0.000417,0.000415,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV,2W and 3W,Liquids,0.0014,0.00133,0.0013,0.00125,0.00121,0.00117,0.00114,0.0011,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV,4W,4W,1,1,1,1,1,1,1,1,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV_4W,Car,BEV,0,0,0.000561,0.00055,0.000499,0.000482,0.000464,0.000446,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV_4W,Car,FCEV,0,0,0.00112,0.0011,0.00104,0.00101,0.000989,0.000966,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV_4W,Car,Hybrid Liquids,0.00182,0.0018,0.00166,0.0016,0.00155,0.00147,0.00139,0.00132,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV_4W,Car,Liquids,0.00298,0.00285,0.00242,0.00216,0.002,0.0019,0.0018,0.00172,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV_4W,Large Car and Truck,BEV,0,0,0.000774,0.000767,0.000691,0.000666,0.00064,0.000615,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV_4W,Large Car and Truck,FCEV,0,0,0,0,0.0014,0.00137,0.00134,0.00131,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV_4W,Large Car and Truck,Hybrid Liquids,0,0,0.00218,0.00208,0.00201,0.00189,0.00178,0.00169,EJ/billion-service-km
+intensity,USA,trn_pass_road_LDV_4W,Large Car and Truck,Liquids,0.00407,0.00385,0.00314,0.00284,0.00262,0.00249,0.00237,0.00227,EJ/billion-service-km
 intensity,AK,trn_aviation_intl,International Aviation,BEV,0,0,0,0,0.313,0.313,0.313,0.313,EJ/billion-service-km
 intensity,AK,trn_aviation_intl,International Aviation,Hydrogen,0,0,0,0,0.313,0.313,0.313,0.313,EJ/billion-service-km
 intensity,AK,trn_aviation_intl,International Aviation,Liquids,0.43,0.418,0.37,0.333,0.313,0.313,0.313,0.313,EJ/billion-service-km
@@ -8938,3 +9037,4 @@ intensity,WY,trn_pass_road_LDV_4W,Large Car and Truck,BEV,0,0,0.000774,0.000767,
 intensity,WY,trn_pass_road_LDV_4W,Large Car and Truck,FCEV,0,0,0,0,0.0014,0.00137,0.00134,0.00131,EJ/billion-service-km
 intensity,WY,trn_pass_road_LDV_4W,Large Car and Truck,Hybrid Liquids,0,0,0.00218,0.00208,0.00201,0.00189,0.00178,0.00169,EJ/billion-service-km
 intensity,WY,trn_pass_road_LDV_4W,Large Car and Truck,Liquids,0.00407,0.00385,0.00314,0.00284,0.00262,0.00249,0.00237,0.00227,EJ/billion-service-km
+

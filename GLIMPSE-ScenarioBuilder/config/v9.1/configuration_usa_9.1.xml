@@ -170,7 +170,8 @@
 		<!--Increase solver iterations-->
 		<Value name = "solver">../../../Contrib/Miscl/solver/cal_broyden_config-GLIMPSE.xml</Value>
 		<!--Approximate 2025 BEV and hybrid state-specific sales shares in GCAM-USA using shareweights-->		
-		<Value name = "bev-hyb-sws">../../../Contrib/TechUpdates/transportation/shareweights/bev-hyb-state-specific-shareweights-2025.xml</Value>
+		<Value name = "bev-hyb-sws">../../../Contrib/TechUpdates/transportation/shareweights/updated-BEV-HYB-SW-Interp-2025-203X.xml</Value>
+		<Value name = "bev-hyb-sws">../../../Contrib/TechUpdates/transportation/shareweights/updated-BEV-HYB-SW-2025.xml</Value>
 		<!--Updated transportation emission factors for GCAM-USA-->		
 		<Value name = "onroad-emis-update">../../../Contrib/AirPollutants/transport-EF-updates/transport_emissions_USA-update-9.1_averaged.xml</Value>
 

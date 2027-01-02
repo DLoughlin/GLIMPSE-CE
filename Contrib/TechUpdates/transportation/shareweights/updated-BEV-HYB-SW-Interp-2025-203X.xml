@@ -1,0 +1,1127 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<scenario>
+   <world>
+      <region name="AL">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="AK">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="AZ">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="AR">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="CA">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="CO">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="CT">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="DE">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="DC">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="FL">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="GA">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="HI">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="ID">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="IL">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="IN">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="IA">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="KS">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="KY">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="LA">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="ME">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="MD">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="MA">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="MI">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="MN">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="MS">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="MO">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="MT">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="NE">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="NV">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="NH">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="NJ">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="NM">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="NY">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="NC">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="ND">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="OH">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="OK">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="OR">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="PA">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="RI">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="SC">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="SD">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="TN">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="TX">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="UT">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="VT">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="VA">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2035">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="WA">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2030">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="WV">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="WI">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+      <region name="WY">
+         <supplysector name="trn_pass_road_LDV_4W">
+            <subsector name="Car">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+            <subsector name="Large Car and Truck">
+               <technology name="BEV">
+                  <interpolation-rule apply-to="share-weight" from-year="2025" to-year="2040">
+                     <interpolation-function name="s-curve"/>
+                     <overwrite-policy warn="0">ALWAYS</overwrite-policy>
+                     <to-value>1.0</to-value>
+                  </interpolation-rule>
+               </technology>
+            </subsector>
+         </supplysector>
+      </region>
+   </world>
+</scenario>
