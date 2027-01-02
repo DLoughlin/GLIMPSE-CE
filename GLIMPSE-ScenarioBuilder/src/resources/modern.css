@@ -41,7 +41,15 @@
     -fx-background-color: #ffffff;
     -fx-border-color: #e0e0e0;
     -fx-border-width: 0 0 1 0;
-    -fx-padding: 2;
+    -fx-padding: 0 0.25em 0 0.25em;
+}
+
+.menu-bar .menu-button {
+    -fx-padding: 0.333333em 0.666667em 0.333333em 0.666667em;
+}
+
+.menu-bar .menu-button .label {
+    -fx-text-overrun: clip;
 }
 
 .menu-button:hover, .menu-button:focused, .menu-button:showing {
